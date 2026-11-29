@@ -66,6 +66,16 @@ gh push origin vX.Y.Z
 
 客户端设置中的「更新通道」选择正式版或预览版，选择逻辑见[更新模型](../src/client/updates/model.ts)与[原生更新服务](../src-tauri/src/updater.rs)：正式通道只接受比当前版本更新的正式版；预览通道除正式版外还接受更新的预览版。安装包清单与通道清单见[发布资产脚本](../scripts/release-assets.mjs)。
 
+## 服务器测试版
+
+服务器版镜像由 [Server image](../.github/workflows/server.yml) 手动触发构建，独立发布为预发布标签 `server-test`，不占用桌面版本号：
+
+```sh
+gh workflow run server.yml
+```
+
+镜像推送 `ghcr.io/xyxblacg/onlinebgclient-server`：滚动标签 `:server-test` 指向最近一次构建，`:<server-test-短提交>` 保留该次构建。首次发布后需要在仓库 Packages 设置中把镜像可见性改为 Public，朋友无需登录即可拉取。部署与访问口令见[服务器版](server-edition.md)。
+
 ## 共享字体包
 
 字体文件不进入应用安装包。macOS 直接使用系统字体，其他平台缺少字体时从固定的 0.4.1 Release 资源下载并缓存。
