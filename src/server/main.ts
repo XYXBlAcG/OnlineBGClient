@@ -1,4 +1,6 @@
 import { applyCors } from "./cors";
+import { AccessGuard } from "./access";
+import { version as appVersion } from "../../package.json";
 import { lanAddresses } from "./lan-addresses";
 import { VoiceAuthority, LiveKitMedia } from "./voice";
 import { VoiceHttp } from "./voice-http";
@@ -23,6 +25,12 @@ import { RoomTableMinds } from "./table-mind/rooms";
 import { AiCommands } from "./ai-commands";
 
 const gateway = new Gateway();
+const access = new AccessGuard();
+if (
+  !access.enabled &&
+  !["127.0.0.1", "localhost", "::1"].includes(process.env.HOST || "127.0.0.1")
+)
+  console.warn("未设置 ACCESS_PASSWORD：任何能访问该端口的玩家都可以开房");
 const voiceConfig =
   process.env.LIVEKIT_URL &&
   process.env.LIVEKIT_API_KEY &&
@@ -83,11 +91,14 @@ const mime: Record<string, string> = {
 };
 const server = createServer(async (request, response) => {
   if (applyCors(request, response)) return;
+  if (access.handle(request, response)) return;
   if (request.url === "/health") {
     response.writeHead(200, { "Content-Type": "application/json" });
     response.end(
       JSON.stringify({
         ready: true,
+        version: appVersion,
+        authRequired: access.enabled,
         apiVersion: protocolVersion,
         rooms: gateway.rooms.size,
       }),
@@ -172,10 +183,19 @@ const server = createServer(async (request, response) => {
     response.end(JSON.stringify({ error: String(error) }));
   }
 });
-const sockets = new WebSocketServer({
-  server,
-  path: "/connect",
-  maxPayload: 524288,
+const sockets = new WebSocketServer({ noServer: true, maxPayload: 524288 });
+server.on("upgrade", (request, socket, head) => {
+  const pathname = new URL(request.url || "/", "http://localhost").pathname;
+  if (pathname !== "/connect" || !access.allows(request)) {
+    socket.write(
+      "HTTP/1.1 401 Unauthorized\r\nConnection: close\r\nContent-Length: 0\r\n\r\n",
+    );
+    socket.destroy();
+    return;
+  }
+  sockets.handleUpgrade(request, socket, head, (client) =>
+    sockets.emit("connection", client, request),
+  );
 });
 const sessions = new Map<WebSocket, { room: string; token: string }>();
 const send = (socket: WebSocket, response: Response) => {
