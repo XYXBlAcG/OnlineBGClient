@@ -3,7 +3,6 @@ import links from "./about.json";
 import { useNativeWindow } from "./native/windows";
 import { ExternalLink } from "./ExternalLink";
 import { Panel } from "./ui/Controls";
-import { productName } from "../../src-tauri/tauri.conf.json";
 import { version } from "../../package.json";
 
 export function About({
@@ -28,11 +27,11 @@ export function About({
   return (
     <Panel
       className="about-links"
-      title={`关于 ${productName}`}
+      title="关于桌游伙伴"
       open={open}
       onOpenChange={onOpenChange}
     >
-      <h2>{productName}</h2>
+      <h2>桌游伙伴</h2>
       <p className="muted">{version}</p>
       <p>
         项目 Github 主页：

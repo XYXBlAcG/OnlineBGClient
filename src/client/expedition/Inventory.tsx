@@ -15,7 +15,7 @@ const piles = {
   relics: "遗物",
 };
 type Pile = keyof typeof piles;
-export function InventoryContent({ hero, name }: { hero: Hero; name: string }) {
+export function InventoryContent({ hero, name, ink }: { hero: Hero; name: string; ink?: boolean }) {
   const [pile, setPile] = useState<Pile>("hand");
   const [selected, setSelected] = useState<string | null>(null);
   const cards =
@@ -82,6 +82,7 @@ export function InventoryContent({ hero, name }: { hero: Hero; name: string }) {
               {cards.map((card) => (
                 <ExpeditionCard
                   key={card.id}
+                  ink={ink}
                   instance={card}
                   selected={selected === card.id}
                   onChoose={() => setSelected(card.id)}
@@ -92,7 +93,7 @@ export function InventoryContent({ hero, name }: { hero: Hero; name: string }) {
             {detail && (
               <aside className="exp-inventory-detail">
                 <h3>{definition(detail).name}</h3>
-                <ExpeditionCard instance={detail} />
+                <ExpeditionCard ink={ink} instance={detail} />
               </aside>
             )}
           </div>
@@ -106,7 +107,9 @@ export function Inventory({
   hero,
   name,
   onClose,
+  ink,
 }: {
+  ink?:boolean;
   hero?: Hero;
   name: string;
   onClose: () => void;
@@ -118,10 +121,10 @@ export function Inventory({
         if (!open) onClose();
       }}
       title="远征行装"
-      className="exp-inventory-panel"
-      overlayClassName="exp-inventory-overlay"
+      className={ink?"exp-inventory-panel exp-ink-inventory":"exp-inventory-panel"}
+      overlayClassName={ink?"exp-inventory-overlay exp-ink-overlay":"exp-inventory-overlay"}
     >
-      {hero && <InventoryContent key={name} hero={hero} name={name} />}
+      {hero && <InventoryContent ink={ink} key={name} hero={hero} name={name} />}
     </Panel>
   );
 }

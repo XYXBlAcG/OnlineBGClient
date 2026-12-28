@@ -1,5 +1,5 @@
 import { build } from "esbuild";
-import { readFile, writeFile, mkdir } from "node:fs/promises";
+import { cp, readFile, writeFile, mkdir } from "node:fs/promises";
 const worker = await build({
   entryPoints: ["src/client/expedition/benchmark-worker.ts"],
   bundle: true,
@@ -23,6 +23,16 @@ const result = await build({
   },
   plugins: [
     {
+      // 独立 HTML 没有服务器根目录，保留 /art/ 路径由构建后处理改写为相对路径。
+      name: "external-public-art",
+      setup(build) {
+        build.onResolve({ filter: /^\/art\// }, (args) => ({
+          path: args.path,
+          external: true,
+        }));
+      },
+    },
+    {
       name: "standalone-client-styles",
       setup(build) {
         build.onLoad({ filter: /[/\\]src[/\\]styles\.css$/ }, async (args) => ({
@@ -41,7 +51,16 @@ const js = result.outputFiles
   .find((file) => file.path.endsWith(".js"))
   .text.replace(/<\/script/gi, "<\\/script");
 const css = result.outputFiles.find((file) => file.path.endsWith(".css")).text;
-const html = `<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>秘塔远征 · 战斗 Demo</title><style>${css}</style></head><body><div id="root"></div><script>${js}</script></body></html>`;
-await mkdir("artifacts/demo/expedition", { recursive: true });
-await writeFile("artifacts/demo/expedition/index.html", html);
+const demoCss = await readFile("scripts/expedition-demo.css", "utf8").catch(() => "");
+const html = `<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>秘塔远征 战斗演示</title><style>${css}\n${demoCss}</style></head><body><div id="root"></div><script>${js}</script></body></html>`;
+const outputRoot = "artifacts/demo/expedition";
+await mkdir(outputRoot, { recursive: true });
+await cp("public/art", `${outputRoot}/art`, { recursive: true });
+await cp("scripts/assets/expedition-external", `${outputRoot}/art/external`, {
+  recursive: true,
+});
+await writeFile(
+  `${outputRoot}/index.html`,
+  html.replaceAll("/art/", "art/"),
+);
 console.log(`Standalone demo: ${Buffer.byteLength(html)} bytes`);

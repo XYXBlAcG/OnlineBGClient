@@ -1,3 +1,4 @@
+import { roomActivity } from "./room-activity";
 import type { Snapshot } from "../domain/protocol";
 import { gameCatalogue } from "../domain/catalogue";
 
@@ -13,10 +14,6 @@ export function ConnectionStatus({
   const humans = snapshot.seats.filter((seat) => seat.difficulty === null);
   const ai = snapshot.seats.filter((seat) => seat.difficulty !== null);
   const host = snapshot.host?.name ?? snapshot.seats[0]?.name ?? "本机";
-  const turn =
-    snapshot.actor >= 0
-      ? (snapshot.seats[snapshot.actor]?.name ?? "你")
-      : "旁观";
   const latencyLabel =
     latency === undefined
       ? "未测量"
@@ -60,13 +57,7 @@ export function ConnectionStatus({
         </div>
         <div>
           <dt>当前</dt>
-          <dd>
-            {snapshot.finished
-              ? "对局结束"
-              : snapshot.paused
-                ? "已暂停"
-                : `轮到 ${turn}`}
-          </dd>
+          <dd>{roomActivity(snapshot)}</dd>
         </div>
       </dl>
     </div>

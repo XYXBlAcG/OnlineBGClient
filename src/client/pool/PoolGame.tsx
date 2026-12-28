@@ -10,10 +10,10 @@ import { PoolTable } from "./PoolTable";
 import { PoolTableShell } from "./PoolTableShell";
 import { usePoolPlayback } from "./use-pool-playback";
 import {
-  detectPoolRendererEnvironment,
-  resolvePoolRenderer,
-  type PoolRenderer,
-} from "./renderer";
+  detectSceneEnvironment,
+  resolveSceneRenderer,
+  type SceneRenderer,
+} from "../scene3d/environment";
 
 const PoolTable3D = lazy(() =>
   import("./PoolTable3D").then((module) => ({
@@ -33,14 +33,14 @@ export function PoolGame({
   onRendererChange,
   ...props
 }: PoolTableProps & {
-  renderer?: PoolRenderer;
+  renderer?: SceneRenderer;
   environment?: import("../scene3d/environment").PoolEnvironment;
   quality?: import("../scene3d/environment").Scene3dQuality;
-  onRendererChange?: (renderer: PoolRenderer) => void;
+  onRendererChange?: (renderer: SceneRenderer) => void;
 }) {
   const playback = usePoolPlayback(props.view, props.actor);
-  const [rendererEnvironment, setRendererEnvironment] = useState(detectPoolRendererEnvironment);
-  const [override, setOverride] = useState<PoolRenderer | null>(null);
+  const [rendererEnvironment, setRendererEnvironment] = useState(detectSceneEnvironment);
+  const [override, setOverride] = useState<SceneRenderer | null>(null);
   const [fallback, setFallback] = useState(false);
   const preference = override ?? renderer;
   useEffect(() => {
@@ -48,12 +48,15 @@ export function PoolGame({
     setFallback(false);
   }, [renderer]);
   useEffect(() => {
-    const update = () => setRendererEnvironment(detectPoolRendererEnvironment());
+    const update = () => setRendererEnvironment(detectSceneEnvironment());
     window.addEventListener("resize", update);
     return () => window.removeEventListener("resize", update);
   }, []);
-  const kind = resolvePoolRenderer(preference, fallback, rendererEnvironment);
-  const change = (next: PoolRenderer) => {
+  const kind = resolveSceneRenderer(preference, fallback, rendererEnvironment, {
+    minAutoWidth: 360,
+    allowCoarseAuto: true,
+  });
+  const change = (next: SceneRenderer) => {
     setOverride(next);
     setFallback(false);
     onRendererChange?.(next);

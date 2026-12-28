@@ -2,7 +2,7 @@ import { PartyQueue, type QueueCommand } from "./PartyQueue";
 import { PartyRuntime } from "./party/PartyRuntime";
 import { RoomParty } from "./RoomParty";
 import { roomSurface } from "./room-surface";
-import { useReducer } from "react";
+import { useReducer, type ReactNode } from "react";
 import { roomSurfaceTransition } from "./party/navigation";
 import type { Command, Snapshot } from "../domain/protocol";
 import { gameCatalogue } from "../domain/catalogue";
@@ -12,12 +12,17 @@ import { Button, Panel, Select } from "./ui/Controls";
 import { GameCommands } from "./GameCommands";
 import type { Preferences } from "./preferences";
 import { platformModifier, type CommandRegistry } from "./commands";
-import { focusToggleBinding } from "./focus-presentation";
+import {
+  borderlessToggleBinding,
+  focusToggleBinding,
+} from "./focus-presentation";
+import { TableStatusChip } from "./TableChrome";
 import { Shortcut } from "./ui/Shortcut";
 import type { Action } from "../domain/types";
 import { BannerPermissions } from "./social/BannerPermissions";
 import { ChallengeBoard } from "./ChallengeBoard";
 import { ConnectionStatus } from "./ConnectionStatus";
+import { ChatIcon, MenuIcon } from "./ui/icons";
 
 export function RoomToolbar({
   snapshot,
@@ -44,6 +49,16 @@ export function RoomToolbar({
   guideShown,
   onGuide,
   onPractice,
+  onOpenSettings,
+  onOpenAbout,
+  onOpenRecords,
+  onToggleBorderless,
+  borderless = false,
+  keyboardShortcuts = false,
+  voiceControls,
+  computeStatus,
+  navigation,
+  onLeave,
   showLlm = true,
 }: {
   snapshot: Snapshot;
@@ -78,6 +93,16 @@ export function RoomToolbar({
   guideShown: boolean;
   onGuide: () => void;
   onPractice?: () => void;
+  onOpenSettings?: () => void;
+  onOpenAbout?: () => void;
+  onOpenRecords?: () => void;
+  onToggleBorderless?: () => void;
+  borderless?: boolean;
+  keyboardShortcuts?: boolean;
+  voiceControls?: (closeMenu: () => void) => ReactNode;
+  computeStatus?: ReactNode;
+  navigation?: ReactNode;
+  onLeave?: () => void;
   showLlm?: boolean;
 }) {
   const [surface, dispatch] = useReducer(roomSurfaceTransition, null);
@@ -91,17 +116,22 @@ export function RoomToolbar({
         snapshot.party.observers.includes(
           snapshot.partyActor ?? snapshot.actor,
         )));
+  const connection = (
+    <ConnectionStatus snapshot={snapshot} network={network} latency={latency} />
+  );
+  const queue = !snapshot.config.arcade && (
+    <PartyQueue
+      snapshot={snapshot}
+      send={send}
+      onError={onError}
+      nestedDialogs
+    />
+  );
   const controls = (
     <>
-      {!snapshot.config.arcade && (
-        <PartyQueue
-          snapshot={snapshot}
-          send={send}
-          onError={onError}
-          nestedDialogs
-        />
-      )}
-      <section className="room-drawer-section">
+      {mobile && queue}
+      <section className="room-drawer-section" data-section="play">
+        {!mobile && <h3>牌桌操作</h3>}
         {guideAvailable && (
           <Button
             aria-pressed={guideShown}
@@ -142,7 +172,8 @@ export function RoomToolbar({
         )}
       </section>
       {(snapshot.canManage || snapshot.party.enabled || network) && (
-        <section className="room-drawer-section">
+        <section className="room-drawer-section" data-section="friends">
+          {!mobile && <h3>好友互动</h3>}
           {(snapshot.canManage || snapshot.party.enabled) && (
             <Button
               data-room-action="party"
@@ -179,7 +210,8 @@ export function RoomToolbar({
         </section>
       )}
       {snapshot.canManage && (
-        <section className="room-drawer-section">
+        <section className="room-drawer-section" data-section="manage">
+          {!mobile && <h3>房间管理</h3>}
           {(!snapshot.arcade || snapshot.arcade.phase === "finished") && (
             <RoomSetup
               registry={registry}
@@ -203,70 +235,184 @@ export function RoomToolbar({
               {snapshot.aiPaused ? "继续 AI" : "暂停 AI"}
             </Button>
           )}
-          {gameCatalogue[snapshot.kind].ai && (
-            <label className="room-tempo">
-              AI 间隔
-              <Select
-                aria-label="对局 AI 间隔"
-                value={snapshot.config.aiDelayMs}
-                onValueChange={(value) =>
-                  send({ type: "tempo", delayMs: Number(value) })
-                }
-              >
-                {[
-                  ...new Set([
-                    0,
-                    500,
-                    1000,
-                    1500,
-                    2000,
-                    3000,
-                    5000,
-                    snapshot.config.aiDelayMs,
-                  ]),
-                ]
-                  .sort((a, b) => a - b)
-                  .map((value) => (
-                    <option key={value} value={value}>
-                      {value === 0 ? "最快" : `${value / 1000} 秒`}
-                    </option>
-                  ))}
-              </Select>
-            </label>
-          )}
+          {gameCatalogue[snapshot.kind].ai &&
+            (mobile || snapshot.config.ai.length > 0) && (
+              <label className="room-tempo">
+                AI 间隔
+                <Select
+                  aria-label="对局 AI 间隔"
+                  value={snapshot.config.aiDelayMs}
+                  onValueChange={(value) =>
+                    send({ type: "tempo", delayMs: Number(value) })
+                  }
+                >
+                  {[
+                    ...new Set([
+                      0,
+                      500,
+                      1000,
+                      1500,
+                      2000,
+                      3000,
+                      5000,
+                      snapshot.config.aiDelayMs,
+                    ]),
+                  ]
+                    .sort((a, b) => a - b)
+                    .map((value) => (
+                      <option key={value} value={value}>
+                        {value === 0 ? "最快" : `${value / 1000} 秒`}
+                      </option>
+                    ))}
+                </Select>
+              </label>
+            )}
           <BannerPermissions
             snapshot={snapshot}
             onChange={(policy) => send({ type: "banner-policy", policy })}
           />
         </section>
       )}
-      <section className="room-drawer-section">
-        <ConnectionStatus
-          snapshot={snapshot}
-          network={network}
-          latency={latency}
-        />
+      {!mobile && queue}
+      <section className="room-drawer-section" data-section="info">
+        {mobile ? (
+          connection
+        ) : (
+          <details className="room-connection">
+            <summary>
+              房间与连接
+              <span>
+                {network
+                  ? latency === undefined
+                    ? "联机"
+                    : `${latency} ms`
+                  : "本地"}
+              </span>
+            </summary>
+            {connection}
+          </details>
+        )}
+        {snapshot.kind === "uno" && snapshot.config.team && (
+          <small className="uno-team-legend">
+            红队{" "}
+            {snapshot.seats
+              .filter((_, index) => index % 2 === 0)
+              .map((seat) => seat.name)
+              .join("、")}{" "}
+            · 蓝队{" "}
+            {snapshot.seats
+              .filter((_, index) => index % 2 === 1)
+              .map((seat) => seat.name)
+              .join("、")}
+          </small>
+        )}
       </section>
-      <section className="room-drawer-section">
+      <section className="room-drawer-section" data-section="theme">
         <ThemeControl value={preferences.theme} onChange={onTheme} />
       </section>
-      {onEnd &&
-        snapshot.canManage &&
-        snapshot.playing &&
-        !snapshot.finished && (
-          <section className="room-drawer-section room-drawer-danger">
+      {(voiceControls ||
+        computeStatus ||
+        onOpenSettings ||
+        onOpenAbout ||
+        onOpenRecords ||
+        onToggleBorderless) && (
+        <section className="room-drawer-section" data-section="app">
+          {voiceControls?.(() => setOpen(false))}
+          {computeStatus}
+          {onOpenSettings && (
             <Button
-              variant="danger"
-              data-room-action="end"
+              aria-label="打开设置"
               onClick={() => {
                 setOpen(false);
-                onEnd();
+                onOpenSettings();
               }}
             >
-              结束对局
+              设置{" "}
+              {keyboardShortcuts && (
+                <Shortcut
+                  binding={
+                    preferences.bindings["app.settings"] ??
+                    `${platformModifier()}+,`
+                  }
+                />
+              )}
             </Button>
-          </section>
-        )}
+          )}
+          {onOpenAbout && (
+            <Button
+              onClick={() => {
+                setOpen(false);
+                onOpenAbout();
+              }}
+            >
+              关于
+            </Button>
+          )}
+          {onOpenRecords && (
+            <Button
+              onClick={() => {
+                setOpen(false);
+                onOpenRecords();
+              }}
+            >
+              对局记录
+            </Button>
+          )}
+          {onToggleBorderless && (
+            <Button
+              aria-pressed={borderless}
+              onClick={() => {
+                setOpen(false);
+                onToggleBorderless();
+              }}
+            >
+              {borderless ? "退出全屏" : "全屏"}{" "}
+              {keyboardShortcuts && (
+                <Shortcut
+                  binding={
+                    preferences.bindings["view.borderless"] ??
+                    borderlessToggleBinding
+                  }
+                />
+              )}
+            </Button>
+          )}
+        </section>
+      )}
+      {(onLeave ||
+        (onEnd &&
+          snapshot.canManage &&
+          snapshot.playing &&
+          !snapshot.finished)) && (
+        <section className="room-drawer-section room-drawer-danger">
+          {onEnd &&
+            snapshot.canManage &&
+            snapshot.playing &&
+            !snapshot.finished && (
+              <Button
+                variant="danger"
+                data-room-action="end"
+                onClick={() => {
+                  setOpen(false);
+                  onEnd();
+                }}
+              >
+                结束对局
+              </Button>
+            )}
+          {onLeave && (
+            <Button
+              variant="danger"
+              onClick={() => {
+                setOpen(false);
+                onLeave();
+              }}
+            >
+              {snapshot.canManage ? "关闭房间" : "离开房间"}
+            </Button>
+          )}
+        </section>
+      )}
     </>
   );
   return (
@@ -323,23 +469,18 @@ export function RoomToolbar({
               </>
             )}
           </small>
-          {snapshot.kind === "uno" && snapshot.config.team && (
-            <small className="uno-team-legend">
-              红队{" "}
-              {snapshot.seats
-                .filter((_, index) => index % 2 === 0)
-                .map((seat) => seat.name)
-                .join("、")}{" "}
-              · 蓝队{" "}
-              {snapshot.seats
-                .filter((_, index) => index % 2 === 1)
-                .map((seat) => seat.name)
-                .join("、")}
-            </small>
-          )}
+          <TableStatusChip
+            snapshot={snapshot}
+            pending={pending}
+            showTurn={
+              gameCatalogue[snapshot.kind].presentation.kind === "upstream"
+            }
+          />
         </div>
+        {!mobile && navigation}
         <div className="room-primary-actions">
-          {snapshot.actor >= 0 && (
+          {mobile && navigation}
+          {snapshot.state && snapshot.actor >= 0 && !snapshot.finished && (
             <GameCommands
               snapshot={snapshot}
               act={act}
@@ -351,22 +492,33 @@ export function RoomToolbar({
           )}
           {onChat && (
             <Button
-              className={unread ? "chat-unread" : ""}
+              className={`room-toolbar-icon ${unread ? "chat-unread" : ""}`.trim()}
+              aria-label={`聊天${unread ? ` · ${unread}` : ""}`}
+              title="聊天"
               aria-expanded={chatOpen}
               onClick={onChat}
             >
-              聊天{unread ? ` · ${unread}` : ""}
+              <ChatIcon />
+              {unread > 0 && (
+                <span className="room-action-badge" aria-hidden="true">
+                  {unread > 99 ? "99+" : unread}
+                </span>
+              )}
             </Button>
           )}
-          <Button aria-expanded={open} onClick={() => setOpen(true)}>
-            房间菜单
+          <Button
+            className="room-toolbar-icon"
+            aria-label="房间菜单"
+            title="房间菜单"
+            aria-expanded={open}
+            onClick={() => setOpen(true)}
+          >
+            <MenuIcon />
           </Button>
         </div>
 
         <Panel
-          className={
-            mobile ? "room-menu-panel mobile-room-menu" : "room-menu-panel"
-          }
+          className={`room-menu-panel${mobile ? " mobile-room-menu" : ""}`}
           open={open}
           onOpenChange={setOpen}
           title="房间菜单"

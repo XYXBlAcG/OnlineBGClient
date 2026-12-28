@@ -1,10 +1,10 @@
 import { z } from "zod";
 import type { Action } from "../actions";
 import type { Drawing } from "./canvas-history";
-import { moveSelection } from "./canvas-selection";
+import { editSelection } from "./selection-edit";
 import { nextCanvasOrder } from "./canvas-order";
 import { drawRegionSchema } from "./canvas-region";
-import { drawHeight, drawWidth, drawStrokeLimit, drawLayerLimit, type DrawLayer } from "./types";
+import { drawPointSchema, drawHeight, drawWidth, drawStrokeLimit, drawLayerLimit, type DrawLayer } from "./types";
 
 const round = z.number().int().min(0).max(999);
 const layerId = z.number().int().min(0).max(drawLayerLimit - 1);
@@ -24,6 +24,16 @@ export const drawMoveSelectionSchema = z.object({
   type: z.literal("draw-move-selection"),
   round,
   ids: z.array(z.string().min(1).max(36)).min(1).max(drawStrokeLimit),
+  cut: z.object({
+    polygon: z.array(drawPointSchema).min(3).max(192),
+    seed: z.string().regex(/^[0-9a-f-]{24}$/),
+  }).optional(),
+  remove: z.boolean().optional(),
+  transform: z.object({
+    scale: z.number().min(0.1).max(8),
+    angle: z.number().min(-7).max(7),
+    origin: z.tuple([z.number().min(-200).max(drawWidth + 200), z.number().min(-200).max(drawHeight + 200)]),
+  }).optional(),
   dx: z.number().int().min(-drawWidth).max(drawWidth),
   dy: z.number().int().min(-drawHeight).max(drawHeight),
 });
@@ -41,7 +51,7 @@ export function drawingLayers({ layers, strokes, fills }: Drawing): DrawLayer[] 
 export function applyDrawingDocument(drawing: Drawing, action: Action, maxFills: number, fillId: () => string): Drawing | undefined {
   if (action.type === "draw-move-selection") {
     if (action.ids.some((id) => !drawing.strokes.some((stroke) => stroke.id === id))) throw new Error("选中的笔画不存在");
-    return { ...drawing, strokes: moveSelection(drawing.strokes, action.ids, action.dx, action.dy) };
+    return { ...drawing, strokes: editSelection(drawing.strokes, action) };
   }
   if (action.type !== "draw-layer" && action.type !== "draw-region") return;
   const layers = drawingLayers(drawing);

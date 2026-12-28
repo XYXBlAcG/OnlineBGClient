@@ -5,7 +5,7 @@ import { ChatComposer } from "./social/ChatComposer";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Snapshot } from "../domain/protocol";
 import type { Preferences } from "./preferences";
-import { ChatReadState } from "./chat-read";
+import { chatMemberId, ChatReadState } from "./chat-read";
 import { notifyMessage, playCue } from "./notifications";
 
 export function ChatPanel({
@@ -53,15 +53,18 @@ export function ChatPanel({
     [hideCompanion, inputSnapshot],
   );
   const panel = useRef<HTMLElement>(null);
-  const ownId =
-    snapshot.actor < 0 ? snapshot.host!.id : snapshot.seats[snapshot.actor].id;
+  const ownId = chatMemberId(snapshot);
   const key = `chat-read:${endpoint || "local"}:${snapshot.room}:${ownId}`;
   const read = useMemo(() => new ChatReadState(key, localStorage), [key]);
   const [atBottom, setAtBottom] = useState(true),
-    [active, setActive] = useState(!document.hidden && document.hasFocus());
+    [active, setActive] = useState(!document.hidden && document.hasFocus()),
+    [expanded, setExpanded] = useState(false);
   const messages = useRef<HTMLDivElement>(null),
     lastSeen = useRef(snapshot.chatSequence);
   const [, refreshRead] = useState(0);
+  useEffect(() => {
+    if (!preferences.chatVisible) setExpanded(false);
+  }, [preferences.chatVisible]);
   useEffect(() => {
     const update = (event: StorageEvent) => {
       if (event.key === key) refreshRead((value) => value + 1);
@@ -125,35 +128,95 @@ export function ChatPanel({
     read.mark(sequence, own);
     onUnread(0);
   };
+  const avatars = useMemo(() => {
+    const map = new Map<string, string>();
+    snapshot.seats.forEach((seat) => {
+      if (seat.avatar) map.set(seat.id, seat.avatar);
+    });
+    return map;
+  }, [snapshot.seats]);
+  const chat = snapshot.chat;
   return (
-    <aside ref={panel} className="chat-panel" hidden={!preferences.chatVisible}>
-      <div className="chat-heading">
-        <h2>房间消息</h2>
-        {showClose && (
+    <aside ref={panel} className="chat-panel" data-compact={expanded ? "false" : "true"} hidden={!preferences.chatVisible}>
+      {showClose && (
+        <div className="chat-heading">
+          <h2>房间消息</h2>
           <button type="button" aria-label="收起聊天" onClick={onClose}>
             ×
           </button>
-        )}
+        </div>
+      )}
+      <div className="chat-compact-head">
+        <strong>聊天</strong>
+        <button type="button" className="chat-compact-toggle" aria-expanded={expanded} onClick={() => setExpanded(true)}>
+          展开聊天
+        </button>
+        <button type="button" className="chat-compact-close" aria-label="收起聊天" title="收起聊天" onClick={onClose}>
+          ×
+        </button>
       </div>
       <div
         ref={messages}
         className="chat-messages"
+        role="log"
+        aria-label="聊天消息"
+        aria-live="polite"
+        aria-relevant="additions text"
         onScroll={(event) => {
           const box = event.currentTarget;
           setAtBottom(box.scrollHeight - box.scrollTop - box.clientHeight < 36);
         }}
       >
-        {snapshot.chat.map((message) => (
-          <ChatMessageView
-            key={message.id}
-            message={message}
-            ownId={ownId}
-            serverTime={snapshot.serverTime}
-            session={
-              token ? { room: snapshot.room, token, endpoint } : undefined
-            }
-          />
-        ))}
+        {chat.length === 0 ? (
+          <div className="chat-empty">
+            <svg
+              aria-hidden="true"
+              width="26"
+              height="26"
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.4"
+              strokeLinejoin="round"
+            >
+              <path d="M6 3h8a4 4 0 0 1 4 4v4a4 4 0 0 1-4 4H9l-5 3v-3.6A4 4 0 0 1 2 11V7a4 4 0 0 1 4-4Z" />
+              <path d="M6 9h1m2.5 0h1M13 9h1" strokeLinecap="round" />
+            </svg>
+            <p>还没有消息</p>
+          </div>
+        ) : (
+          chat.map((message, index) => {
+            const previous = chat[index - 1];
+            const continuation =
+              !!previous &&
+              previous.type !== "system" &&
+              previous.type !== "achievement" &&
+              message.type !== "system" &&
+              message.type !== "achievement" &&
+              previous.sender === message.sender &&
+              previous.name === message.name &&
+              message.time >= previous.time &&
+              message.time - previous.time < 5 * 60 * 1000;
+            return (
+              <ChatMessageView
+                key={message.id}
+                message={message}
+                ownId={ownId}
+                serverTime={snapshot.serverTime}
+                session={
+                  token
+                    ? { room: snapshot.room, token, endpoint }
+                    : undefined
+                }
+                avatar={
+                  avatars.get(message.sender) ??
+                  (message.source === "ai" ? "🤖" : undefined)
+                }
+                continuation={continuation}
+              />
+            );
+          })
+        )}
       </div>
       {!atBottom && unread > 0 && (
         <button className="new-messages" onClick={jump}>
@@ -171,6 +234,7 @@ export function ChatPanel({
         session={token ? { room: snapshot.room, token, endpoint } : undefined}
         onBannerDisplay={onBannerDisplay}
         onImageQuality={onImageQuality}
+        onFocus={() => setExpanded(true)}
       />
       <VoiceDock />
     </aside>

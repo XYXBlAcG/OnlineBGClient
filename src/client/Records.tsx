@@ -15,6 +15,7 @@ import { ClientStore, recordKey, subscribeRecords } from "./storage";
 import { exportJson, importJson } from "./files";
 import { OriginalGameLazy } from "./OriginalGameLazy";
 import { Panel, Select, Slider, Switch } from "./ui/Controls";
+import { DownloadIcon, TrashIcon } from "./ui/icons";
 
 export function Records({
   open,
@@ -51,6 +52,7 @@ export function Records({
       ? [initialReplay, ...storedRecords]
       : storedRecords;
   const [selected, setSelected] = useState<ReplayRecord | null>(null);
+  const [pendingDelete, setPendingDelete] = useState<string | null>(null);
   const selectedRef = useRef(selected);
   selectedRef.current = selected;
   const bookmarkBusy = useRef(false);
@@ -321,7 +323,15 @@ export function Records({
           chatTotals: {},
           decisions: [],
           summaries: [],
-          finished: true,
+          // Playback is read-only throughout, but the table still has a current turn.
+          finished:
+            frame.state.kind === "uno"
+              ? frame.state.view.teamMode
+                ? frame.state.view.teamWinner != null
+                : frame.state.view.isEnd
+              : frame.state.kind === "scmj"
+                ? frame.state.view.phase === "finished"
+                : true,
           resolving: false,
           paused: false,
           replay: selected,
@@ -354,10 +364,12 @@ export function Records({
           </button>
         </div>
         {!records.length && <p className="muted">结束对局后会自动保存记录。</p>}
-        {records.map((record) => (
+        {records.map((record) => {
+          const rowKey = `${record.room}:${record.startedAt}`;
+          return (
           <div
             className="record-row"
-            key={`${record.room}:${record.startedAt}`}
+            key={rowKey}
           >
             <button
               onClick={() => {
@@ -365,35 +377,48 @@ export function Records({
                 if (!auxiliaryView) onOpenChange(false);
               }}
             >
-              {record.arcadeRunId ? "远征 · " : ""}
-              {gameCatalogue[record.config.kind]?.name ?? ((record.config.kind as string) === "fayu" ? "你画我猜 · 法语" : "旧版对局")}
-              {record.drawStart && ` · 第 ${record.drawStart.round + 1} 轮`}
+              <span className="record-title">
+                {record.arcadeRunId ? "远征 · " : ""}
+                {gameCatalogue[record.config.kind]?.name ?? ((record.config.kind as string) === "fayu" ? "你画我猜 · 法语" : "旧版对局")}
+                {record.drawStart && ` · 第 ${record.drawStart.round + 1} 轮`}
+              </span>
               <small>
                 {new Date(record.startedAt).toLocaleString()} ·{" "}
                 {record.names.join("、")}
               </small>
             </button>
             <button
+              className="records-icon-button"
               aria-label="导出记录"
+              title="导出记录"
               onClick={() =>
                 void exportJson(record, `${record.room}.json`).catch((error) =>
                   onError(String(error)),
                 )
               }
             >
-              导出
+              <DownloadIcon size={17} />
             </button>
             <button
-              aria-label="删除记录"
+              className={`records-icon-button ${pendingDelete === rowKey ? "records-confirm-button" : ""}`}
+              aria-label={pendingDelete === rowKey ? "确认删除记录" : "删除记录"}
+              title={pendingDelete === rowKey ? "再次点击确认删除" : "删除记录"}
+              onBlur={() => setPendingDelete(null)}
               onClick={async () => {
+                if (pendingDelete !== rowKey) {
+                  setPendingDelete(rowKey);
+                  return;
+                }
+                setPendingDelete(null);
                 await store.deleteRecord(record);
                 setRecords(await store.records());
               }}
             >
-              删除
+              {pendingDelete === rowKey ? "确认删除" : <TrashIcon size={17} />}
             </button>
           </div>
-        ))}
+          );
+        })}
       </Panel>
       {selected && (
         <Panel

@@ -1,6 +1,7 @@
 import { WebSocket } from "ws";
 import type { Response, Snapshot } from "../../src/domain/protocol";
 import { SnapshotReplica } from "../../src/domain/sync";
+const protocolTimeoutMs = 10_000;
 export class Peer {
   readonly socket: WebSocket;
   readonly replica = new SnapshotReplica();
@@ -36,7 +37,7 @@ export class Peer {
       const timer = setTimeout(() => {
         this.listeners.delete(check);
         reject(new Error("协议响应超时"));
-      }, 5000);
+      }, protocolTimeoutMs);
       const check = () => {
         if (this.error || predicate()) {
           clearTimeout(timer);

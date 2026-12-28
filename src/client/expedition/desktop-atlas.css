@@ -1,0 +1,404 @@
+.expedition-table[data-biome] {
+  --wood: rgb(47 34 37);
+  --cream: rgb(255 237 201);
+  --bronze: rgb(194 146 82);
+  --landscape: url("/art/expedition/voyagers/windworn.webp");
+  --trail: rgb(138 75 36);
+  --paper: rgb(245 222 177);
+  position: relative;
+}
+.expedition-table[data-biome="garden"] {
+  --landscape: url("/art/expedition/voyagers/garden.webp");
+  --trail: rgb(29 94 76);
+  --paper: rgb(221 226 179);
+}
+.expedition-table[data-biome="forge"] {
+  --landscape: url("/art/expedition/voyagers/forge.webp");
+  --trail: rgb(147 53 23);
+  --paper: rgb(246 202 150);
+}
+.expedition-table[data-biome="mirror"] {
+  --landscape: url("/art/expedition/voyagers/mirror.webp");
+  --trail: rgb(68 63 121);
+  --paper: rgb(224 217 209);
+}
+.original-game .expedition-table[data-biome]:is([data-journey], [data-atlas]) {
+  background:
+    linear-gradient(
+      rgb(37 25 31 / 25%),
+      rgb(37 25 31 / 65%) 63%,
+      rgb(37 25 31 / 94%)
+    ),
+    var(--landscape) center/cover;
+}
+.expedition-table[data-biome]:not(
+    [data-journey],
+    [data-atlas],
+    [data-ink-battle]
+  ) {
+  background:
+    linear-gradient(rgb(252 235 198 / 86%), rgb(248 224 183 / 96%)),
+    var(--landscape) center/cover;
+  color: rgb(56 34 31);
+}
+.expedition-table[data-biome][data-ink-battle] .exp-battle .exp-scene {
+  background:
+    linear-gradient(rgb(35 19 29 / 28%), transparent 40%, rgb(35 19 29 / 26%)),
+    var(--landscape) center 60% / cover;
+}
+.expedition-table[data-biome][data-ink-battle] .exp-battle .exp-scene::before,
+.expedition-table[data-biome][data-ink-battle] .exp-battle .exp-scene::after {
+  content: none;
+}
+.exp-passage {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is([data-game-motion="enhanced"], [data-game-motion="baseline"])
+    .exp-passage {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 12;
+    pointer-events: none;
+    background:
+      linear-gradient(rgb(36 23 32 / 52%), rgb(36 23 32 / 80%)),
+      var(--landscape) center/cover;
+    animation: exp-passage 0.46s ease-out forwards;
+  }
+}
+@keyframes exp-passage {
+  from {
+    opacity: 0.95;
+  }
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+.expedition-table[data-atlas] {
+  --text: var(--cream);
+  --muted: rgb(237 210 170);
+  --field: rgb(83 55 50);
+  --raised: var(--wood);
+  --accent: rgb(255 207 128);
+  color: var(--cream);
+  padding: 0;
+  gap: 6px;
+  min-height: 0;
+  flex: 1;
+}
+[data-atlas] .exp-route[data-compact] {
+  margin: 0 2% 16px;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 8px;
+}
+[data-atlas] .exp-route-toolbar-choice {
+  padding-left: 96px;
+  text-align: center;
+  color: var(--cream);
+  font-weight: 700;
+  font-size: 14px;
+  text-shadow: 0 1px 4px black;
+}
+[data-atlas] .exp-route-toolbar .exp-drawer-trigger,
+[data-atlas] .map-view-menu summary,
+[data-atlas] .map-tools button {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--bronze);
+  background: var(--wood);
+  color: var(--cream);
+  padding: 6px 14px;
+  border-radius: 8px;
+}
+[data-atlas] .exp-route .map-viewport {
+  position: relative;
+  border: 2px solid var(--bronze);
+  border-radius: 12px;
+  overflow: visible;
+  box-shadow: 0 5px 16px rgb(23 13 16 / 40%);
+}
+[data-atlas] .exp-route .map-view-menu {
+  position: absolute;
+  z-index: 6;
+  left: 98px;
+  top: -45px;
+  width: fit-content;
+  background: transparent;
+}
+[data-atlas] .map-view-menu[open] .map-tools {
+  background: var(--wood);
+  color: var(--cream);
+  padding: 10px;
+}
+[data-atlas] .exp-route .map-scroll {
+  --text: rgb(65 43 33);
+  --muted: rgb(111 77 52);
+  --accent: var(--trail);
+  --canvas: var(--paper);
+  background:
+    radial-gradient(ellipse at center, rgb(255 246 209 / 65%), transparent 77%),
+    var(--paper);
+  border-radius: 10px;
+  box-shadow: inset 0 0 32px rgb(115 62 27 / 26%);
+  scrollbar-color: var(--trail) transparent;
+}
+[data-atlas] .exp-route .exp-route-canvas {
+  color: var(--trail);
+  background: transparent;
+}
+[data-atlas] .exp-route-floor {
+  fill: var(--trail);
+  font-size: 18px;
+  font-weight: 800;
+}
+[data-atlas] .exp-route-links path[data-route-kind="normal"] {
+  stroke: var(--trail);
+  stroke-dasharray: 5 6;
+  opacity: 0.58;
+}
+[data-atlas]
+  .exp-route-links
+  path:is(
+    [data-reachable="true"],
+    [data-visited="true"],
+    [data-focus="active"]
+  ) {
+  stroke: rgb(21 99 81);
+  stroke-width: 4;
+  stroke-dasharray: none;
+  opacity: 1;
+}
+[data-atlas] .exp-route-links path[data-focus="muted"] {
+  opacity: 0.15;
+}
+[data-atlas] .exp-route .exp-route-node[data-route-node] {
+  border: 1px solid color-mix(in srgb, var(--trail) 40%, transparent);
+  border-radius: 44%;
+  background: color-mix(in srgb, var(--paper) 65%, rgb(255 251 212));
+  color: var(--trail);
+  font-weight: 800;
+  box-shadow: 0 2px 0 rgb(100 59 37 / 17%);
+  opacity: 1;
+  padding: 0;
+}
+[data-atlas] .exp-route .exp-route-node[data-visited="true"] {
+  background: var(--trail);
+  color: var(--cream);
+}
+[data-atlas]
+  .exp-route
+  .exp-route-node:is([data-available="true"], [data-current="true"]) {
+  background: rgb(30 95 78);
+  color: var(--cream);
+  box-shadow:
+    0 0 0 3px var(--cream),
+    0 0 0 5px rgb(30 95 78),
+    0 6px 7px rgb(55 26 17 / 30%);
+}
+[data-atlas]
+  .exp-route
+  .exp-route-node:is(
+    [data-current="true"],
+    [data-preview="true"],
+    :enabled:hover,
+    :focus-visible
+  ) {
+  background: rgb(143 59 30);
+  color: white;
+  box-shadow:
+    0 0 0 3px var(--cream),
+    0 0 0 6px rgb(157 81 36);
+}
+[data-atlas] .exp-route-node[data-current="true"]::before {
+  content: "你在这里";
+  position: absolute;
+  bottom: calc(100% + 7px);
+  color: var(--wood);
+  font-weight: 900;
+}
+[data-atlas] .exp-route .exp-route-choice {
+  background: linear-gradient(125deg, rgb(80 51 42 / 96%), rgb(48 32 34 / 96%));
+  border: 1px solid var(--bronze);
+  padding: 18px;
+  border-radius: 12px;
+}
+[data-atlas] .exp-route-choice .exp-vote-status > div {
+  color: var(--cream);
+  background: rgb(47 34 37 / 82%);
+  border: 1px solid var(--bronze);
+  border-radius: 8px;
+  box-shadow: 0 2px 0 rgb(21 13 16 / 45%);
+}
+[data-atlas] .exp-route-choice .exp-vote-status strong small {
+  color: var(--muted);
+}
+[data-atlas] .exp-route-choice .exp-vote-status > div > span:last-child {
+  color: var(--accent);
+}
+[data-atlas] .exp-route-choice .exp-vote-result {
+  color: var(--cream);
+  background: rgb(47 34 37 / 82%);
+  border: 1px solid var(--line);
+}
+[data-atlas] .exp-route-choice > strong {
+  font-size: 21px;
+}
+[data-atlas] .exp-route-legend span[data-kind] {
+  color: var(--muted);
+}
+[data-atlas] .exp-route-options {
+  padding: 0;
+  gap: 8px;
+}
+[data-atlas] .exp-route-options button {
+  color: var(--cream);
+  background: rgb(255 224 165 / 7%);
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid rgb(236 194 127 / 28%);
+}
+[data-atlas]
+  .exp-route-options
+  button:is(:hover, [aria-pressed="true"], :focus-visible) {
+  color: var(--wood);
+  background: var(--paper);
+}
+[data-atlas] .exp-trail-note {
+  margin: 0;
+  line-height: 1.65;
+  font-size: 14px;
+  color: var(--muted);
+}
+.original-game .expedition-table[data-atlas] .exp-route button.primary {
+  border: 1px solid var(--bronze);
+  color: var(--cream);
+  background: rgb(30 103 82);
+  padding: 10px;
+  border-radius: 8px;
+  font-weight: bold;
+}
+
+.expedition-table[data-ink-battle][data-biome]
+  .exp-scene
+  :is(.exp-unit-name, .exp-health, .exp-intent) {
+  color: white;
+  text-shadow: 0 1px 3px rgb(20 12 9 / 90%);
+}
+.expedition-table[data-ink-battle][data-biome]
+  .exp-scene
+  :is(
+    .exp-unit-name strong,
+    .exp-unit-name small,
+    .exp-health small,
+    .exp-intent span
+  ) {
+  color: inherit;
+}
+.expedition-table[data-ink-battle][data-biome] .exp-scene .exp-health em {
+  color: rgb(162 230 255);
+}
+.expedition-table[data-ink-battle][data-biome] .exp-scene .exp-intent b {
+  background: rgb(54 23 19 / 86%);
+  color: rgb(255 224 170);
+}
+.expedition-table[data-ink-battle][data-biome] .exp-scene .exp-unit-name,
+.expedition-table[data-ink-battle][data-biome] .exp-scene .exp-intent span {
+  background: rgb(31 25 27 / 62%);
+  border-radius: 6px;
+  padding: 2px 5px;
+  justify-self: center;
+  align-self: center;
+}
+.expedition-table[data-biome]:has(> .exp-waystation) {
+  color: var(--cream);
+  padding: 0 0 6vh;
+  position: relative;
+  flex: 1;
+  background:
+    linear-gradient(transparent 18%, rgb(37 25 31 / 80%) 76%),
+    var(--landscape) center/cover;
+}
+[data-biome] .exp-waystation {
+  margin: auto auto 0;
+  text-align: center;
+  width: min(740px, 90%);
+  background: rgb(47 34 37 / 90%);
+  border: 1px solid var(--bronze);
+}
+[data-biome] .exp-waystation h3 {
+  font-size: 26px;
+  margin: 0;
+}
+[data-biome] .exp-station-recovery,
+[data-biome] .exp-waystation ~ .exp-node-actions {
+  justify-content: center;
+}
+[data-biome] .exp-station-recovery span,
+[data-biome] .exp-waystation ~ .exp-node-actions button {
+  color: var(--wood);
+  background: var(--paper);
+}
+[data-biome] .exp-waystation .muted {
+  color: var(--cream);
+}
+[data-biome] .exp-waystation ~ .exp-node-actions button:hover {
+  background: rgb(30 95 78);
+  color: white;
+}
+[data-atlas] .exp-route-node[data-kind="boss"] {
+  border-radius: 8px;
+  outline: 3px double var(--trail);
+}
+[data-atlas] .exp-route-options button .exp-node-symbol {
+  width: 24px;
+  height: 24px;
+}
+[data-atlas] .exp-route .exp-route-legend {
+  font-size: 12px;
+  --exp-blue: rgb(148 214 240);
+  --exp-red: rgb(255 154 122);
+}
+[data-atlas] .exp-route .map-scroll {
+  --exp-blue: rgb(39 87 151);
+  --exp-red: rgb(155 48 23);
+}
+[data-biome]:has(> .exp-waystation) .exp-party button:not(.game-avatar) {
+  color: var(--cream);
+  background: var(--wood);
+}
+[data-biome] .exp-waystation ~ .exp-node-actions {
+  width: min(740px, 90%);
+  margin-inline: auto;
+}
+[data-biome] .exp-waystation ~ .exp-node-actions button {
+  min-height: 48px;
+}
+[data-biome]:has(> .exp-waystation) .exp-table-status {
+  color: var(--cream);
+}
+@media (prefers-reduced-motion: reduce) {
+  .original-game[data-game-motion]
+    .expedition-table[data-atlas]
+    :is(
+      .exp-route-node[data-available],
+      .exp-route-links path[data-route-kind]
+    ) {
+    animation: none;
+  }
+}
+[data-atlas] .exp-route-options button small {
+  display: block;
+  color: inherit;
+  opacity: .86;
+  font-size: 13px;
+  line-height: 1.5;
+}
+[data-atlas] .exp-route-node[data-traced] {
+  outline: 3px solid rgb(155 77 31);
+  outline-offset: 3px;
+}
+[data-atlas] .exp-trail-note summary {
+  cursor: pointer;
+}

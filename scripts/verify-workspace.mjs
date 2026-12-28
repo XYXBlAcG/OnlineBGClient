@@ -1,4 +1,9 @@
 import { chromium, expect } from "@playwright/test";
+import {
+  clickRoomMenuOption,
+  roomChatButton,
+  roomGame,
+} from "./browser-controls.mjs";
 import { existsSync } from "node:fs";
 import { mkdtemp, rm, mkdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -73,10 +78,7 @@ try {
       fixture,
     );
     await page.goto(`${endpoint}/?room=${fixture.id}`);
-    await page.getByLabel("昵称", { exact: true }).fill("玩家1");
-    await page
-      .getByRole("button", { name: "加入 / 恢复房间", exact: true })
-      .click();
+    await roomGame(page).waitFor();
     await expect(page.locator(".original-game")).toBeVisible();
     await expect(page.locator(".room-sidebar")).toBeHidden();
     await expect(
@@ -87,12 +89,19 @@ try {
     );
     if (fixture.kind === "ccbs") {
       await expect(page.locator(".table-collection")).toHaveAttribute("open", "");
+      await expect(page.locator(".original-game")).toHaveAttribute(
+        "data-ccbs-fit",
+        "true",
+      );
       await expect(page.locator(".table-collection [data-game-avatar]").first()).toBeVisible();
-      expect(
-        await page
-          .locator(".table-collection")
-          .evaluate((n) => getComputedStyle(n).maxHeight),
-      ).toBe("none");
+      const collection = await page
+        .locator(".table-collection")
+        .evaluate((n) => {
+          const style = getComputedStyle(n);
+          return { maxHeight: style.maxHeight, overflowY: style.overflowY };
+        });
+      expect(collection.maxHeight).not.toBe("none");
+      expect(collection.overflowY).toBe("auto");
     }
     if (fixture.kind === "sgs")
       await expect(
@@ -105,7 +114,7 @@ try {
     await page.screenshot({
       path: `.tmp/screenshots/full-table-${fixture.kind}.png`,
     });
-    await page.getByRole("button", { name: /^聊天/ }).first().click();
+    await roomChatButton(page).click();
     await expect(page.locator(".chat-panel")).toBeVisible();
     const before = await page.locator(".room-sidebar").boundingBox();
     const divider = page.getByRole("separator", {
@@ -119,6 +128,7 @@ try {
         async () => (await page.locator(".room-sidebar").boundingBox()).width,
       )
       .toBeGreaterThan(before.width);
+    await page.waitForTimeout(300);
     const split = await divider.boundingBox();
     const widthBefore = (await page.locator(".room-sidebar").boundingBox())
       .width;
@@ -136,16 +146,19 @@ try {
     await page.mouse.move(nextSplit.x - 30, nextSplit.y + 40, { steps: 5 });
     await page.keyboard.press("Escape");
     await page.mouse.up();
-    expect(
-      Math.abs(
-        (await page.locator(".room-sidebar").boundingBox()).width - resized,
-      ),
-    ).toBeLessThan(2);
+    await expect
+      .poll(
+        async () =>
+          Math.abs(
+            (await page.locator(".room-sidebar").boundingBox()).width - resized,
+          ),
+      )
+      .toBeLessThan(2);
     await page
       .getByRole("button", { name: "关闭辅助区域", exact: true })
       .click();
     await expect(page.locator(".room-sidebar")).toBeHidden();
-    await page.getByRole("button", { name: "新手引导", exact: true }).click();
+    await clickRoomMenuOption(page, "新手引导");
     await expect(
       page.locator(".room-sidebar .beginner-guide-content"),
     ).toBeVisible();
@@ -174,7 +187,7 @@ try {
           () => document.documentElement.scrollHeight <= innerHeight + 1,
         ),
       ).toBe(true);
-      if (["ktd", "tq"].includes(fixture.kind)) {
+      if (fixture.kind === "ktd") {
         expect(
           await page.locator(".map-scroll").evaluate((n) => n.clientHeight),
         ).toBeGreaterThan(80);
@@ -188,6 +201,8 @@ try {
           .getByRole("button", { name: "适配窗口", exact: true })
           .click();
       }
+      if (fixture.kind === "tq")
+        await expect(page.locator(".checkers-3d")).toBeVisible();
     }
     console.log(
       `PASS complete table ${fixture.kind} (${fixture.count} players)`,

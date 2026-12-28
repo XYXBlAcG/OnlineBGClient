@@ -1,0 +1,450 @@
+.arcade-progress.trip-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 20px;
+  min-height: 36px;
+  padding: 4px 12px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.trip-bar b,
+.trip-bar strong {
+  color: var(--text);
+}
+.trip-bar .trip-live {
+  color: var(--accent);
+}
+.trip-life span {
+  margin-left: 4px;
+  font-size: 18px;
+  color: var(--line);
+}
+.trip-life [data-full="true"],
+.trip-bar .trip-time[data-urgent="true"],
+.trip-stakes [data-danger="true"] {
+  color: var(--danger);
+}
+.trip-bar .trip-time {
+  margin-inline-start: auto;
+}
+.arcade-table.trip-table {
+  --tint: color-mix(in srgb, var(--accent) 9%, var(--surface));
+  --ink: color-mix(in srgb, var(--accent) 80%, var(--text));
+  display: flex;
+  align-items: safe center;
+  padding: clamp(12px, 2vw, 30px);
+  color: var(--text);
+  container: travel/inline-size;
+  background: radial-gradient(
+      circle,
+      color-mix(in srgb, var(--text) 10%, transparent) 0.85px,
+      transparent 1px
+    )
+    center/18px 18px;
+}
+.trip-sheet {
+  width: min(100%, 1150px);
+  margin: auto;
+  display: grid;
+  gap: clamp(15px, 3vh, 30px);
+  padding: clamp(18px, 3vw, 42px);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow:
+    0 4px 0 var(--field),
+    0 12px 30px rgb(49 39 11 / 6%);
+}
+.trip-stops {
+  display: flex;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  justify-content: center;
+}
+.trip-stops li {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  color: var(--muted);
+}
+.trip-stops li:not(:first-child)::before {
+  content: "";
+  position: absolute;
+  top: 18px;
+  width: calc(100% - 48px);
+  left: calc(-50% + 24px);
+  border-top: 2px dashed var(--line);
+}
+.trip-stops li:not([data-outcome="future"])::before {
+  border-color: var(--accent);
+}
+.trip-stops li:is([data-outcome="win"], [data-outcome="now"]) {
+  color: var(--ink);
+}
+.trip-stops li[data-outcome="loss"] {
+  color: var(--danger);
+}
+.trip-table .trip-stops li > :is(button, div) {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  width: 100%;
+  font-size: 14px;
+  color: inherit;
+  box-shadow: none;
+  background: none;
+  padding: 0;
+  border: 0;
+}
+.trip-stops b {
+  font-weight: 600;
+}
+.trip-stops span {
+  display: grid;
+  place-items: center;
+  font-weight: 750;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: 0 0 0 6px var(--surface);
+}
+.trip-stops li[data-outcome="now"] span {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: transparent;
+}
+.trip-stops button span {
+  border: 2px solid currentColor;
+  transform: rotate(-9deg);
+  font-size: 21px;
+}
+.trip-stops button:is(:hover, [aria-expanded="true"]) b {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.trip-heading,
+.trip-footer,
+.trip-history,
+.trip-log li,
+.trip-buttons {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.trip-heading,
+.trip-footer {
+  justify-content: space-between;
+}
+.trip-heading h2,
+.trip-camp h3 {
+  margin: 0;
+}
+.trip-table .trip-heading h2 {
+  font-size: clamp(22px, 2.2vw, 32px);
+  line-height: 1.25;
+  letter-spacing: -0.03em;
+}
+.trip-heading p,
+.trip-footer p,
+.trip-camp p {
+  color: var(--muted);
+  margin: 6px 0 0;
+  font-size: 14px;
+}
+.trip-collection {
+  text-align: right;
+  font-weight: 650;
+}
+.trip-collection small {
+  display: block;
+  color: var(--muted);
+  font-weight: 400;
+  margin-top: 5px;
+}
+.trip-options,
+.trip-prizes {
+  display: grid;
+  gap: 14px;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+}
+.trip-table .trip-options .trip-option,
+.trip-table .trip-prizes button {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  flex-direction: column;
+  gap: 14px;
+  justify-content: flex-start;
+  padding: clamp(14px, 1.8vw, 24px);
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  text-align: left;
+  min-width: 0;
+  font-size: 16px;
+  white-space: normal;
+  line-height: 1.4;
+  transition:
+    background 0.14s,
+    border-color 0.14s,
+    box-shadow 0.14s;
+}
+.trip-table :is(.trip-options, .trip-prizes) button:enabled:hover {
+  border-color: var(--accent);
+  box-shadow: 0 4px 14px rgb(50 81 56 / 10%);
+}
+.trip-table :is(.trip-options, .trip-prizes) button[aria-pressed="true"] {
+  background: var(--tint);
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.trip-table :is(.trip-options, .trip-prizes) button:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.trip-title,
+.trip-votes {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.trip-title b {
+  font-size: 18px;
+}
+.trip-title em {
+  color: var(--danger);
+  font-size: 14px;
+  font-style: normal;
+  margin-left: auto;
+}
+.trip-table .game-symbol {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  color: white;
+}
+.trip-table .game-symbol:not([data-game-icon="uno"]) {
+  background-color: var(--ink);
+}
+.trip-table .game-symbol svg {
+  width: 26px;
+  height: 26px;
+}
+.trip-option > strong {
+  font-size: clamp(16px, 1.45vw, 21px);
+  line-height: 1.35;
+}
+.trip-option > strong:has(small) {
+  font-size: clamp(28px, 3vw, 42px);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.trip-option > strong small {
+  font-size: 17px;
+}
+.trip-stakes,
+.trip-budget,
+.trip-prizes button span {
+  font-size: 14px;
+  color: var(--muted);
+  display: grid;
+  gap: 4px;
+}
+.trip-budget small {
+  font-size: 13px;
+}
+.trip-stakes {
+  margin-top: auto;
+}
+.trip-stakes span:first-child,
+.trip-votes b {
+  color: var(--ink);
+  font-weight: 650;
+}
+.trip-votes {
+  border-top: 1px dashed var(--line);
+  padding-top: 12px;
+  font-size: 14px;
+}
+.trip-votes b,
+.trip-votes svg {
+  flex: none;
+}
+.trip-votes svg {
+  margin-left: auto;
+  color: var(--ink);
+}
+.trip-votes span,
+.trip-footer p {
+  overflow-wrap: anywhere;
+}
+.trip-footer {
+  padding-top: 18px;
+  border-top: 1px dashed var(--line);
+}
+.trip-footer > span {
+  font-size: 14px;
+  color: var(--muted);
+}
+.trip-camp {
+  display: grid;
+  gap: 16px;
+}
+.trip-camp > button {
+  justify-self: start;
+}
+.trip-table .trip-prizes button {
+  padding: 18px 14px;
+  gap: 8px;
+}
+.trip-prizes button svg {
+  color: var(--ink);
+}
+.trip-history {
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--field);
+}
+.trip-history span,
+.trip-log li span {
+  flex: 1;
+}
+.trip-log {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.trip-log li {
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+@container travel (width < 900px) {
+  .trip-options[data-count="4"],
+  .trip-prizes {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .trip-table .trip-prizes button {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    padding: 12px;
+  }
+  .trip-prizes button svg {
+    grid-row: span 2;
+  }
+}
+@container travel (width < 660px) {
+  .trip-options:not([data-count="2"]) {
+    grid-auto-flow: row;
+    grid-template-columns: 1fr;
+  }
+  .trip-stops b {
+    font-size: 12px;
+  }
+}
+@media (max-height: 740px) {
+  .trip-table .trip-sheet {
+    gap: 14px;
+    padding: 18px;
+  }
+  .trip-table .trip-options .trip-option {
+    gap: 9px;
+    padding: 14px;
+  }
+  .trip-footer {
+    padding-top: 12px;
+  }
+  .arcade-table.trip-table {
+    padding: 6px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .trip-sheet,
+  .trip-live {
+    animation: trip-enter 0.23s ease-out;
+  }
+  @keyframes trip-enter {
+    from {
+      transform: translateY(7px);
+      opacity: 0.35;
+    }
+  }
+}
+
+.trip-mini {
+  display: inline-flex;
+  gap: 5px;
+}
+.trip-mini i {
+  width: 9px;
+  height: 9px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: var(--line);
+}
+.trip-mini [data-stop="win"] {
+  background: var(--accent);
+}
+.trip-mini [data-stop="loss"] {
+  background: var(--danger);
+}
+.trip-mini [data-stop="now"] {
+  background: transparent;
+  border: 2px solid var(--accent);
+}
+.trip-effect,
+.trip-bar .trip-change {
+  color: var(--accent);
+  font-size: 14px;
+}
+.trip-table .trip-prizes button:disabled:not([aria-pressed="true"]) {
+  color: var(--muted);
+  background: var(--field);
+}
+.trip-table .trip-prizes button[aria-pressed="true"]::after {
+  content: "✓";
+  position: absolute;
+  right: 14px;
+  top: 10px;
+  color: var(--ink);
+  font-size: 20px;
+}
+@media (max-height: 740px) {
+  .trip-log li {
+    padding: 5px 0;
+  }
+  .trip-log .game-symbol {
+    width: 34px;
+    height: 34px;
+  }
+  .trip-sheet[data-phase="finished"] {
+    gap: 10px;
+  }
+}
+
+.trip-bar .trip-change[data-loss="true"] {
+  color: var(--danger);
+}
+.trip-sheet:has(.trip-history) {
+  padding-block: 16px;
+  gap: 12px;
+}
+.trip-table:has(.trip-history) {
+  padding-block: 6px;
+}
+.trip-table .trip-history {
+  padding-block: 5px;
+}

@@ -1,4 +1,5 @@
 import { chromium, expect } from "@playwright/test";
+import { clickRoomMenuOption } from "./browser-controls.mjs";
 import { WebSocket } from "ws";
 import { existsSync } from "node:fs";
 import { mkdtemp, rm, mkdir, writeFile } from "node:fs/promises";
@@ -96,6 +97,13 @@ const choose = async (page, label, value) => {
   await page.getByRole("option", { name: value, exact: true }).click();
   await expect(page.getByRole("listbox")).toHaveCount(0);
 };
+const setSwitch = async (page, name, checked) => {
+  const control = page.getByRole("switch", { name, exact: true });
+  await expect(control).toBeVisible();
+  if ((await control.getAttribute("aria-checked")) !== String(checked))
+    await control.click();
+  await expect(control).toHaveAttribute("aria-checked", String(checked));
+};
 const verifySpriteLanding = async (page) => {
   const positions = await page.evaluate(() => {
     const positions = [];
@@ -131,6 +139,18 @@ try {
   const endpoint = await service.start();
   await mkdir("artifacts/review", { recursive: true });
   for (const { room, tokens } of fixtures) {
+    const kind = room.config.kind;
+    const fixtureIndex = fixtures.findIndex((item) => item.room === room);
+    const is3D = kind === "tq" || kind === "fxq";
+    const sendAction = async (page, command, actor) => {
+      if (actor === 0)
+        await page.evaluate(
+          (command) => window.testSocket.send(JSON.stringify(command)),
+          command,
+        );
+      else
+        sockets[fixtureIndex * 2 + actor - 1].send(JSON.stringify(command));
+    };
     for (let actor = 1; actor < 3; actor++) {
       const socket = new WebSocket(`${endpoint.replace("http", "ws")}/connect`);
       await new Promise((resolve, reject) => {
@@ -161,8 +181,9 @@ try {
       console.log("PAGE ERROR", String(error));
     });
     await page.addInitScript(
-      ({ id, token }) => {
+      ({ id, token, name }) => {
         localStorage.setItem(`room:${location.origin}:${id}`, token);
+        localStorage.setItem("player-name", name);
         localStorage.setItem(
           "onlinebg.preferences",
           JSON.stringify({ motion: false, enhancedGameMotion: true }),
@@ -173,14 +194,6 @@ try {
             super(...args);
             window.testSocket = this;
           }
-        };
-        const beginSvg = SVGAnimationElement.prototype.beginElement;
-        window.svgCalls = [];
-        SVGAnimationElement.prototype.beginElement = function () {
-          window.svgCalls.push(
-            this.closest(".original-game")?.dataset.gameMotion,
-          );
-          return beginSvg.call(this);
         };
         const animate = Element.prototype.animate;
         window.gameCalls = [];
@@ -198,14 +211,18 @@ try {
           });
           return animate.apply(this, args);
         };
+        const beginSvg = SVGAnimationElement.prototype.beginElement;
+        window.svgCalls = [];
+        SVGAnimationElement.prototype.beginElement = function () {
+          window.svgCalls.push(
+            this.closest(".original-game")?.dataset.gameMotion,
+          );
+          return beginSvg.call(this);
+        };
       },
-      { id: room.id, token: tokens[0] },
+      { id: room.id, token: tokens[0], name: "甲" },
     );
     await page.goto(`${endpoint}/?room=${room.id}`);
-    await page.getByLabel("昵称", { exact: true }).fill("甲");
-    await page
-      .getByRole("button", { name: "加入 / 恢复房间", exact: true })
-      .click();
     const table = page.locator(".original-game");
     await expect(table).toBeVisible();
     await expect(
@@ -214,8 +231,20 @@ try {
     await expect(
       page.locator('[data-game-avatar="1"] .game-avatar-face'),
     ).toHaveText("🤓");
+    const board3d = page.locator(kind === "tq" ? ".checkers-3d" : ".flight-3d");
+    if (is3D) {
+      await expect(board3d).toHaveCount(1);
+      const canvas = page.locator(
+        kind === "tq" ? ".tq3d-canvas canvas" : ".fxq3d-canvas canvas",
+      );
+      await expect(canvas).toBeVisible({ timeout: 20000 });
+      await expect(
+        page.locator(kind === "tq" ? ".tq3d-status" : ".fxq3d-status"),
+      ).toHaveCount(0, { timeout: 20000 });
+      await expect(board3d).not.toHaveAttribute("data-animating", "true");
+    }
     const profiles =
-      room.config.kind === "ccbs"
+      kind === "ccbs"
         ? [
             [false, false],
             [false, true],
@@ -224,26 +253,36 @@ try {
           ]
         : [[false, true]];
     for (const [ui, game] of profiles) {
-      await page.getByRole("button", { name: "打开设置", exact: true }).click();
-      await page
-        .getByRole("checkbox", { name: "界面动画", exact: true })
-        .setChecked(ui);
-      await page
-        .getByRole("checkbox", { name: "游戏动画", exact: true })
-        .setChecked(game);
-      await page
-        .getByRole("dialog", { name: "设置", exact: true })
+      await clickRoomMenuOption(page, "打开设置");
+      const settings = page.getByRole("dialog", {
+        name: "设置",
+        exact: true,
+      });
+      await expect(settings).toBeVisible();
+      await settings
+        .getByRole("navigation", { name: "设置分组" })
+        .getByRole("button", { name: "外观", exact: true })
+        .click();
+      await setSwitch(settings, "界面动画", ui);
+      await setSwitch(settings, "增强游戏动画", game);
+      await settings
         .getByRole("button", { name: "关闭", exact: true })
         .click();
+      await expect(settings).toBeHidden();
       await expect
         .poll(() =>
           page.evaluate(() => document.documentElement.dataset.motion),
         )
         .toBe(String(ui));
+      await expect
+        .poll(() =>
+          page.evaluate(() => document.documentElement.dataset.gameMotion),
+        )
+        .toBe(game ? "enhanced" : "baseline");
       const before = await page.evaluate(() => window.gameCalls.length);
       const actor = room.engine.actors(room.state)[0],
         action =
-          room.config.kind === "uno"
+          kind === "uno"
             ? { type: "uno-draw" }
             : room.engine.candidates(room.state, actor)[0]?.action;
       if (!action) continue;
@@ -256,16 +295,7 @@ try {
         version,
         action,
       };
-      if (actor === 0)
-        await page.evaluate(
-          (command) => window.testSocket.send(JSON.stringify(command)),
-          command,
-        );
-      else
-        sockets[
-          fixtures.indexOf(fixtures.find((f) => f.room === room)) * 2 +
-            (actor - 1)
-        ].send(JSON.stringify(command));
+      await sendAction(page, command, actor);
       room.act(tokens[actor], command.id, version, action);
       await expect(table).toHaveAttribute(
         "data-game-version",
@@ -277,22 +307,32 @@ try {
           room.snapshot(tokens[0]).state,
           0,
         );
-        for (const event of expected)
+        if (is3D) {
+          if (kind === "tq")
+            expect(expected.some((event) => event.type === "piece")).toBe(
+              true,
+            );
+          await expect(board3d).toHaveAttribute("data-animating", "true");
           await expect
-            .poll(() =>
-              page.evaluate(
-                ({ before, type }) =>
-                  window.gameCalls
-                    .slice(before)
-                    .some((call) => call.event === type),
-                { before, type: event.type },
-              ),
-            )
-            .toBe(true);
+            .poll(() => board3d.getAttribute("data-animating"))
+            .toBeNull();
+        } else {
+          for (const event of expected)
+            await expect
+              .poll(() =>
+                page.evaluate(
+                  ({ before, type }) =>
+                    window.gameCalls
+                      .slice(before)
+                      .some((call) => call.event === type),
+                  { before, type: event.type },
+                ),
+              )
+              .toBe(true);
+        }
       }
-      if (game && ["tq", "ktd"].includes(room.config.kind))
-        await verifySpriteLanding(page);
-      if (room.config.kind === "uno") {
+      if (game && kind === "ktd") await verifySpriteLanding(page);
+      if (kind === "uno") {
         const flip = page.locator(
           '.game-motion-copy[data-motion-event="draw"][data-motion-reveal]',
         );
@@ -317,7 +357,7 @@ try {
           .toContain("matrix3d");
         await page.screenshot({ path: "artifacts/review/uno-flip.png" });
       }
-      if (room.config.kind === "ccbs")
+      if (kind === "ccbs")
         await expect
           .poll(() =>
             page.evaluate(
@@ -335,7 +375,7 @@ try {
         )
         .toBe(0);
     }
-    if (["fxq", "ddz"].includes(room.config.kind)) {
+    if (["fxq", "ddz"].includes(kind)) {
       let moved = false;
       for (let step = 0; step < 35 && !moved; step++) {
         const actor = room.engine.actors(room.state)[0],
@@ -350,17 +390,7 @@ try {
             version: room.version,
             action,
           };
-        if (actor === 0)
-          await page.evaluate(
-            (command) => window.testSocket.send(JSON.stringify(command)),
-            command,
-          );
-        else
-          sockets[
-            fixtures.indexOf(fixtures.find((f) => f.room === room)) * 2 +
-              actor -
-              1
-          ].send(JSON.stringify(command));
+        await sendAction(page, command, actor);
         room.act(tokens[actor], command.id, room.version, action);
         await expect(table).toHaveAttribute(
           "data-game-version",
@@ -371,23 +401,27 @@ try {
           room.snapshot(tokens[0]).state,
           0,
         );
-        const type = room.config.kind === "fxq" ? "piece" : "card";
+        const type = kind === "fxq" ? "piece" : "card";
         if (events.some((event) => event.type === type)) {
           moved = true;
-          await expect
-            .poll(() =>
-              page.evaluate(
-                ({ before, type }) =>
-                  window.gameCalls
-                    .slice(before)
-                    .some((call) => call.event === type),
-                { before, type },
-              ),
-            )
-            .toBe(true);
+          if (kind === "fxq") {
+            await expect(board3d).toHaveAttribute("data-animating", "true");
+            await expect
+              .poll(() => board3d.getAttribute("data-animating"))
+              .toBeNull();
+          } else
+            await expect
+              .poll(() =>
+                page.evaluate(
+                  ({ before, type }) =>
+                    window.gameCalls
+                      .slice(before)
+                      .some((call) => call.event === type),
+                  { before, type },
+                ),
+              )
+              .toBe(true);
         }
-        if (moved && room.config.kind === "fxq")
-          await verifySpriteLanding(page);
         await expect
           .poll(() =>
             page.locator(".game-motion-copy,.game-motion-label").count(),
@@ -396,9 +430,13 @@ try {
       }
       expect(moved).toBe(true);
     }
-    if (room.config.kind === "ccbs") {
-      await page.getByRole("button", { name: "打开设置", exact: true }).click();
-      await page
+    if (kind === "ccbs") {
+      await clickRoomMenuOption(page, "打开设置");
+      const settings = page.getByRole("dialog", {
+        name: "设置",
+        exact: true,
+      });
+      await settings
         .getByRole("navigation", { name: "设置分组" })
         .getByRole("button", { name: "外观", exact: true })
         .click();
@@ -410,19 +448,21 @@ try {
       await choose(page, "外观主题", "深色");
       await expect
         .poll(() =>
-          page
-            .locator(".settings-nav button")
-            .last()
-            .evaluate((node) => getComputedStyle(node).backgroundColor),
+          page.evaluate(() => document.documentElement.dataset.colorScheme),
         )
-        .toBe("rgb(48, 53, 64)");
+        .toBe("dark");
+      await expect(
+        settings
+          .getByRole("navigation", { name: "设置分组" })
+          .getByRole("button", { name: "外观", exact: true }),
+      ).toHaveAttribute("aria-pressed", "true");
       await page.screenshot({
         path: "artifacts/review/experience-settings.png",
       });
-      await page
-        .getByRole("dialog", { name: "设置", exact: true })
+      await settings
         .getByRole("button", { name: "关闭", exact: true })
         .click();
+      await expect(settings).toBeHidden();
       await page.locator('[data-game-avatar="0"]').click();
       await expect
         .poll(() =>
@@ -447,20 +487,26 @@ try {
       const phone = await phoneContext.newPage();
       phone.on("pageerror", (error) => errors.push(String(error)));
       await phone.addInitScript(
-        ({ room, token }) =>
-          localStorage.setItem(`room:${location.origin}:${room}`, token),
+        ({ room, token }) => {
+          localStorage.setItem(`room:${location.origin}:${room}`, token);
+          localStorage.setItem("player-name", "乙");
+        },
         { room: room.id, token: tokens[1] },
       );
       await phone.goto(`${endpoint}/?room=${room.id}`);
-      await phone.getByLabel("昵称", { exact: true }).fill("乙");
-      await phone.getByRole("button", { name: "头像 🥰", exact: true }).click();
+      await expect(phone.locator(".original-game")).toBeVisible();
       await phone
-        .getByRole("button", { name: "加入 / 恢复房间", exact: true })
+        .getByRole("button", { name: "玩家与收藏", exact: true })
         .click();
+      const collection = phone.getByRole("dialog", {
+        name: "玩家与收藏",
+        exact: true,
+      });
+      await expect(collection).toBeVisible();
       await expect(
-        phone.locator('[data-game-avatar="1"] .game-avatar-face'),
+        collection.locator('[data-game-avatar="1"] .game-avatar-face'),
       ).toHaveText("🤓");
-      await phone.locator('[data-game-avatar="1"]').click();
+      await collection.locator('[data-game-avatar="1"]').click();
       await expect
         .poll(() =>
           phone
@@ -471,17 +517,15 @@ try {
         )
         .toBe(true);
       await phone.getByText("更换头像", { exact: true }).click();
-      await phone.getByRole("button", { name: "头像 孙", exact: true }).click();
+      await phone
+        .getByRole("button", { name: "头像 孙", exact: true })
+        .click();
       await expect(
         page.locator('[data-game-avatar="1"] .game-avatar-face'),
       ).toHaveText("孙");
       await phone.getByText("动效偏好", { exact: true }).click();
-      await phone
-        .getByRole("checkbox", { name: "界面动画", exact: true })
-        .uncheck();
-      await phone
-        .getByRole("checkbox", { name: "游戏动画", exact: true })
-        .check();
+      await setSwitch(phone, "界面动画", false);
+      await setSwitch(phone, "增强游戏动画", true);
       await expect
         .poll(() =>
           phone.evaluate(() => document.documentElement.dataset.gameMotion),
@@ -503,17 +547,28 @@ try {
         )
         .toBe("reduced");
       await page.emulateMedia({ reducedMotion: "no-preference" });
+      await expect
+        .poll(() =>
+          page.evaluate(() => document.documentElement.dataset.gameMotion),
+        )
+        .toBe("enhanced");
       await page.screenshot({
         path: "artifacts/review/experience-splendor.png",
       });
     }
-    if (room.config.kind === "ktd") {
-      await page.getByRole("button", { name: "对局记录", exact: true }).click();
-      await page.locator(".record-row > button").first().click();
+    if (kind === "ktd") {
+      await clickRoomMenuOption(page, "对局记录");
+      const records = page.getByRole("dialog", {
+        name: "对局记录",
+        exact: true,
+      });
+      await expect(records).toBeVisible();
+      await records.locator(".record-row > button").first().click();
       const replay = page.getByRole("dialog", {
         name: "卡坦岛 · 回放",
         exact: true,
       });
+      await expect(replay).toBeVisible();
       await expect(
         replay.getByRole("button", { name: "播放回放", exact: true }),
       ).toBeEnabled();
@@ -525,7 +580,10 @@ try {
         "data-game-version",
         "1",
       );
-      await page.evaluate(() => (window.svgCalls = []));
+      await page.evaluate(() => {
+        window.gameCalls = [];
+        window.svgCalls = [];
+      });
       const actor = room.engine.actors(room.state)[0],
         version = room.version,
         action = room.engine.candidates(room.state, actor)[0].action;
@@ -536,17 +594,7 @@ try {
         version,
         action,
       };
-      if (actor === 0)
-        await page.evaluate(
-          (command) => window.testSocket.send(JSON.stringify(command)),
-          command,
-        );
-      else
-        sockets[
-          fixtures.indexOf(fixtures.find((f) => f.room === room)) * 2 +
-            actor -
-            1
-        ].send(JSON.stringify(command));
+      await sendAction(page, command, actor);
       room.act(tokens[actor], command.id, version, action);
       await expect(
         page.locator(`.original-game[data-game-version="${room.version}"]`),
@@ -554,10 +602,14 @@ try {
       await expect
         .poll(() => page.evaluate(() => window.svgCalls.length))
         .toBeGreaterThan(0);
-      expect(await page.evaluate(() => window.svgCalls)).not.toContain(
-        "reduced",
-      );
+      expect(await page.evaluate(() => window.svgCalls)).toContain("enhanced");
+      expect(
+        await page.evaluate(() =>
+          window.gameCalls.some((call) => call.mode === "reduced"),
+        ),
+      ).toBe(false);
       await replay.getByRole("button", { name: "关闭", exact: true }).click();
+      await expect(replay).toBeHidden();
     }
     await page.setViewportSize({ width: 1366, height: 768 });
     await expect

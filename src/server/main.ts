@@ -14,8 +14,8 @@ import { computeThreads } from "../domain/performance";
 import { mkdirSync, chmodSync } from "node:fs";
 import { RoomStore } from "./storage";
 import { createServer } from "node:http";
-import { readFile } from "node:fs/promises";
-import { resolve, extname, relative, sep, isAbsolute } from "node:path";
+import { resolve } from "node:path";
+import { readStaticFile } from "./static-files";
 import { Worker } from "node:worker_threads";
 import { WebSocketServer, WebSocket } from "ws";
 import { Gateway } from "../domain/gateway";
@@ -24,7 +24,7 @@ import { protocolVersion, type Response } from "../domain/protocol";
 import { RoomTableMinds } from "./table-mind/rooms";
 import { AiCommands } from "./ai-commands";
 
-const gateway = new Gateway();
+const gateway = new Gateway({ network: true });
 const access = new AccessGuard();
 if (
   !access.enabled &&
@@ -81,14 +81,6 @@ for (const room of store.load()) {
   store.save(room);
 }
 const root = resolve(process.env.STATIC_ROOT || "dist");
-const mime: Record<string, string> = {
-  ".html": "text/html",
-  ".js": "text/javascript",
-  ".css": "text/css",
-  ".svg": "image/svg+xml",
-  ".png": "image/png",
-  ".json": "application/json",
-};
 const server = createServer(async (request, response) => {
   if (applyCors(request, response)) return;
   if (access.handle(request, response)) return;
@@ -160,22 +152,16 @@ const server = createServer(async (request, response) => {
       );
       return;
     }
-    const path = resolve(
+    const file = await readStaticFile({
       root,
-      `.${decodeURIComponent(url.pathname === "/" ? "/index.html" : url.pathname)}`,
-    );
-    const fromRoot = relative(root, path);
-    if (
-      fromRoot === ".." ||
-      fromRoot.startsWith(`..${sep}`) ||
-      isAbsolute(fromRoot)
-    )
-      throw new Error("Invalid path");
-    const data = await readFile(path);
-    response.writeHead(200, {
-      "Content-Type": mime[extname(path)] || "application/octet-stream",
+      pathname: url.pathname,
+      method: request.method,
+      acceptEncoding: request.headers["accept-encoding"] ?? "",
+      ifNoneMatch: request.headers["if-none-match"] ?? "",
     });
-    response.end(data);
+    if (!file) throw new Error("Invalid path");
+    response.writeHead(file.status, file.headers);
+    response.end(request.method === "HEAD" ? undefined : file.body);
   } catch (error) {
     response.writeHead(request.method === "POST" ? 400 : 404, {
       "Content-Type": "application/json",
@@ -430,7 +416,7 @@ setInterval(() => {
       !room ||
       (room.version !== active.version && !room.acceptsLateActions()) ||
       room.paused ||
-      !room.aiRequest()
+      !room.aiRequest({ checkMinerAim: false })
     ) {
       active.controller.abort();
       pending.delete(id);

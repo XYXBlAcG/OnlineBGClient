@@ -40,10 +40,14 @@ export function resolveSceneRenderer(
   preference: SceneRenderer,
   fallback: boolean,
   environment: SceneEnvironment,
+  options: { minAutoWidth?: number; allowCoarseAuto?: boolean } = {},
 ): SceneRendererKind {
   if (fallback || preference === "2d" || !environment.webgl) return "2d";
   if (preference === "3d") return "3d";
-  return environment.finePointer && environment.width >= 900 ? "3d" : "2d";
+  const pointer = environment.finePointer || !!options.allowCoarseAuto;
+  return pointer && environment.width >= (options.minAutoWidth ?? 900)
+    ? "3d"
+    : "2d";
 }
 
 export interface ScenePalette {
@@ -98,11 +102,13 @@ export const scenePalettes: Record<GolfEnvironment | PoolEnvironment, ScenePalet
 export const scene3dQualities = ["high", "balanced", "performance"] as const;
 export type Scene3dQuality = (typeof scene3dQualities)[number];
 
+// MSAA on the composer's half-float target keeps edges clean at balanced too;
+// the extra SMAA pass is redundant once samples > 0.
 export function postSettings(quality: Scene3dQuality) {
   if (quality === "high")
-    return { enabled: true, samples: 4, bloom: true, smaa: true, sharpen: true };
+    return { enabled: true, samples: 4, bloom: true, smaa: false, sharpen: true };
   if (quality === "performance") return { enabled: false };
-  return { enabled: true, samples: 0, bloom: true, smaa: true, sharpen: false };
+  return { enabled: true, samples: 4, bloom: true, smaa: false, sharpen: false };
 }
 
 export function pixelRatioFor(quality: Scene3dQuality) {

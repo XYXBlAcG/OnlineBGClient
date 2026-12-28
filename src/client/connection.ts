@@ -1,3 +1,4 @@
+import { roomIdentityKey } from "./invitation";
 import { recordClientLog } from "./diagnostics";
 import { WindowComputeHost } from "./compute-host";
 import {
@@ -97,7 +98,7 @@ export class NetworkConnection implements Connection {
     if (!["http:", "https:"].includes(url.protocol))
       throw new Error("服务地址需使用 http 或 https");
     if (initial.type === "join") {
-      const saved = localStorage.getItem(`room:${url.origin}:${initial.room}`);
+      const saved = localStorage.getItem(roomIdentityKey(endpoint, initial.room));
       if (saved) this.initial = { ...initial, token: saved };
     }
     document.addEventListener("visibilitychange", this.resume);
@@ -265,7 +266,7 @@ export class NetworkConnection implements Connection {
       if (response.type === "session") {
         this.session = { room: response.room, token: response.token };
         localStorage.setItem(
-          `room:${new URL(this.endpoint).origin}:${response.room}`,
+          roomIdentityKey(this.endpoint, response.room),
           response.token,
         );
         this.status("正在同步牌桌");
@@ -273,7 +274,7 @@ export class NetworkConnection implements Connection {
       if (response.type === "closed" || response.type === "left") {
         if (this.session)
           localStorage.removeItem(
-            `room:${new URL(this.endpoint).origin}:${this.session.room}`,
+            roomIdentityKey(this.endpoint, this.session.room),
           );
         this.close();
       }
@@ -287,6 +288,12 @@ export class NetworkConnection implements Connection {
         }
       }
       if (response.type === "error") {
+        // A refused first join (e.g. last seat taken) needs a new choice.
+        // Retrying it on the snapshot deadline could claim a seat later.
+        if (!this.session && this.initial.type === "join") {
+          this.close();
+          this.status("未加入房间");
+        }
         if (response.id) this.pending.delete(response.id);
         else this.pending.clear();
         if (this.action && (!response.id || response.id === this.action.id)) {

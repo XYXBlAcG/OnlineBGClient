@@ -1,4 +1,11 @@
 import { chromium, expect } from "@playwright/test";
+import {
+  clickRoomMenuOption,
+  endCurrentGame,
+  openRoomMenu,
+  restoreSavedGame,
+  selectLobbyGame,
+} from "./browser-controls.mjs";
 import { existsSync } from "node:fs";
 import { mkdtemp, mkdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -32,13 +39,14 @@ try {
         "onlinebg.preferences",
         JSON.stringify({
           benchmarkVisible: true,
+          computeDetails: true,
           enhancedGameMotion: true,
           performance: { mode: "multi", threads },
         }),
       );
   }, requestedThreads);
   await page.goto(endpoint);
-  await page.getByRole("button", { name: /连续跳跃与营地竞速/ }).click();
+  await selectLobbyGame(page, "跳棋");
   await page
     .getByRole("button", { name: "6 个困难 AI 性能测试", exact: true })
     .click();
@@ -46,50 +54,59 @@ try {
 
   await page.getByRole("button", { name: "开始对局", exact: true }).click();
   await expect(page.locator(".original-game[data-game=tq]")).toBeVisible();
-  await expect(page.getByLabel("AI计算统计")).toContainText("次/秒", {
+  const menu = await openRoomMenu(page);
+  const status = menu.locator(".compute-status");
+  await expect(status).toContainText("次/秒", { timeout: 60000 });
+  await expect(status).toContainText(/已完成 [1-9]\d* 次决策/, {
     timeout: 60000,
   });
-  await expect(page.getByLabel("AI计算统计")).toContainText(
-    /已完成 [1-9]\d* 次决策/,
-    { timeout: 60000 },
-  );
   const available = await page.evaluate(
     () => navigator.hardwareConcurrency || 2,
   );
-  await expect(page.getByLabel("AI计算统计")).toContainText(
+  await expect(status).toContainText(
     `${Math.min(requestedThreads, available)} 线程`,
   );
-  await page.getByRole("button", { name: "暂停 AI 测试", exact: true }).click();
+  await menu.getByRole("button", { name: "暂停 AI 测试", exact: true }).click();
   await expect(
-    page.getByRole("button", { name: "继续 AI 测试", exact: true }),
+    menu.getByRole("button", { name: "继续 AI 测试", exact: true }),
   ).toBeVisible();
-  const paused = await page.locator(".compute-status").textContent();
+  const paused = await status.textContent();
   await page.waitForTimeout(500);
-  expect(await page.locator(".compute-status").textContent()).toBe(paused);
-  const map = page.locator(".fitted-map");
-  const original = await map.boundingBox();
-  await page.getByRole("button", { name: "缩小地图", exact: true }).click();
-  await expect(page.getByLabel("地图缩放")).toHaveText("50%");
-  expect((await map.boundingBox()).height).toBeLessThan(original.height * 0.6);
-  await page.getByRole("button", { name: "缩小地图", exact: true }).click();
-  await expect(page.getByLabel("地图缩放")).toHaveText("25%");
-  await expect(page.locator(".original-game [data-game-avatar]")).toHaveCount(6);
-  await page.getByRole("button", { name: "继续 AI 测试", exact: true }).click();
+  expect(await status.textContent()).toBe(paused);
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
+  await expect(page.locator(".original-game .tq-players")).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "暂停 AI 测试", exact: true }),
+    page.locator(".original-game .tq-players [data-game-avatar]"),
+  ).toHaveCount(6);
+  const resumedMenu = await openRoomMenu(page);
+  await resumedMenu
+    .getByRole("button", { name: "继续 AI 测试", exact: true })
+    .click();
+  await expect(
+    resumedMenu.getByRole("button", { name: "暂停 AI 测试", exact: true }),
   ).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(resumedMenu).toBeHidden();
   await page.reload();
-  await page.getByRole("button", { name: "恢复本地对局", exact: true }).click();
+  await restoreSavedGame(page, "恢复本地对局");
   await expect(page.locator(".original-game[data-game=tq]")).toBeVisible();
-  await page.getByRole("button", { name: "暂停 AI 测试", exact: true }).click();
-  await expect(page.locator(".original-game [data-game-avatar]")).toHaveCount(6);
-  await page.locator('[data-room-action="end"]').click();
-  await page.getByRole("dialog").getByRole("button", { name: "结束对局", exact: true }).click();
+  const restoredMenu = await openRoomMenu(page);
+  await restoredMenu
+    .getByRole("button", { name: "暂停 AI 测试", exact: true })
+    .click();
+  await expect(page.locator(".original-game [data-game-avatar]")).toHaveCount(
+    6,
+  );
+  await endCurrentGame(page);
   await expect(
     page.getByRole("button", { name: "开始对局", exact: true }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "打开设置", exact: true }).click();
-  await page.getByRole("navigation",{name:"设置分组"}).getByRole("button",{name:"AI 计算",exact:true}).click();
+  await clickRoomMenuOption(page, "打开设置");
+  await page
+    .getByRole("navigation", { name: "设置分组" })
+    .getByRole("button", { name: "AI 计算", exact: true })
+    .click();
   const dialog = page.getByRole("dialog");
   await expect(dialog.locator(".surface-resize-handle")).toHaveCount(0);
   await dialog.getByRole("button", { name: "关闭", exact: true }).click();
@@ -100,37 +117,35 @@ try {
   await network.addInitScript(() =>
     localStorage.setItem(
       "onlinebg.preferences",
-      JSON.stringify({ benchmarkVisible: true }),
+      JSON.stringify({ benchmarkVisible: true, computeDetails: true }),
     ),
   );
   await network.goto(endpoint);
-  await network.getByRole("button", { name: /连续跳跃与营地竞速/ }).click();
+  await selectLobbyGame(network, "跳棋");
   await network
     .getByRole("button", { name: "6 个困难 AI 性能测试", exact: true })
     .click();
   await network
-    .getByRole("button", { name: "跨网络联机", exact: true })
+    .getByRole("button", { name: "联机开房", exact: true })
     .click();
-  await network.getByRole("tab", { name: "创建房间", exact: true }).click();
-  await network.getByText("更多设置", { exact: true }).click();
-  await network.getByLabel("房间服务地址", { exact: true }).fill(endpoint);
   await network.getByRole("button", { name: "创建房间", exact: true }).click();
   await network.getByRole("button", { name: "开始对局", exact: true }).click();
-  await expect(network.getByLabel("AI计算统计")).toContainText(
+  const networkMenu = await openRoomMenu(network);
+  await expect(networkMenu.locator(".compute-status")).toContainText(
     /已完成 [1-9]\d* 次决策/,
     { timeout: 60000 },
   );
-  await network
+  await networkMenu
     .getByRole("button", { name: "暂停 AI 测试", exact: true })
     .click();
   await expect(
-    network.getByRole("button", { name: "继续 AI 测试", exact: true }),
+    networkMenu.getByRole("button", { name: "继续 AI 测试", exact: true }),
   ).toBeVisible();
   await network.close();
   await page.screenshot({ path: ".tmp/screenshots/ai-observation.png" });
   expect(errors).toEqual([]);
   console.log(
-    "PASS: real six hard AI workers, timing and throughput, pause/resume, 25% map, complete avatars, restore and end",
+    "PASS: real six hard AI workers, timing and throughput, pause/resume, complete player avatars, restore and end",
   );
 } finally {
   await browser.close();

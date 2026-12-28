@@ -1,0 +1,732 @@
+/* Desktop combat only. Keep the actionable enemy area clear of the encounter HUD. */
+.expedition-table[data-ink-battle] .exp-scene {
+  --shade: rgb(43 27 30 / 90%);
+  --brass: rgb(255 200 115);
+  --sigil: rgb(255 178 61);
+  --surface: var(--wood);
+  --muted: rgb(241 222 188);
+  --exp-ink: var(--brass);
+  --exp-red: rgb(255 119 84);
+  --exp-green: rgb(97 215 156);
+  --exp-blue: rgb(134 211 255);
+}
+[data-ink-battle][data-biome="garden"] .exp-scene {
+  --sigil: rgb(128 250 158);
+}
+[data-ink-battle][data-biome="forge"] .exp-scene {
+  --sigil: rgb(255 112 52);
+}
+[data-ink-battle][data-biome="mirror"] .exp-scene {
+  --sigil: rgb(177 177 255);
+}
+[data-ink-battle] .exp-scene:has([data-rank="boss"]) {
+  grid-template-columns: minmax(0, 40fr) minmax(0, 60fr);
+}
+[data-ink-battle] .exp-scene .exp-mechanic-board {
+  left: 12px;
+  top: 10px;
+  transform: none;
+  width: min(40%, 530px);
+  padding: 8px 12px;
+  background: var(--shade);
+  border: 1px solid var(--bronze);
+  color: var(--cream);
+  gap: 5px;
+  animation: none;
+}
+[data-ink-battle] .exp-mechanic-board .exp-mechanic-heading b {
+  font-size: 14px;
+  color: var(--brass);
+}
+[data-ink-battle] .exp-mechanic-board > p {
+  font-size: 12px;
+  line-height: 1.4;
+}
+[data-ink-battle] .exp-mechanic-board .exp-mechanic-meter {
+  background: rgb(255 245 211 / 18%);
+}
+[data-ink-battle] .exp-mechanic-meter > span {
+  background: var(--sigil);
+}
+[data-ink-battle] .exp-summon-board {
+  left: 12px;
+  top: 109px;
+  transform: none;
+  flex-wrap: wrap;
+  max-width: 40%;
+  overflow: visible;
+}
+[data-ink-battle] .exp-summon-board > span {
+  background: var(--shade);
+  color: var(--cream);
+}
+[data-ink-battle] .exp-modifier-board {
+  pointer-events: auto;
+  right: 14px;
+  top: 10px;
+}
+[data-ink-battle] .exp-modifier-board span {
+  background: var(--shade);
+  color: var(--brass);
+  font-size: 12px;
+}
+[data-ink-battle] .exp-scene .exp-unit .exp-target::before {
+  content: "";
+  position: absolute;
+  bottom: -5%;
+  left: 6%;
+  width: 88%;
+  height: 18%;
+  background: radial-gradient(ellipse, rgb(28 16 26 / 70%), transparent 70%);
+  pointer-events: none;
+}
+[data-ink-battle] .exp-scene .exp-enemy[data-rank="boss"] {
+  width: min(34%, 275px);
+  flex-shrink: 0;
+}
+[data-ink-battle] .exp-scene .exp-enemy[data-rank="boss"] .exp-target {
+  height: clamp(110px, 40dvh - 134px, 248px);
+}
+[data-ink-battle] .exp-scene .exp-enemy[data-rank="part"] .exp-target {
+  height: clamp(62px, 21dvh - 64px, 126px);
+}
+[data-ink-battle] .exp-scene .exp-enemy[data-reversed] img {
+  scale: -1 1;
+}
+[data-ink-battle] .exp-scene .exp-enemy[data-rank="boss"] .exp-target::before {
+  background: radial-gradient(
+    ellipse,
+    rgb(39 15 22 / 75%) 18%,
+    transparent 59%,
+    var(--sigil) 62%,
+    transparent 67%
+  );
+}
+[data-ink-battle] .exp-scene .exp-enemy[data-rank="boss"] .exp-profession-art {
+  filter: drop-shadow(0 3px 0 rgb(48 26 33 / 60%))
+    drop-shadow(0 0 7px color-mix(in srgb, var(--sigil) 58%, transparent));
+}
+[data-ink-battle] .exp-scene .exp-enemy[data-rank="boss"] .exp-unit-name {
+  border: 1px solid var(--bronze);
+  color: var(--brass);
+  background: var(--shade);
+}
+[data-ink-battle] .exp-scene .exp-enemy .exp-unit-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+[data-ink-battle] .exp-scene .exp-unit .exp-health {
+  background: var(--shade);
+  border-radius: 6px;
+  padding: 2px 3px 4px;
+  width: 100%;
+  align-self: center;
+}
+[data-ink-battle] .exp-scene .exp-unit .exp-health > div {
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 5px;
+  background: rgb(51 30 32);
+}
+[data-ink-battle] .exp-scene .exp-unit .exp-health b {
+  font: 800 15px var(--digits);
+}
+[data-ink-battle] .exp-scene .exp-unit .exp-health small {
+  font-size: 12px;
+}
+[data-ink-battle] .exp-scene .exp-statuses {
+  margin-top: 1px;
+}
+[data-ink-battle] .exp-scene .exp-statuses span {
+  font-size: 12px;
+  background: var(--shade);
+  color: var(--cream);
+}
+[data-ink-battle] .exp-scene .exp-intent {
+  gap: 2px;
+  font-size: 12px;
+  margin-bottom: 3px;
+}
+[data-ink-battle] .exp-scene .exp-intent span {
+  background: var(--shade);
+}
+.expedition-table[data-ink-battle][data-biome] .exp-scene .exp-intent.attack b {
+  background: rgb(124 43 25);
+  color: white;
+}
+.expedition-table[data-ink-battle][data-biome] .exp-scene .exp-intent.block b {
+  background: rgb(22 86 86);
+  color: white;
+}
+[data-ink-battle] .exp-scene .exp-unit.is-defeated {
+  opacity: 0.25;
+  filter: grayscale(1);
+}
+[data-ink-battle] .exp-scene .exp-unit.is-defeated .exp-intent {
+  visibility: hidden;
+}
+[data-ink-battle] .exp-scene .exp-target-hint {
+  display: none;
+}
+[data-ink-battle] .exp-unit .exp-target.is-legal::after {
+  display: none;
+}
+[data-ink-battle] .exp-scene .exp-target.is-legal:hover .exp-figure {
+  filter: drop-shadow(0 0 3px white) drop-shadow(0 0 8px var(--sigil));
+}
+@media (max-height: 760px) {
+  .expedition-table[data-ink-battle]:has(.exp-battle) {
+    --exp-card-height: clamp(150px, 24vh, 180px);
+  }
+  .expedition-table[data-ink-battle] .exp-battle .exp-scene {
+    padding: 8px 12px;
+  }
+  .expedition-table[data-ink-battle] .exp-table-hand {
+    padding-bottom: 10px;
+  }
+  [data-ink-battle] .exp-scene .exp-intent {
+    flex-direction: row;
+    justify-content: center;
+    line-height: 1.2;
+  }
+  [data-ink-battle] .exp-scene .exp-intent b {
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  [data-ink-battle] .exp-scene .exp-mechanic-board {
+    padding: 5px 9px;
+    gap: 3px;
+  }
+  [data-ink-battle] .exp-summon-board {
+    top: 87px;
+  }
+}
+.game-motion-copy[data-combat="cut"] {
+  background: linear-gradient(
+    155deg,
+    transparent 8%,
+    rgb(255 182 50) 31%,
+    rgb(255 253 215) 54%,
+    rgb(255 118 40) 76%
+  );
+  clip-path: polygon(
+    5% 94%,
+    34% 60%,
+    58% 34%,
+    78% 18%,
+    100% 7%,
+    84% 19%,
+    65% 37%,
+    50% 56%,
+    28% 69%
+  );
+}
+.game-motion-copy[data-combat="pulse"] {
+  border: 4px solid rgb(255 233 159);
+  border-radius: 50%;
+  box-shadow: 0 0 12px rgb(255 169 70);
+}
+.game-motion-copy[data-combat="charge"] {
+  border-radius: 50%;
+  border: 4px double currentColor;
+  background: repeating-conic-gradient(
+    currentColor 0deg 4deg,
+    transparent 4deg 30deg
+  );
+  mask: radial-gradient(circle, transparent 50%, black 51%);
+}
+.game-motion-copy[data-duel][data-combat="value"] {
+  font-family: "Nunito", ui-rounded, system-ui, sans-serif;
+  white-space: nowrap;
+  color: rgb(255 241 189);
+  -webkit-text-stroke: 4px rgb(64 29 24);
+}
+.game-motion-copy[data-duel="heavy"][data-combat="value"] {
+  font-size: 34px;
+  color: rgb(255 189 104);
+}
+.game-motion-copy[data-duel="block"][data-combat="value"] {
+  color: rgb(152 235 252);
+}
+.game-motion-copy[data-duel="heal"][data-combat="value"] {
+  color: rgb(137 244 161);
+}
+.game-motion-copy[data-duel][data-combat="burst"] i {
+  width: 11px;
+  height: 4px;
+  box-shadow: 0 0 4px currentColor;
+}
+.game-motion-copy[data-duel="heavy"][data-combat="burst"] i {
+  width: 19px;
+  height: 6px;
+}
+[data-trail="forge"]::after,
+[data-trail="garden"]::after,
+[data-trail="mirror"]::after,
+[data-trail="ruins"]::after {
+  inset: -5px 0 auto auto;
+  width: 34px;
+  height: 34px;
+  background: radial-gradient(white 26%, currentColor 42%);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+[data-trail="garden"]::after {
+  border-radius: 50%;
+  clip-path: none;
+}
+[data-trail="mirror"]::after {
+  clip-path: polygon(
+    50% 0,
+    62% 36%,
+    100% 50%,
+    62% 64%,
+    50% 100%,
+    38% 64%,
+    0 50%,
+    38% 36%
+  );
+}
+[data-trail="forge"]::after {
+  clip-path: polygon(0 20%, 60% 24%, 100% 50%, 60% 76%, 0 80%, 32% 50%);
+}
+[data-ink-battle] .exp-scene .exp-target.is-legal {
+  outline: none;
+  background: none;
+}
+[data-ink-battle] .exp-scene .exp-target.is-legal:focus-visible {
+  outline: 2px solid var(--cream);
+}
+[data-ink-battle] .exp-scene .exp-unit .exp-target.is-legal:hover::before {
+  background: radial-gradient(
+    ellipse,
+    transparent 42%,
+    var(--cream) 46%,
+    rgb(255 168 47) 59%,
+    transparent 66%
+  );
+}
+[data-ink-battle]
+  .exp-enemies
+  .exp-unit[data-phase]:not([data-phase="0"])
+  .exp-unit-name {
+  box-shadow: 0 0 8px var(--sigil);
+}
+/* DetailSurface and Panel are portalled outside the table. */
+.ui-tooltip:has(.exp-ink-preview) {
+  color: rgb(65 41 29);
+  background: rgb(255 239 201);
+  border: 2px solid rgb(181 130 71);
+  width: min(275px, 80vw);
+  padding: 16px;
+  border-radius: 11px;
+  box-shadow: 0 8px 20px rgb(22 12 21 / 48%);
+  font:
+    600 15px/1.55 "PingFang SC",
+    sans-serif;
+}
+.ui-tooltip .exp-ink-preview {
+  display: block;
+  height: 88px;
+  color: rgb(114 57 37);
+  text-align: center;
+}
+.ui-tooltip .exp-ink-preview svg {
+  height: 100%;
+  width: 100%;
+}
+.ui-tooltip:has(.exp-ink-preview) p {
+  margin: 3px 0;
+  color: inherit;
+}
+.ui-tooltip:has(.exp-ink-preview) button {
+  color: inherit;
+}
+.ui-overlay.exp-ink-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgb(21 13 21 / 58%);
+  z-index: var(--layer-dialog, 120);
+}
+.ui-panel:is(.exp-ink-inventory, .exp-class-sheet) {
+  --text: rgb(255 235 199);
+  --muted: rgb(227 201 164);
+  --surface: rgb(52 36 38);
+  --canvas: rgb(66 45 43);
+  --field: rgb(81 53 45);
+  --raised: var(--field);
+  --hover: rgb(92 61 42);
+  --accent: rgb(255 201 119);
+  --line: rgb(167 115 71);
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--line);
+  position: fixed;
+  z-index: var(--layer-dialog, 120);
+  box-shadow: 0 10px 40px rgb(18 10 14 / 50%);
+  font:
+    500 15px/1.5 "PingFang SC",
+    sans-serif;
+}
+.ui-panel.exp-class-sheet {
+  width: min(840px, 88vw);
+  max-height: 85vh;
+  overflow: auto;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 22px;
+  border-radius: 14px;
+}
+.ui-panel.exp-class-sheet .exp-profession-summary span[data-card] {
+  color: var(--text);
+  background: var(--canvas);
+}
+.ui-panel.exp-class-sheet .exp-profession-summary span[data-card] em {
+  color: var(--muted);
+}
+.ui-panel.exp-ink-inventory {
+  width: min(820px, 90vw);
+}
+.ui-panel.exp-ink-inventory .exp-inventory-tabs button {
+  padding: 7px 10px;
+  color: var(--text);
+  background: var(--canvas);
+  border-radius: 6px;
+}
+.ui-panel.exp-ink-inventory .exp-inventory-tabs button[aria-selected="true"] {
+  background: rgb(35 106 89);
+  color: white;
+}
+.exp-ink-inventory .exp-inventory-layout:not(:has(aside)) {
+  grid-template-columns: 1fr;
+}
+.exp-ink-inventory .exp-inventory-layout:has(aside) {
+  grid-template-columns: minmax(0, 1fr) 246px;
+}
+.exp-ink-inventory .exp-inspect-cards .exp-card,
+.exp-ink-inventory .exp-inventory-detail .exp-card {
+  --exp-card-foreground: rgb(64 41 29);
+  --exp-card-secondary: rgb(93 65 44);
+  --exp-card-edge: rgb(178 128 66);
+  --card-tint: rgb(28 96 83);
+  background: rgb(255 241 206);
+  color: var(--exp-card-foreground);
+}
+.exp-ink-inventory .exp-card[data-card-type="attack"] .exp-card-art {
+  color: rgb(151 58 34);
+}
+.exp-ink-inventory .exp-card .exp-card-art {
+  color: var(--card-tint);
+  background: none;
+  height: 76px;
+}
+.exp-ink-inventory .exp-card .exp-card-art svg {
+  width: 100%;
+  height: 100%;
+}
+.exp-ink-inventory .exp-card .exp-card-main {
+  background: none;
+  align-items: center;
+  text-align: center;
+  color: var(--exp-card-foreground);
+}
+.exp-ink-inventory .exp-card .exp-cost {
+  background: rgb(149 56 33);
+  color: white;
+}
+.exp-ink-inventory .exp-card.is-selected {
+  outline: 3px solid var(--accent);
+}
+.exp-ink-inventory .exp-inventory-detail .exp-card {
+  height: auto;
+}
+[data-ink-battle] .exp-scene-marks small {
+  color: var(--cream);
+  background: var(--shade);
+  padding: 2px 5px;
+  border-radius: 4px;
+}
+[data-ink-battle] .exp-aim-line[data-valid="false"] {
+  color: rgb(205 148 121);
+  opacity: 0.8;
+}
+[data-ink-battle] .exp-aim-line[data-valid="false"] [data-arc] {
+  stroke-dasharray: 11 6;
+}
+[data-ink-battle] .exp-scene .exp-unit[data-critical] .exp-health {
+  background: rgb(112 30 28);
+  color: white;
+  outline: 1px solid rgb(255 129 90);
+}
+[data-ink-battle] .exp-scene .exp-unit[data-critical] .exp-health > div > span {
+  background: rgb(255 123 77);
+}
+.expedition-table[data-ink-battle]
+  .exp-scene
+  .exp-unit[data-aimed]
+  .exp-unit-name {
+  background: rgb(253 216 139);
+  color: rgb(62 32 24);
+  text-shadow: none;
+}
+.expedition-table[data-ink-battle]
+  .exp-scene
+  .exp-unit[data-aimed]
+  .exp-unit-name
+  strong {
+  color: inherit;
+}
+.expedition-table[data-ink-battle]
+  .exp-unit[data-aimed]
+  .exp-target.is-legal::after {
+  display: block;
+  top: 0;
+  left: calc(50% - 8px);
+  border-top-color: rgb(255 225 130);
+}
+[data-ink-battle] .exp-scene .exp-unit[data-aimed] .exp-target::before {
+  background: radial-gradient(
+    ellipse,
+    transparent 34%,
+    var(--cream) 47%,
+    rgb(255 167 33) 59%,
+    transparent 66%
+  );
+}
+[data-ink-battle] .exp-scene .exp-unit .exp-target .exp-figure {
+  transform-origin: center bottom;
+}
+[data-ink-battle] .exp-scene:has(.exp-hero + .exp-hero) .exp-heroes {
+  gap: 4px;
+}
+[data-ink-battle] .exp-scene:has(.exp-hero + .exp-hero) .exp-unit .exp-health {
+  width: 100%;
+  gap: 2px;
+}
+[data-ink-battle]
+  .exp-scene:has(.exp-hero + .exp-hero)
+  .exp-unit
+  .exp-health
+  b {
+  font-size: 13px;
+}
+[data-ink-battle]
+  .exp-scene:has(.exp-hero + .exp-hero)
+  .exp-unit
+  .exp-health
+  small {
+  font-size: 10px;
+}
+[data-ink-battle] .exp-scene .exp-unit .exp-health em {
+  white-space: nowrap;
+}
+[data-ink-battle] .exp-scene .exp-unit .exp-health b {
+  white-space: nowrap;
+}
+[data-ink-battle]
+  .exp-scene
+  .exp-enemies:has(.exp-enemy:nth-child(4))
+  .exp-unit
+  .exp-health
+  small {
+  display: none;
+}
+@media (max-height: 720px) {
+  [data-ink-battle] .exp-scene .exp-enemy[data-rank="boss"] .exp-target {
+    height: clamp(90px, 36dvh - 128px, 125px);
+  }
+  [data-ink-battle] .exp-scene .exp-unit .exp-statuses span {
+    font-size: 11px;
+    padding: 1px 4px;
+  }
+  [data-ink-battle] .exp-scene .exp-enemy .exp-unit-name {
+    line-height: 1.2;
+  }
+  .expedition-table[data-ink-battle] .exp-table-hand {
+    padding-bottom: 16px;
+  }
+  .expedition-table[data-ink-battle] .exp-table-hand .exp-card .exp-card-text {
+    font-size: 12px;
+    line-height: 1.28;
+  }
+}
+.original-game .expedition-table[data-biome][data-outcome-stage] {
+  color: var(--cream);
+  background:
+    linear-gradient(rgb(45 26 29 / 24%), rgb(32 21 28 / 75%)),
+    var(--landscape) center / cover;
+  padding: 0;
+  flex: 1;
+}
+[data-outcome-stage] .exp-victory[data-outcome] {
+  width: min(720px, 92%);
+  margin: auto auto 6vh;
+  background: rgb(41 27 32 / 94%);
+  border: 1px solid var(--bronze);
+  border-radius: 14px;
+}
+[data-outcome-stage] .exp-victory[data-outcome] .exp-victory-stats dt {
+  color: rgb(230 203 166);
+}
+[data-outcome-stage] .exp-victory[data-outcome] .exp-victory-stats dd {
+  font-family: var(--digits);
+  color: var(--cream);
+}
+[data-outcome-stage] .exp-victory[data-outcome="lost"] h2 {
+  color: rgb(255 172 130);
+}
+[data-outcome-stage] .exp-party button {
+  color: var(--cream);
+  background: var(--wood);
+}
+[data-ink-battle] .exp-team-contract {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 0 14px;
+  padding: 7px 12px;
+  color: var(--cream);
+  font-size: 12px;
+  background: linear-gradient(90deg, rgb(67 46 42 / 96%), rgb(47 34 37 / 94%));
+  border: 1px solid var(--bronze);
+  border-radius: 8px;
+  box-shadow: 0 3px 0 rgb(22 14 16 / 50%);
+}
+[data-ink-battle] .exp-team-contract > strong {
+  color: rgb(255 207 128);
+  font-size: 12px;
+  white-space: nowrap;
+}
+[data-ink-battle] .exp-team-contract > span {
+  color: var(--muted);
+  line-height: 1.45;
+}
+[data-ink-battle] .exp-team-contract > button {
+  min-height: 32px;
+  padding: 4px 12px;
+  color: var(--cream);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+  background: rgb(255 226 170 / 9%);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+}
+[data-ink-battle] .exp-team-contract > button:first-of-type {
+  margin-left: auto;
+  background: linear-gradient(rgb(57 125 111), rgb(23 75 69));
+  border-color: var(--bronze);
+  box-shadow: 0 2px 0 rgb(12 41 41);
+}
+[data-ink-battle] .exp-team-contract > button:hover:enabled {
+  border-color: var(--bronze);
+  filter: brightness(1.15);
+}
+[data-ink-battle] .exp-team-contract > button:disabled {
+  opacity: 0.55;
+}
+[data-ink-battle] .exp-team-contract[data-status="active"] {
+  border-color: rgb(194 146 82 / 58%);
+}
+[data-ink-battle] .exp-battle-note {
+  margin: 0 14px;
+  padding: 6px 12px;
+  color: rgb(255 224 170);
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: center;
+  background: rgb(74 30 24 / 78%);
+  border: 1px solid rgb(255 119 84 / 55%);
+  border-radius: 8px;
+}
+[data-ink-battle] .exp-preview[role="status"] {
+  grid-area: scene;
+  align-self: start;
+  justify-self: center;
+  position: relative;
+  z-index: 4;
+  margin-top: 8px;
+  padding: 7px 16px;
+  color: var(--cream);
+  font: 600 13px var(--digits);
+  background: rgb(74 30 24 / 88%);
+  border: 1px solid rgb(255 119 84 / 45%);
+  border-radius: 8px;
+}
+[data-ink-battle] .exp-companions {
+  margin: 0 14px;
+  padding: 10px 12px;
+  color: var(--cream);
+  background: rgb(47 34 37 / 90%);
+  border: 1px solid var(--bronze);
+  border-radius: 10px;
+}
+[data-ink-battle] .exp-companions > header strong {
+  color: rgb(255 207 128);
+  font-size: 13px;
+}
+[data-ink-battle] .exp-companions > header small,
+[data-ink-battle] .exp-companions > footer small {
+  color: var(--muted);
+  font-size: 12px;
+}
+[data-ink-battle] .exp-companion-list article {
+  color: var(--cream);
+  background: rgb(255 226 170 / 7%);
+  border: 1px solid rgb(194 146 82 / 34%);
+}
+[data-ink-battle] .exp-companion-list article small,
+[data-ink-battle] .exp-companion-list article p {
+  color: var(--muted);
+}
+[data-ink-battle] .exp-companions > footer {
+  border-top: 1px solid var(--line);
+}
+[data-ink-battle] .exp-companions > footer button {
+  min-height: 34px;
+  padding: 5px 12px;
+  color: var(--cream);
+  font-size: 12px;
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+}
+[data-ink-battle] .exp-companions > footer button.primary {
+  background: linear-gradient(rgb(57 125 111), rgb(23 75 69));
+  border-color: var(--bronze);
+}
+
+/* The hatched segment is the pending change, the solid fill is committed HP. */
+[data-ink-battle] .exp-health[data-change] {
+  --outcome: rgb(255 159 130);
+}
+[data-ink-battle] .exp-health[data-change="gain"] {
+  --outcome: rgb(137 248 187);
+}
+[data-ink-battle] .exp-health b strong {
+  color: var(--outcome);
+}
+[data-ink-battle] .exp-scene .exp-unit .exp-health:has(strong) {
+  gap: 4px;
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+[data-ink-battle] .exp-health > div > i {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  min-width: 2px;
+  background: repeating-linear-gradient(115deg, var(--outcome) 0 3px, rgb(75 35 28) 3px 5px);
+}
+[data-ink-battle] .exp-mechanic-heading .exp-modifier-board {
+  position: static;
+  flex-shrink: 0;
+}
+[data-ink-battle] .exp-mechanic-heading .exp-modifier-board span {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: rgb(255 194 95 / 14%);
+}

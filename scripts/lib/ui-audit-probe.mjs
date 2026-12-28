@@ -184,6 +184,7 @@ export function probePage() {
           selector: selectorOf(element),
           position: style.position,
           zIndex: style.zIndex,
+          overlay: element.dataset.auditOverlay === "true",
         });
       }
     }
@@ -254,6 +255,7 @@ export function probePage() {
       const b = positioned[j];
       if (a.element.contains(b.element) || b.element.contains(a.element))
         continue;
+      if (a.overlay || b.overlay) continue;
       const width =
         Math.min(a.rect.right, b.rect.right) -
         Math.max(a.rect.left, b.rect.left);

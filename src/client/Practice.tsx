@@ -1,6 +1,7 @@
 import type { PracticeWorkerResponse } from "./practice-worker";
 import styles from "./mahjong/PracticeLesson.module.css";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { cuePlayer } from "./sound";
 import { gameCatalogue } from "../domain/catalogue";
 import {
   initialMahjongLesson,
@@ -14,22 +15,46 @@ import { BeginnerGuide } from "./BeginnerGuide";
 import { Button } from "./ui/Controls";
 import { createPracticeSession } from "./practice-room";
 
-function PracticeSession({
+// The quick mute belongs to the practice session, including restarts.
+// It must not modify the user's global sound preference.
+export function usePracticeSound(enabled: boolean, volume: number) {
+  const [override, setOverride] = useState<boolean>();
+  const active = override ?? enabled;
+  return { active, volume, toggle: () => setOverride(!active) };
+}
+
+export function PracticeSession({
   source,
   onReset,
   onClose,
+  initialSession,
+  animationActive,
+  audio,
+  tools,
+  legacyBattle,
 }: {
   source: RoomConfig;
   onReset: () => void;
   onClose: () => void;
+  tools?: ReactNode;
+  legacyBattle?: boolean;
+  animationActive?: boolean;
+  audio?: ReturnType<typeof usePracticeSound>;
+  initialSession?: ReturnType<typeof createPracticeSession>;
 }) {
-  const session = useMemo(() => createPracticeSession(source), [source]);
+  const session = useMemo(
+    () => initialSession ?? createPracticeSession(source),
+    [initialSession, source],
+  );
   const [lessonProgress, setLessonProgress] = useState(initialMahjongLesson);
   const [snapshot, setSnapshot] = useState<Snapshot>(() =>
     session.room.snapshot(session.token),
   );
   const [error, setError] = useState("");
-  const [guideOpen, setGuideOpen] = useState(true);
+  const [guideOpen, setGuideOpen] = useState(!initialSession);
+  const [mahjongTools, setMahjongTools] = useState<HTMLSpanElement | null>(
+    null,
+  );
   const [guideSlot, setGuideSlot] = useState<HTMLDivElement | null>(null);
   const game = gameCatalogue[source.kind];
   useEffect(() => {
@@ -110,8 +135,19 @@ function PracticeSession({
       setError(value instanceof Error ? value.message : String(value));
     }
   };
+  const unlock = audio
+    ? () => {
+        void cuePlayer.unlock().catch(() => {});
+      }
+    : undefined;
   return (
-    <main className="practice-shell">
+    <main
+      className="practice-shell"
+      data-mahjong-practice={source.kind === "scmj" ? "" : undefined}
+      data-uno-practice={source.kind === "uno" ? "" : undefined}
+      onPointerDownCapture={unlock}
+      onKeyDownCapture={unlock}
+    >
       <header className="practice-heading">
         <div>
           <strong>练习 · {game.name}</strong>
@@ -119,6 +155,40 @@ function PracticeSession({
         </div>
         {error && <span role="status">{error}</span>}
         <div className="practice-actions">
+          {tools}
+          {audio && (
+            <Button
+              aria-pressed={audio.active}
+              aria-label="牌桌音效"
+              title={audio.active ? "关闭牌桌音效" : "开启牌桌音效"}
+              className={styles.speaker}
+              onClick={audio.toggle}
+            >
+              <svg
+                aria-hidden="true"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M3 9h4l5-4v14l-5-4H3Z" />
+                <path
+                  d={
+                    audio.active
+                      ? "M16 9a5 5 0 0 1 0 6m3-9a9 9 0 0 1 0 12"
+                      : "m16 10 5 5m0-5-5 5"
+                  }
+                />
+              </svg>
+            </Button>
+          )}
+          {source.kind === "scmj" && (
+            <span ref={setMahjongTools} className="scmj-toolbar-tools" />
+          )}
           <Button
             aria-pressed={guideOpen}
             onClick={() => setGuideOpen((value) => !value)}
@@ -168,6 +238,12 @@ function PracticeSession({
           )}
 
           <OriginalGameLazy
+            legacyBattle={legacyBattle}
+            practiceReset={onReset}
+            mahjongTools={mahjongTools}
+            tableSound={audio?.active}
+            soundVolume={audio?.volume}
+            animationActive={animationActive}
             snapshot={snapshot}
             act={act}
             end={onClose}
@@ -197,16 +273,24 @@ function PracticeSession({
 }
 
 export function Practice({
+  tableSound = true,
+  soundVolume = 0.5,
   source,
   onClose,
 }: {
   source: RoomConfig;
   onClose: () => void;
+  tableSound?: boolean;
+  soundVolume?: number;
 }) {
+  const audio = usePracticeSound(tableSound, soundVolume);
   const [reset, setReset] = useState(0);
   return (
     <PracticeSession
       key={reset}
+      audio={
+        ["scmj", "uno", "sgs", "miner"].includes(source.kind) ? audio : undefined
+      }
       source={source}
       onReset={() => setReset((value) => value + 1)}
       onClose={onClose}

@@ -48,7 +48,7 @@ export function useAppProgress({
     callbacks.current.onError?.(error);
   }, []);
   const unlock = useCallback(
-    async (stats: AppStats) => {
+    async (stats: AppStats, silent: readonly string[] = []) => {
       const now = Date.now();
       const unlocks = evaluateAppAchievements(stats).map((achievementId) => ({
         profileId: stats.profileId,
@@ -68,14 +68,20 @@ export function useAppProgress({
       }));
       if (!unlocks.length) return;
       const created = await store.unlockAchievements(unlocks);
-      if (created.length) callbacks.current.onUnlocked(created);
+      const announce = created.filter(
+        (item) => !silent.includes(item.achievementId),
+      );
+      if (announce.length) callbacks.current.onUnlocked(announce);
     },
     [store],
   );
   useEffect(() => {
     if (launchRecorded) return;
     launchRecorded = true;
-    void store.updateAppStats(recordAppLaunch).then(unlock).catch(report);
+    void store
+      .updateAppStats(recordAppLaunch)
+      .then((stats) => unlock(stats, ["app.first-launch"]))
+      .catch(report);
   }, [store, unlock, report]);
   useEffect(() => {
     if (!localHuman(snapshot) || !snapshot.playId) return;

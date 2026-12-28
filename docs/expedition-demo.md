@@ -4,7 +4,8 @@
 
 ## 运行与审核
 
-- `npm run demo:expedition`：[构建脚本](../scripts/build-expedition-demo.mjs) 生成可直接打开的 HTML，不需要在线资源。
+- `npm run demo:expedition`：[构建脚本](../scripts/build-expedition-demo.mjs) 使用现有 `ExpeditionCard`、`BattleScene` 与规则数据生成可玩样板，输出到 `artifacts/demo/expedition/index.html`（同一目录内含离线美术资源）。
+- 样板界面使用独立的暗色地牢视觉层，不改变产品牌桌的 `table.css`。
 - 选择卡牌，再点击高亮目标。自身与全体效果再次点击卡牌或点击使用确认；两个角色都结束行动后进入敌方阶段。
 - 数字键选牌，Enter 使用自身／全体效果，E 结束行动，Esc 取消选择。角色页签切换控制对象。
 - “AI 执行一步”显示当前建议与理由；“自动试玩”连续完成战斗和奖励，可随时暂停。

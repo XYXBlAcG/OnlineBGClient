@@ -410,7 +410,17 @@ export function MapViewport({
               height: naturalSize ? "100%" : `${Math.min(1, zoom) * 100}%`,
             } as CSSProperties,
           })}
-          {overlay}
+          {overlay && (
+            <div
+              className="map-overlay-layer"
+              style={{
+                width: naturalSize ? "100%" : `${Math.min(1, zoom) * 100}%`,
+                height: naturalSize ? "100%" : `${Math.min(1, zoom) * 100}%`,
+              }}
+            >
+              {overlay}
+            </div>
+          )}
         </div>
       </div>
     </div>

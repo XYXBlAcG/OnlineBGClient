@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { RGBELoader } from "three/addons/loaders/RGBELoader.js";
+import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
 
 const modelUrls = {
   lamp: new URL("../../assets/scene3d/models/ap_floor_lamp.glb", import.meta.url).href,
@@ -8,6 +8,7 @@ const modelUrls = {
   araucaria: new URL("../../assets/scene3d/models/araucaria.glb", import.meta.url).href,
   ipe: new URL("../../assets/scene3d/models/ipe_amarelo.glb", import.meta.url).href,
   rocks: new URL("../../assets/scene3d/models/pedras.glb", import.meta.url).href,
+  plane: new URL("../../assets/scene3d/models/toy_plane.glb", import.meta.url).href,
 } as const;
 
 const hdriUrls = {
@@ -69,7 +70,7 @@ export function loadSceneHdri(name: SceneHdri): Promise<THREE.DataTexture> {
   const cached = hdriCache.get(name);
   if (cached) return cached;
   const promise = new Promise<THREE.DataTexture>((resolve, reject) => {
-    new RGBELoader().load(
+    new HDRLoader().load(
       hdriUrls[name],
       (texture) => {
         texture.mapping = THREE.EquirectangularReflectionMapping;

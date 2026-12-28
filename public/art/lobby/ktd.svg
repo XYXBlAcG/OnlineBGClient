@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180" viewBox="0 0 320 180">
+ <defs>
+  <linearGradient id="sea" x2=".4" y2="1"><stop stop-color="#79d5cc"/><stop offset="1" stop-color="#1e78ab"/></linearGradient>
+  <path id="hex" d="M-55 0-27-37H27L55 0 27 37H-27Z"/>
+  <g id="land"><use href="#hex" y="9" fill="#875533" stroke="#975b37" stroke-width="3"/><use href="#hex" fill="currentColor" stroke="#ffebad" stroke-width="4"/><path d="M-50 0-26-33H24L-12-17Z" fill="#fffbd5" opacity=".2"/></g>
+  <g id="tree"><path d="M0-38-16-3-1 2 16-3Z" fill="#19704a"/><path d="M0-38-16-3 0 1" fill="#3d9b55"/></g>
+  <g id="home"><path d="M-20-27 17-30 34-20V3L-7 11-20 2" fill="#bf442d"/><path d="M-6-16 34-20V3L-6 11" fill="#8d2a27"/><path d="M-26-20-8-43 37-48 18-25Z" fill="#ff8751"/><path d="M-8-43 6-18 43-22 37-48" fill="#ee482f"/><path d="M-26-20-8-43 37-48" stroke="#ffc887" stroke-width="3" fill="none"/></g>
+ </defs>
+ <rect width="320" height="180" fill="url(#sea)"/>
+ <path d="M8 90h27M14 97h12m247-8h31m-26 9h13M4 154h48m225-8h44" fill="none" stroke="#c3f3f0" stroke-width="3"/>
+ <use href="#land" x="160" y="17" color="#9ac269"/>
+ <use href="#land" x="76" y="55" color="#eaae42"/><use href="#land" x="244" y="55" color="#cb8151"/>
+ <use href="#land" x="160" y="93" color="#a4c852"/>
+ <use href="#land" x="76" y="131" color="#76ae56"/><use href="#land" x="244" y="131" color="#78b65a"/>
+ <use href="#land" x="160" y="169" color="#f6ba54"/>
+ <g stroke="#cf803c" stroke-width="4"><path d="M49 54 69 26M59 60 82 28M69 66 94 31M80 72 104 38"/></g>
+ <path d="M78 124 104 93H140M186 90 215 128 252 126" fill="none" stroke="#b4422a" stroke-width="10"/>
+ <use href="#tree" x="57" y="114"/><use href="#tree" x="76" y="122"/><use href="#tree" x="51" y="135"/><use href="#tree" x="248" y="128"/><use href="#tree" x="225" y="144"/>
+ <use href="#home" transform="translate(150 92) scale(1.22)"/>
+ <use href="#home" transform="translate(206 58) scale(.72)"/>
+</svg>

@@ -1,6 +1,9 @@
 import type { PoolBall, PoolRotation, PoolShot } from "../../domain/pool/types";
 
-export { POOL_PLAYBACK_RATE } from "../../domain/pool/types";
+export {
+  POOL_PLAYBACK_RATE,
+  POOL_STRIKE_MS,
+} from "../../domain/pool/types";
 
 function slerp(
   from: PoolRotation,

@@ -12,6 +12,36 @@
 
 .queue li {
   padding: 0.5rem;
+  border-radius: 10px;
+  transition: background-color 180ms ease;
+}
+
+.queue li:hover {
+  background: color-mix(in srgb, var(--hover, transparent) 65%, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .queue li {
+    animation: queue-item-in 260ms cubic-bezier(0.2, 0.8, 0.25, 1) backwards;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .queue li {
+    animation: none;
+    transition: none;
+  }
+}
+
+@keyframes queue-item-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .actions {
@@ -19,4 +49,30 @@
   flex-wrap: wrap;
   gap: 0.5rem;
   margin-block-start: 0.5rem;
+}
+
+.queue[data-compact],
+.queue[data-compact] li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+.queue[data-compact] ol {
+  padding: 0;
+  list-style: none;
+}
+.queue[data-compact] h3 {
+  color: var(--muted);
+  font-size: var(--font-size-aux);
+}
+.queue[data-compact] li {
+  padding: 0;
+}
+.queue[data-compact] li:hover {
+  background: transparent;
+}
+.queue[data-compact] .actions {
+  margin: 0;
 }

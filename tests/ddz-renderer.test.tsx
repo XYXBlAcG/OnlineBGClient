@@ -17,5 +17,9 @@ it('renders the authoritative hand and exposes no unsupported undo action', () =
     const html = renderToString(<OriginalGame snapshot={room.snapshot(tokens[0])} act={() => {}} end={() => {}} onReplay={() => {}} />);
     expect(html).toContain('ddz-poker');
     expect(html).not.toContain('我反悔了');
+    expect(html).toContain('data-ddz-phase="play"');
+    expect(html).toContain('data-ddz-self="landlord"');
+    expect(html).toContain('data-ddz-left="farmer"');
+    expect(html).toContain('data-ddz-right="farmer"');
   } finally { vi.unstubAllGlobals(); }
 });

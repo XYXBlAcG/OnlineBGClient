@@ -11,14 +11,15 @@ import {
   minerPerks,
 } from "../../domain/miner/content";
 import { mapChoices, nodeLabel } from "../../domain/miner/map";
-import { useEffect } from "react";
+import { useEffect, useId, useRef } from "react";
 import { MapViewport } from "../MapViewport";
 import { useMediaQuery, useMobile } from "../use-mobile";
 import { NodeSymbol } from "../expedition/NodeSymbol";
 import { routeLayout } from "../expedition/map-layout";
 import { MinerProfileLayer } from "./MinerProfilePanel";
 import { playMinerSound } from "./sound";
-import { characterArt } from "./art";
+import { PartySky } from "./PartySky";
+import { PartyPortrait } from "./PartyMiner";
 import { MinerLive } from "./MinerLive";
 import { isMinerShop } from "../../domain/miner/geometry";
 import { useGameBinding, useGameCommands } from "../use-game-commands";
@@ -41,8 +42,14 @@ function CharacterBoard({
   send: (move: MinerMove) => void;
   pending: boolean;
 }) {
+  const sky = useId();
   return (
     <section className="miner-character-board">
+      <div className="miner-character-sky" aria-hidden="true">
+        <svg viewBox="0 -14 100 25" preserveAspectRatio="xMidYMin slice">
+          <PartySky id={sky} seats={view.players.length} />
+        </svg>
+      </div>
       <div className="miner-map-title">
         <h3>选择角色</h3>
         <span>
@@ -56,11 +63,15 @@ function CharacterBoard({
             type="button"
             key={character.id}
             className="miner-character-card"
+            data-job={character.id}
             data-selected={view.characterChoices[actor] === character.id}
             disabled={pending || view.characterChoices[actor] !== undefined}
             onClick={() => send({ type: "character", character: character.id })}
           >
-            <img src={characterArt[character.id]} alt="" />
+            <PartyPortrait
+              character={character.id}
+              happy={view.characterChoices[actor] === character.id}
+            />
             <strong>{character.name}</strong>
             <em>{character.special}</em>
           </button>
@@ -347,16 +358,17 @@ function EventBoard({
 function MinerSounds({ view, volume }: { view: MinerView; volume: number }) {
   const lastKind = view.lastAction?.kind;
   const eventId = view.lastAction?.id;
+  const previous = useRef(eventId);
   useEffect(() => {
-    if (!lastKind) return;
-    if (lastKind === "catch" || lastKind === "vein" || lastKind === "relay")
-      playMinerSound("catch", volume);
-    else if (lastKind === "drop") playMinerSound("drop", volume);
+    if (eventId === previous.current) return;
+    previous.current = eventId;
+    // The table sound channel handles all live catches, including simultaneous ones.
+    if (lastKind === "drop" && view.phase !== "live") playMinerSound("drop", volume);
     else if (lastKind === "special") playMinerSound("special", volume);
     else if (lastKind === "tnt") playMinerSound("tnt", volume);
     else if (lastKind === "spin") playMinerSound("spin", volume);
     else if (lastKind === "gamble") playMinerSound("gamble", volume);
-  }, [lastKind, eventId, volume]);
+  }, [lastKind, eventId, volume, view.phase]);
   useEffect(() => {
     if (view.phase === "won") playMinerSound("win", volume);
     if (view.phase === "lost") playMinerSound("lose", volume);
@@ -442,7 +454,8 @@ export function MinerTable({
     if (view.phase === "live")
       return (
         <MinerLive
-          key={view.node!.id}
+          key={`${snapshot.playId}:${view.node!.id}:${actor}`}
+          version={snapshot.version}
           view={view}
           actor={actor}
           names={names}

@@ -137,9 +137,14 @@ it("renders named rigs and the loaded ore in the live mine, then stable offers i
         replay={false}
       />,
     );
-  expect(render()).toMatch(
-    /data-rig="0"[\s\S]*?<image href="\/src\/assets\/miner\/objects\//,
-  );
+  const live = render();
+  expect(live.match(/data-spool=/g)).toHaveLength(2);
+  expect(live.match(/class="party-pointer"/g)).toHaveLength(1);
+  expect(live.match(/class="party-scene"/g)).toHaveLength(1);
+  expect(live.match(/data-character="miner"/g)).toHaveLength(2);
+  const rig = live.split('data-rig="0"')[1].split('data-rig="1"')[0];
+  expect(rig).toContain(`data-ore="${ore.kind}"`);
+  expect(rig).toContain("data-spool");
   expect(render()).toContain("乙同伴");
   view.node!.timeLeftMs = 1;
   room.resolveIfDue(Date.now() + 200);
@@ -147,6 +152,8 @@ it("renders named rigs and the loaded ore in the live mine, then stable offers i
   expect(shop).toContain('aria-label="补给坑道与实时矿钩"');
   expect(shop).toContain('class="miner-crate"');
   expect(shop).toContain("data-offer=");
+  expect(shop).not.toContain('class="party-scene"');
+  expect(shop).not.toContain('class="party-pointer"');
   expect(shop).not.toContain('class="miner-stock-item"');
   expect(shop).not.toContain("mining-choice");
 });

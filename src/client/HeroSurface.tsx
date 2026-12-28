@@ -1,10 +1,10 @@
-import { useMemo, type ReactNode } from "react";
+import { useMemo, type CSSProperties, type ReactNode } from "react";
 import { HeroGuides, type HeroGuide } from "../domain/hero-guide";
 import { DetailSurface } from "./DetailSurface";
 
 export function HeroDescription({ hero }: { hero: HeroGuide }) {
   return (
-    <div className="hero-description">
+    <div className="hero-description" data-guide-id={hero.id}>
       <h3>
         {hero.name}{" "}
         <small>
@@ -26,9 +26,15 @@ export function HeroDescription({ hero }: { hero: HeroGuide }) {
 export function HeroSurface({
   id,
   children,
+  onClick,
+  className,
+  style,
 }: {
   id: number;
   children: ReactNode;
+  onClick?: () => void;
+  className?: string;
+  style?: CSSProperties;
 }) {
   const hero = useMemo(() => new HeroGuides().get(id), [id]);
   return (
@@ -40,7 +46,27 @@ export function HeroSurface({
       description={<HeroDescription hero={hero} />}
     >
       {(button) => (
-        <div className="hero-surface" data-guide-target="sgs.hero" data-guide-id={id}>
+        <div
+          className={`hero-surface${className ? ` ${className}` : ""}`}
+          data-guide-target="sgs.hero"
+          data-guide-id={id}
+          style={style}
+          onClick={onClick}
+          onKeyDown={
+            onClick
+              ? (event) => {
+                  if (
+                    (event.key === "Enter" || event.key === " ") &&
+                    !event.repeat &&
+                    !event.nativeEvent.isComposing
+                  ) {
+                    event.preventDefault();
+                    event.currentTarget.click();
+                  }
+                }
+              : undefined
+          }
+        >
           {children}
           {button}
         </div>

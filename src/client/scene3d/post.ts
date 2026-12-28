@@ -58,7 +58,9 @@ export function createPostPipeline(
       render: () => composer.render(),
       resize: (width, height) => {
         composer.setSize(width, height);
-        sharpen.uniforms.resolution.value.set(width, height);
+        const resolution = sharpen.uniforms.resolution.value as THREE.Vector2;
+        renderer.getDrawingBufferSize(resolution);
+        if (!resolution.x || !resolution.y) resolution.set(width, height);
       },
       dispose: () => {
         bloom?.dispose();

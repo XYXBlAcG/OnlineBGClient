@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180" viewBox="0 0 320 180">
+ <defs>
+  <radialGradient id="felt"><stop stop-color="#6b488e"/><stop offset="1" stop-color="#2c224a"/></radialGradient>
+  <g id="cut">
+   <ellipse rx="58" ry="13" cy="59" fill="#251937" opacity=".6"/>
+   <path fill="currentColor" d="M-79-17-43-55H43L79-17 0 58Z"/>
+   <path d="M-79-17-43-55H43L79-17Z" fill="#fff" opacity=".32"/>
+   <path d="M-43-55-32-17 0-55 32-17 43-55M-79-17-32-17 0 58M32-17H79L0 58" fill="#090842" opacity=".41"/>
+   <path d="M-32-17H32L0 58M-79-17-43-55-32-17" fill="#fff" opacity=".32"/>
+   <path d="M-32-17H0V58" fill="currentColor"/>
+   <path d="M-79-17H79M-79-17-43-55H43" stroke="#fffbea" fill="none" stroke-width="3" opacity=".75"/>
+  </g>
+  <path id="star" fill="#fff7ca" d="M0-19 4-4 19 0 4 4 0 19-4 4-19 0-4-4"/>
+ </defs>
+ <rect width="320" height="180" fill="url(#felt)"/>
+ <g stroke="#f8ca82" stroke-width="2" opacity=".4" fill="none"><circle cx="160" cy="96" r="116"/><circle cx="160" cy="96" r="122"/><path d="M16 90H304M160 0v180M0 11l320 158M0 169 320 11"/></g>
+ <use href="#cut" transform="translate(78 94) rotate(-21) scale(.7)" color="#f94374"/>
+ <use href="#cut" transform="translate(242 84) rotate(20) scale(.68)" color="#448aff"/>
+ <use href="#cut" transform="translate(162 100) rotate(-5)" color="#04d8b1"/>
+ <use href="#star" x="123" y="51"/><use href="#star" x="229" y="109"/><use href="#star" transform="translate(74 38) scale(.53)"/>
+</svg>

@@ -22,10 +22,10 @@ git diff --check
 
 ## 提交
 
-确认工作区内容后暂存，并检查暂存结果：
+确认工作区内容后暂存，并检查暂存结果。按 `git status --short` 核对本次新增文件，不要遗漏 `public/`、构建配置和许可证文件，也不要带入本地备份或临时目录：
 
 ```sh
-git add src src-tauri scripts tests docs .github package.json package-lock.json README.md .gitignore .gitattributes
+git add src src-tauri scripts tests public docs .github package.json package-lock.json README.md LICENSE THIRD-PARTY-NOTICES.md diorama-editor.html index.html vite.config.ts Dockerfile .gitignore .gitattributes AGENTS.md
 git diff --cached --stat
 git diff --cached
 ```
@@ -33,13 +33,13 @@ git diff --cached
 提交后通过已配置的 GitHub CLI 别名推送：
 
 ```sh
-git commit -m "Release v0.2.0"
-git tag v0.2.0
-gh push origin main v0.2.0
+git commit -m "chore(release): prepare X.Y.Z"
+git tag -a vX.Y.Z -m "OnlineBGClient X.Y.Z"
+gh push origin main vX.Y.Z
 gh run list --workflow desktop.yml --limit 3
 ```
 
-正式版本通过版本标签触发双平台构建，普通分支提交不发布预览包。发布条件与版本来源见 [发布入口](game-ai-release-plan.md)。查看构建与下载产物：
+版本标签（含预览标签 `vX.Y.Z-preview.N`）触发双平台构建，普通分支提交不发布预览包。发布条件与版本来源见 [发布入口](game-ai-release-plan.md)。查看构建与下载产物：
 
 ```sh
 gh run watch RUN_ID

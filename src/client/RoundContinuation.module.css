@@ -1,13 +1,117 @@
-.root {
+.root,
+.actions,
+.series {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-3);
+  min-width: 0;
+  gap: 8px;
 }
-.root > span {
-  color: var(--muted);
+.root {
+  flex: 1 1 100%;
+  justify-content: space-between;
+  gap: 10px 18px;
 }
 .series {
-  color: var(--text);
+  gap: 6px 14px;
   font-variant-numeric: tabular-nums;
+}
+.series strong {
+  font-size: var(--font-size-aux);
+  color: var(--muted);
+  font-weight: 550;
+}
+.series > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.series > span > span {
+  overflow-wrap: anywhere;
+}
+.series [data-status="offline"] {
+  color: var(--muted);
+}
+.actions {
+  margin-inline-start: auto;
+  gap: 8px;
+}
+.actions > span {
+  color: var(--muted);
+  overflow-wrap: anywhere;
+  font-size: var(--font-size-control);
+  margin-right: 4px;
+}
+.root[data-round-compact] .actions {
+  justify-content: center;
+  margin: auto;
+}
+@media (max-width: 760px) {
+  .root .actions {
+    margin-inline-start: 0;
+    width: 100%;
+  }
+  .actions > span {
+    flex: 1 1 130px;
+  }
+  .actions > button {
+    flex: 1 0 auto;
+    min-height: 42px;
+  }
+  .series {
+    gap: 5px 10px;
+    font-size: var(--font-size-control);
+  }
+}
+
+@media (min-width: 900px) {
+  .root:not([data-round-compact]) {
+    display: contents;
+  }
+  .root:not([data-round-compact]) .series {
+    order: 1;
+    flex: 1 1 35%;
+  }
+  .root:not([data-round-compact]) .actions {
+    order: 2;
+  }
+  .root:not([data-round-compact]) > div:not(.series, .actions) {
+    flex: 1 1 60%;
+    flex-direction: row-reverse;
+  }
+}
+
+.root[data-round-desktop] .series {
+  font-size:var(--font-size-control);
+  gap:6px 12px;
+}
+.root[data-round-desktop] .series > span {
+  gap:5px;
+  min-width:0;
+  max-width:100%;
+}
+.root[data-round-desktop] .series [title] {
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  max-width:13em;
+}
+.state {
+  order:1;
+  flex:none;
+  font-size:var(--font-size-aux);
+  color:var(--muted);
+}
+[data-status="ready"] .state {
+  color:var(--accent);
+  font-weight:650;
+}
+[data-status="offline"] .state {color:var(--danger)}
+.root[data-round-desktop] .actions > button:enabled {
+  transition:background-color var(--motion-control),scale var(--motion-control);
+}
+.root[data-round-desktop] .actions > button:enabled:active {scale:.97}
+@media (min-width:900px) {
+  .root[data-round-desktop] .series {flex:1 1 auto}
+  .root[data-round-desktop] > div:not(.series,.actions) {flex-direction:row;justify-content:flex-end}
 }

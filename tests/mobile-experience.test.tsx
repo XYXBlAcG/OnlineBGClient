@@ -24,7 +24,7 @@ it("covers every board with shared theme tokens and keeps phone immersion full-h
   const mobile = readFileSync("src/client/ui/mobile-table.css", "utf8");
   expect(mobile).toContain(".mobile-shell.mobile-immersive .room-layout");
   expect(mobile).toContain(
-    ".mobile-immersive .game-area > :not(.room-game-scene,.arcade-progress)",
+    ".mobile-immersive .game-area > :not(.room-game-scene,.arcade-progress,.focus-controls)",
   );
   expect(mobile).not.toContain(
     ".mobile-immersive .room-sidebar { display:none",

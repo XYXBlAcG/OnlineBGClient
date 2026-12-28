@@ -1,0 +1,15 @@
+/* Both stages use the same calligraphic face for names and the app's UI
+   family for instructions. Keep explicit fallbacks for iOS and Windows. */
+.type,
+:global(body):has(.type) :global(.ui-tooltip) {
+  --brush:
+    "STKaiti", "Kaiti SC", "KaiTi", "KaiTi_GB2312", "Songti SC", "STSong",
+    "Noto Serif CJK SC", serif;
+  --reading: var(--font-ui);
+  --figures: Georgia, "Times New Roman", var(--reading);
+  font-family: var(--reading);
+  font-variant-numeric: tabular-nums;
+}
+.type :is(button, summary) {
+  font-family: inherit;
+}

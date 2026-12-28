@@ -1,8 +1,18 @@
 import { useEffect, useRef, useState } from "react";
 import type { GameSnapshot } from "../OriginalGame";
 import type { Action, FlightView, FlightWeather } from "../../domain/types";
-import { flightMovePreviews, flightWeatherEffect } from "../../domain/flight";
+import {
+  flightJumpSummary,
+  flightMovePreviews,
+  flightWeatherEffect,
+} from "../../domain/flight";
 import { useMobile } from "../use-mobile";
+import {
+  flightClassicLastMove,
+  flightClassicReceipt,
+  flightMobileForecastText,
+  flightStormReceipt,
+} from "./flightHints";
 import "./flight.css";
 
 const symbols: Record<FlightWeather, string> = {
@@ -32,7 +42,19 @@ export function FlightSpecialPanel({
   const actor = snapshot.actor;
   const candidates = snapshot.candidates ?? [];
   const previews =
-    !mobile && actor >= 0 ? flightMovePreviews(view, actor, candidates) : [];
+    actor >= 0 ? flightMovePreviews(view, actor, candidates) : [];
+  const classicMove = special?.lastEffect ? null : flightClassicLastMove(view);
+  const receipt = special?.lastEffect
+    ? flightStormReceipt(
+        special.lastEffect,
+        snapshot.seats[special.lastEffect.actor]?.name,
+      )
+    : classicMove
+      ? flightClassicReceipt(
+          view,
+          snapshot.seats[Math.floor(classicMove.plane / 4)]?.name,
+        )
+      : null;
   const weather = special ? flightWeatherEffect(special.weather) : null;
   const previousWeather = useRef<FlightWeather | undefined>(special?.weather);
   const [change, setChange] = useState<{
@@ -80,7 +102,7 @@ export function FlightSpecialPanel({
     >
       <div className="flight-mode-badge" data-guide-target="fxq.mode">
         <strong>{special ? "风暴航线" : "普通航线"}</strong>
-        <span>{special ? `第 ${special.round} 轮` : "无天气修正"}</span>
+        {special && <span>第 {special.round} 轮</span>}
       </div>
       <button
         type="button"
@@ -175,12 +197,20 @@ export function FlightSpecialPanel({
                     格
                   </strong>
                   <span>落点 {preview.to}</span>
-                  {preview.jumped && <span>跳飞</span>}
+                  {(() => {
+                    const jump = flightJumpSummary(preview);
+                    if (!jump) return null;
+                    return (
+                      <span>
+                        {jump.chained ? jump.tag : `跳飞 +${jump.extra}`}
+                      </span>
+                    );
+                  })()}
                   {preview.bounced && <span>反弹</span>}
                   {preview.energyGain > 0 && (
                     <span className="flight-delta is-up">
                       能量 +{preview.energyGain}
-                      {preview.checkpoint ? " · 补给" : ""}
+                      {preview.checkpoint ? "，补给" : ""}
                     </span>
                   )}
                   {preview.returned && <span className="is-down">返航</span>}
@@ -194,9 +224,23 @@ export function FlightSpecialPanel({
                 ? "本局已结束。"
                 : view.lastDice
                   ? "没有可移动的飞机，等待下一位。"
-                  : "先掷骰子，再查看预计落点。"}
+                  : "先掷骰子，再查看落点。"}
             </span>
           )}
+        </div>
+      )}
+      {mobile && previews.length > 0 && (
+        <div
+          className="flight-mobile-forecast"
+          role="group"
+          aria-label="本回合落点预测"
+        >
+          <strong>本回合</strong>
+          {previews.map((preview) => (
+            <span key={preview.plane} className="flight-mobile-forecast-chip">
+              {flightMobileForecastText(preview)}
+            </span>
+          ))}
         </div>
       )}
       {special?.lastAbility && (
@@ -210,42 +254,13 @@ export function FlightSpecialPanel({
             : "护盾已就绪：抵消一次逆风、侧风或风暴。"}
         </div>
       )}
-      {special?.lastEffect && (
+      {receipt && (
         <div
-          className="flight-feedback"
+          className="flight-feedback flight-receipt"
           role="status"
           data-guide-target="fxq.result"
         >
-          {snapshot.seats[special.lastEffect.actor]?.name ?? "玩家"} ·{" "}
-          {(special.lastEffect.plane % 4) + 1} 号：基础{" "}
-          {special.lastEffect.base}
-          {special.lastEffect.weatherMove !== 0 &&
-            ` · ${flightWeatherEffect(special.lastEffect.weather).label} ${special.lastEffect.weatherMove > 0 ? "+" : ""}${special.lastEffect.weatherMove}`}
-          {special.lastEffect.shielded && " · 护盾抵消"}
-          {special.lastEffect.boost > 0 &&
-            ` · 加速 +${special.lastEffect.boost}`}
-          {` · 实际 ${Math.max(0, special.lastEffect.base + special.lastEffect.weatherMove + special.lastEffect.boost)} 格`}
-          {special.lastEffect.from > 0 &&
-            special.lastEffect.to - special.lastEffect.from >
-              special.lastEffect.base +
-                special.lastEffect.weatherMove +
-                special.lastEffect.boost &&
-            " · 跳飞"}
-          {special.lastEffect.from > 0 &&
-            special.lastEffect.to > 0 &&
-            special.lastEffect.to - special.lastEffect.from !==
-              special.lastEffect.base +
-                special.lastEffect.weatherMove +
-                special.lastEffect.boost &&
-            special.lastEffect.to - special.lastEffect.from <=
-              special.lastEffect.base +
-                special.lastEffect.weatherMove +
-                special.lastEffect.boost &&
-            " · 反弹"}
-          {` · 落点 ${special.lastEffect.to}`}
-          {special.lastEffect.checkpoint && " · 补给 +1"}
-          {special.lastEffect.energyGain > 0 &&
-            ` · 能量 +${special.lastEffect.energyGain}`}
+          {receipt}
         </div>
       )}
     </section>

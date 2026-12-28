@@ -40,9 +40,7 @@ it("keeps appearance and setup inside the closed menu and immersion out of the w
   expect(html).not.toContain("沉浸牌桌");
   expect(html).not.toContain("外观主题");
   expect(html).not.toContain("新手引导");
-  const menu = renderToStaticMarkup(
-    <RoomToolbar {...props} />,
-  );
+  const menu = renderToStaticMarkup(<RoomToolbar {...props} />);
   expect(menu).toContain("房间菜单");
   room.start(token);
   expect(
@@ -138,5 +136,66 @@ it("reflects guide visibility in the mobile menu independently of its saved pref
     } finally {
       act(() => renderer!.unmount());
     }
+  }
+});
+it("shows the live table status in the header and keeps app actions in the menu", async () => {
+  const { act, create } = await import("react-test-renderer");
+  const room = new Room("status-menu", {
+    kind: "uno",
+    humans: 1,
+    ai: [{ difficulty: "easy", name: "" }],
+    team: false,
+    training: false,
+  });
+  const token = room.claim("我");
+  const snapshot = { ...room.snapshot(token), paused: true };
+  let renderer: ReturnType<typeof create>;
+  act(() => {
+    renderer = create(
+      <RoomToolbar
+        snapshot={snapshot}
+        mobile={false}
+        focused={false}
+        onFocus={() => {}}
+        preferences={defaultPreferences}
+        onTheme={() => {}}
+        network
+        invite={() => {}}
+        inviteCopied={false}
+        onInvite={() => {}}
+        send={() => {}}
+        onError={() => {}}
+        act={() => {}}
+        registry={new CommandRegistry()}
+        pending={false}
+        guideAvailable={false}
+        guideShown={false}
+        onGuide={() => {}}
+        onOpenSettings={() => {}}
+        onOpenAbout={() => {}}
+        onOpenRecords={() => {}}
+        onToggleBorderless={() => {}}
+        onLeave={() => {}}
+      />,
+    );
+  });
+  try {
+    const header = renderer!.root.findAll(
+      (node) => node.type === "div" && node.props.className === "room-toolbar",
+    )[0];
+    const markup = renderToStaticMarkup(header.props.children);
+    expect(markup).toContain('data-chrome-state="paused"');
+    expect(markup).toContain("有玩家掉线，等待恢复连接");
+    expect(markup).not.toContain("关闭房间");
+    const panel = renderer!.root
+      .findAllByType(Panel)
+      .find((panel) => panel.props.title === "房间菜单")!;
+    const menu = renderToStaticMarkup(panel.props.children);
+    expect(menu).toContain('aria-label="打开设置"');
+    expect(menu).toContain("对局记录");
+    expect(menu).toContain("关闭房间");
+    expect(menu).toContain("全屏");
+  } finally {
+    act(() => renderer!.unmount());
   }
 });

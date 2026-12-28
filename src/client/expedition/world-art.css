@@ -46,12 +46,24 @@
   z-index: -1;
   pointer-events: none;
 }
-.exp-card-art img {
-  width: 36px;
-  height: 48px;
+.exp-poses {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.exp-poses [data-pose] {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
   object-fit: contain;
-  image-rendering: pixelated;
-  filter: drop-shadow(0 4px 0 #1c273125);
+  object-position: center bottom;
+  opacity: 0;
+  pointer-events: none;
+}
+.exp-figure {
+  pointer-events: none;
+  transform-origin: 50% 92%;
 }
 .exp-route .exp-route-canvas {
   background: var(--board-surface);
@@ -91,4 +103,82 @@
   height: 44px;
   object-fit: contain;
   image-rendering: pixelated;
+}
+
+/* Effects are painted in viewport space, outside the scrollable hand. */
+.game-motion-copy[data-combat="card"] {
+  background: center / cover no-repeat;
+  border: 2px solid rgb(255 230 155);
+  border-radius: 5px;
+  box-shadow: 0 2px 9px rgb(60 28 11 / 50%);
+}
+[data-combat="flight"] > span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 4px currentColor);
+}
+[data-trail]::before,
+[data-trail]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right, transparent, currentColor 55%, white);
+  clip-path: polygon(0 27%, 48% 35%, 37% 14%, 100% 50%, 30% 87%, 50% 63%, 0 60%);
+}
+[data-trail]::after {
+  inset: 33% 5% 33% 15%;
+  background: white;
+}
+[data-trail="ranger"]::before {
+  clip-path: polygon(0 46%, 72% 42%, 62% 9%, 100% 50%, 62% 92%, 72% 58%, 0 54%);
+}
+:is([data-trail="blade"], [data-trail="guard"], [data-trail="enemy"])::after {
+  inset: -50% 0;
+  background: currentColor;
+  clip-path: polygon(70% 0, 100% 50%, 70% 100%, 87% 50%);
+}
+:is([data-trail="machinist"], [data-trail="alchemist"], [data-trail="walker"])::after {
+  inset: 2px 0 2px auto;
+  width: 20px;
+  clip-path: none;
+  background: radial-gradient(circle at 60% 40%, white 16%, currentColor 65%);
+  border-radius: 50%;
+}
+:is([data-trail="astrologer"], [data-trail="priestess"])::after {
+  inset: -6px 0 -6px auto;
+  width: 36px;
+  clip-path: polygon(50% 0, 61% 38%, 100% 50%, 61% 62%, 50% 100%, 39% 62%, 0 50%, 39% 38%);
+}
+[data-trail="dicemancer"]::after {
+  inset: 2px 0 2px auto;
+  width: 20px;
+  clip-path: none;
+  border-radius: 3px;
+  rotate: 30deg;
+  background: radial-gradient(circle, rgb(69 30 81) 22%, white 24%) center / 50% 50%;
+}
+[data-combat="burst"] {
+  filter: drop-shadow(0 0 5px var(--effect-tone));
+}
+[data-combat="burst"] path {
+  stroke: var(--effect-tone);
+  stroke-width: 3px;
+  fill: white;
+}
+[data-combat="burst"] i {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  background: var(--effect-tone);
+}
+.game-motion-copy[data-combat="value"] {
+  color: color-mix(in srgb, var(--effect-tone) 55%, white);
+  font: 900 clamp(17px, 3.3dvh, 27px) / 30px system-ui, sans-serif;
+  text-align: center;
+  text-shadow: 0 2px 2px rgb(30 13 9);
+  -webkit-text-stroke: 3px rgb(42 21 28);
+  paint-order: stroke fill;
 }

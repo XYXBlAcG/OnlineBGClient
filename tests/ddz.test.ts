@@ -29,6 +29,12 @@ describe('original dou dizhu rules', () => {
       state = engine.apply(state, actor, candidates.find(candidate => candidate.action.type === 'ddz-play')?.action || candidates[0].action, `turn:${turn}`);
     }
     expect(engine.finished(state)).toBe(true);
+    if (state.kind !== 'ddz') throw new Error('wrong game');
+    const revealed = engine.project(state, 0);
+    if (revealed.kind !== 'ddz') throw new Error('wrong game');
+    expect(revealed.view.playerCardLists).toEqual(state.view.playerCardLists);
+    expect(revealed.view.playerCardLists.slice(1).every(cards => cards.every(card => card > 0))).toBe(true);
+    expect(revealed.view.cardPositionList.every(position => position >= 0)).toBe(true);
   });
   it('accepts AI configuration with the dedicated strategy', () => {
     expect(configSchema.parse({ kind: 'ddz', humans: 1, ai: [{ difficulty: 'easy' }, { difficulty: 'easy' }], team: false, training: false }).ai).toHaveLength(2);

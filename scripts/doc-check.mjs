@@ -85,11 +85,19 @@ const releaseSources = await readReleaseSources(root);
 for (const mismatch of releaseVersionMismatches(releaseSources))
   addIssue(join(root, mismatch.source), 1, "version", mismatch.message);
 const compare = (left, right) => {
-  const a = left.split(".").map(Number);
-  const b = right.split(".").map(Number);
-  for (const index of [0, 1, 2])
-    if (a[index] !== b[index]) return a[index] - b[index];
-  return 0;
+  const parse = (value) => {
+    const [base, preview] = value.split("-preview.");
+    return {
+      parts: base.split(".").map(Number),
+      preview: preview === undefined ? Number.POSITIVE_INFINITY : Number(preview),
+    };
+  };
+  const a = parse(left),
+    b = parse(right);
+  for (let index = 0; index < 3; index++)
+    if (a.parts[index] !== b.parts[index]) return a.parts[index] - b.parts[index];
+  if (a.preview === b.preview) return 0;
+  return a.preview > b.preview ? 1 : -1;
 };
 const latestVersion = releaseSources.releases.reduce(
   (latest, version) => (compare(version, latest) > 0 ? version : latest),

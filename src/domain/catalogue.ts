@@ -135,7 +135,7 @@ export const gameCatalogue = {
     description: "颜色与数字",
     minPlayers: 2,
     maxPlayers: 8,
-    presentation: { kind: "upstream", module: 7707 },
+    presentation: { kind: "uno" },
     team: true,
     ai: true,
     mobile: true,

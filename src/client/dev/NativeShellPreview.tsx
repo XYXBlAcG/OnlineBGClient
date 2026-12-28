@@ -260,7 +260,7 @@ function HomeScreen({
   return (
     <div className="native-screen">
       <header className="native-hero-heading">
-        <p className="native-eyebrow">OnlineBGClient</p>
+        <p className="native-eyebrow">桌游伙伴</p>
         <h1>今晚玩什么？</h1>
         <p>和朋友开一桌，或者自己先玩一局。</p>
       </header>
@@ -501,7 +501,7 @@ function SettingsScreen({
     <div className="native-screen">
       <header className="native-large-heading">
         <div>
-          <p className="native-eyebrow">OnlineBGClient</p>
+          <p className="native-eyebrow">桌游伙伴</p>
           <h1>设置</h1>
         </div>
       </header>

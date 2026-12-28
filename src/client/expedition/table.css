@@ -98,11 +98,22 @@
 .exp-table-status button {
   font-size: 12px;
 }
+.exp-profession-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 340px);
+  align-items: start;
+  gap: 12px;
+  min-width: 0;
+}
+.exp-profession-stage[data-compact="true"] {
+  grid-template-columns: minmax(0, 1fr);
+}
 .exp-professions,
 .exp-relic-choices {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
+  min-width: 0;
 }
 .exp-professions > button,
 .exp-relic-choices > button {
@@ -123,11 +134,16 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 14px;
-  min-height: clamp(180px, 24vh, 240px);
+  gap: 4px;
+  min-height: clamp(116px, 16vh, 148px);
+  padding: 12px 8px;
+  border-radius: 18px;
   background:
     radial-gradient(110% 90% at 50% 8%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 62%),
     var(--canvas);
+}
+.exp-professions > button:hover:not([aria-disabled="true"]) {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
 }
 .exp-professions > button > span,
 .exp-relic-choices > button > span {
@@ -135,12 +151,25 @@
   color: var(--accent);
 }
 .exp-professions > button > span {
-  font-size: clamp(56px, 6vw, 82px);
+  font-size: clamp(32px, 3.4vw, 44px);
   line-height: 1;
 }
 .exp-professions > button h2 {
   margin: 0;
-  font-size: clamp(20px, 2vw, 26px);
+  font-size: clamp(16px, 1.45vw, 20px);
+  line-height: 1.25;
+}
+.exp-professions > button p {
+  margin: 0;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.exp-professions > button small {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.35;
 }
 .exp-professions > button[data-selected="true"] {
   border-color: var(--accent);
@@ -150,10 +179,12 @@
     radial-gradient(110% 90% at 50% 8%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 66%),
     var(--canvas);
 }
-.exp-professions > button:disabled {
+.exp-professions > button:disabled,
+.exp-professions > button[aria-disabled="true"] {
   opacity: 0.55;
 }
-.exp-professions > button[data-selected="true"]:disabled {
+.exp-professions > button[data-selected="true"]:disabled,
+.exp-professions > button[data-selected="true"][aria-disabled="true"] {
   opacity: 1;
 }
 
@@ -164,20 +195,37 @@
   display: grid;
   place-items: center;
   padding: 16px;
-  background: rgb(7 16 24 / 55%);
+  background: rgb(21 13 18 / 64%);
   backdrop-filter: blur(4px);
   cursor: pointer;
 }
 .exp-relic-card {
+  --text: rgb(62 42 30);
+  --muted: rgb(108 75 50);
+  --accent: rgb(31 98 88);
+  --exp-red: rgb(148 60 37);
+  --field: rgb(180 114 58 / 10%);
   width: min(520px, 100%);
   display: grid;
   gap: 14px;
-  padding: 22px;
-  border-radius: 20px;
-  background: var(--surface);
+  padding: 24px;
+  color: var(--text);
+  border: 2px solid rgb(154 103 57);
+  border-radius: 14px;
+  outline: 1px solid rgb(166 114 64 / 49%);
+  outline-offset: -7px;
+  background: linear-gradient(
+    123deg,
+    rgb(244 220 175),
+    rgb(255 243 212) 35%,
+    rgb(244 224 184)
+  );
   box-shadow:
-    0 24px 70px rgb(0 0 0 / 32%),
-    inset 0 0 0 1px var(--line);
+    0 4px rgb(125 81 47),
+    0 24px 70px rgb(12 7 9 / 55%);
+  font-family:
+    "Nunito", "Yuanti SC", "Hiragino Maru Gothic ProN", "PingFang SC",
+    "Microsoft YaHei", sans-serif;
   animation: exp-relic-in 220ms var(--ease-emphasized);
 }
 .exp-relic-card > header {
@@ -186,12 +234,20 @@
   gap: 12px;
 }
 .exp-relic-card > header > span {
-  font-size: 38px;
-  color: var(--accent);
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  font-size: 34px;
+  color: rgb(31 98 88);
+  background: radial-gradient(ellipse, rgb(180 114 58 / 18%), transparent 72%);
 }
 .exp-relic-card h2 {
   margin: 0;
-  font-size: 20px;
+  color: var(--text);
+  font-size: 22px;
+  letter-spacing: 0.02em;
 }
 .exp-relic-card small {
   color: var(--muted);
@@ -203,23 +259,32 @@
 .exp-relic-list article {
   display: flex;
   gap: 10px;
-  padding: 10px;
-  border-radius: 12px;
-  background: var(--field);
+  padding: 10px 12px;
+  border: 1px solid rgb(154 103 57 / 32%);
+  border-radius: 10px;
+  background: rgb(180 114 58 / 9%);
 }
 .exp-relic-list article > span {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
   font-size: 26px;
   color: var(--accent);
+  background: radial-gradient(ellipse, rgb(180 114 58 / 16%), transparent 72%);
 }
 .exp-relic-list strong {
   display: block;
-  font-size: 14px;
+  color: var(--text);
+  font-size: 15px;
 }
 .exp-relic-list p {
   margin: 3px 0 0;
   color: var(--muted);
-  font-size: 12px;
-  line-height: 1.5;
+  font-size: 13px;
+  line-height: 1.55;
 }
 @keyframes exp-relic-in {
   from {
@@ -471,36 +536,124 @@
   }
 }
 
-.exp-profession-browser {
-  grid-column: 1 / -1;
-  padding: 12px;
-  border-radius: 14px;
-  background: var(--canvas);
+.exp-profession-panel {
+  --text: rgb(62 42 30);
+  --muted: rgb(108 75 50);
+  --accent: rgb(31 98 88);
+  --canvas: rgb(180 114 58 / 9%);
+  --field: rgb(255 248 225 / 70%);
+  --line: rgb(154 103 57 / 55%);
+  --exp-red: rgb(148 60 37);
+  position: sticky;
+  top: 8px;
+  display: grid;
+  min-width: 0;
+  max-height: calc(100dvh - 150px);
+  overflow-y: auto;
+  padding: 18px;
+  color: var(--text);
+  border: 2px solid rgb(154 103 57);
+  border-radius: 12px;
+  outline: 1px solid rgb(166 114 64 / 49%);
+  outline-offset: -7px;
+  background: linear-gradient(
+    123deg,
+    rgb(244 220 175),
+    rgb(255 243 212) 35%,
+    rgb(244 224 184)
+  );
+  box-shadow:
+    0 4px rgb(125 81 47),
+    0 10px 22px rgb(28 16 18 / 36%);
+  scrollbar-color: rgb(194 146 82) transparent;
+  scrollbar-width: thin;
 }
-.exp-profession-browser > summary {
-  color: var(--accent);
-  cursor: pointer;
-  font-weight: 700;
+.exp-profession-preview {
+  display: grid;
+  min-width: 0;
+  gap: 8px;
+  align-content: start;
+}
+.exp-profession-panel-title {
+  margin: 0;
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1.35;
 }
 .exp-profession-tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin: 10px 0;
+  gap: 5px;
+  margin: 0;
+}
+.exp-profession-tabs button {
+  min-height: 30px;
+  padding: 4px 9px;
+  color: rgb(82 55 38);
+  font-size: 12px;
+  font-weight: 650;
+  background: rgb(255 248 225 / 58%);
+  border: 1px solid rgb(154 103 57 / 42%);
+  border-radius: 7px;
+  white-space: nowrap;
+  transition:
+    background-color var(--motion-control),
+    border-color var(--motion-control),
+    color var(--motion-control);
+}
+.exp-profession-tabs button:hover:not([aria-selected="true"]) {
+  background: rgb(255 249 231 / 90%);
+  border-color: rgb(154 103 57 / 65%);
 }
 .exp-profession-tabs button[aria-selected="true"] {
-  color: var(--accent-text);
-  background: var(--accent);
+  color: rgb(255 248 224);
+  background: linear-gradient(rgb(42 112 98), rgb(25 82 74));
+  border-color: rgb(25 82 74);
+  box-shadow: inset 0 0 0 1px rgb(194 146 82 / 58%);
+}
+.exp-profession-tabpanel {
+  min-width: 0;
 }
 .exp-profession-detail {
   display: grid;
   gap: 8px;
 }
+.exp-profession-panel .exp-profession-summary {
+  grid-template-columns: minmax(0, 1fr);
+}
 .exp-inline-profession {
+  --text: rgb(62 42 30);
+  --muted: rgb(108 75 50);
+  --accent: rgb(31 98 88);
+  --canvas: rgb(180 114 58 / 9%);
+  --field: rgb(255 248 225 / 70%);
+  --line: rgb(154 103 57 / 55%);
+  --exp-red: rgb(148 60 37);
   min-width: 0;
-  padding: 12px;
+  padding: 14px;
+  color: var(--text);
+  border: 2px solid rgb(154 103 57);
   border-radius: 14px;
-  background: var(--canvas);
+  background: linear-gradient(
+    123deg,
+    rgb(244 220 175),
+    rgb(255 243 212) 35%,
+    rgb(244 224 184)
+  );
+  box-shadow:
+    0 4px rgb(125 81 47),
+    0 10px 22px rgb(28 16 18 / 36%);
+}
+:is(.exp-profession-panel, .exp-inline-profession, .exp-profession-sheet)
+  .exp-profession-summary
+  span,
+:is(.exp-profession-panel, .exp-inline-profession, .exp-profession-sheet)
+  .exp-profession-deck
+  span {
+  background: transparent;
+  padding: 8px 0;
+  border-top: 1px solid rgb(161 104 54 / 28%);
+  border-radius: 0;
 }
 .exp-profession-detail > header {
   display: flex;
@@ -1165,10 +1318,6 @@
   height: auto;
   min-height: 300px;
 }
-.exp-inventory-detail .exp-card-art svg {
-  height: 72px;
-  max-height: none;
-}
 .exp-service-preview > button {
   width: 100%;
   margin-top: 12px;
@@ -1377,10 +1526,6 @@
 @media (max-height: 600px) {
   .expedition-table {
     --exp-card-height: 150px;
-  }
-  .expedition-table .exp-card-art {
-    font-size: 22px;
-    padding: 2px;
   }
   .expedition-table .exp-ally-bar {
     display: none;
@@ -1641,7 +1786,7 @@
 .exp-route .map-view-menu {
   flex: none;
 }
-[data-game-motion="enhanced"] .expedition-table .exp-float {
+.original-game .expedition-table .exp-unit-fx {
   display: none;
 }
 [data-game-motion="enhanced"] .expedition-table .exp-figure {
@@ -1682,17 +1827,6 @@
   }
 }
 
-.expedition-table .exp-card-art svg,
-.exp-inventory-panel .exp-card-art svg {
-  display: block;
-  width: 100%;
-  height: 48px;
-}
-@media (max-height: 600px) {
-  .expedition-table .exp-card-art svg {
-    height: 26px;
-  }
-}
 [data-color-scheme="dark"] .expedition-table,
 [data-color-scheme="dark"] .exp-inventory-panel {
   --exp-ink: #d5b17c;
@@ -1886,6 +2020,9 @@
   flex: none;
 }
 @media (max-width: 900px) {
+  .exp-profession-stage {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .exp-profession-summary {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -2055,7 +2192,13 @@
     overflow: auto;
     padding: 12px;
     border-radius: 18px;
-    background: var(--surface);
+    background: linear-gradient(
+      123deg,
+      rgb(244 220 175),
+      rgb(255 243 212) 35%,
+      rgb(244 224 184)
+    );
+    border: 2px solid rgb(154 103 57);
     box-shadow: 0 -12px 40px #0003;
   }
   .exp-professions {
@@ -2064,8 +2207,9 @@
   }
   .exp-professions > button {
     position: relative;
-    min-height: 108px;
-    padding: 10px 36px 10px 10px;
+    align-items: flex-start;
+    min-height: 96px;
+    padding: 10px 40px 10px 12px;
     border-radius: 14px;
   }
   .exp-professions > button > span {
@@ -2082,13 +2226,10 @@
   }
   .exp-professions > button p {
     font-size: 11px;
-    margin: 0 0 4px;
+    margin: 0 0 2px;
   }
   .exp-professions > button small {
     font-size: 10px;
-  }
-  .exp-professions .exp-profession-browser {
-    grid-column: 1 / -1;
   }
 }
 
@@ -2171,6 +2312,29 @@
   .exp-table-hand .exp-card {
     flex-basis: 84px;
     height: 100px;
+  }
+  .exp-professions {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .exp-professions > button {
+    min-height: 0;
+    gap: 1px;
+    padding: 5px 6px;
+    border-radius: 12px;
+  }
+  .exp-professions > button > span {
+    font-size: 22px;
+  }
+  .exp-professions > button h2 {
+    font-size: 13px;
+  }
+  .exp-professions > button p {
+    font-size: 11px;
+    margin: 0;
+  }
+  .exp-professions > button small {
+    font-size: 10px;
   }
 }
 
@@ -2341,19 +2505,39 @@
   z-index: var(--layer-drawer);
   display: flex;
   align-items: flex-end;
-  background: rgb(7 16 24 / 28%);
+  background: rgb(21 13 18 / 62%);
+  backdrop-filter: blur(2px);
 }
 
 .exp-drawer {
+  --cream: rgb(255 237 201);
+  --bronze: rgb(194 146 82);
+  --wood: rgb(47 34 37);
+  --text: rgb(255 237 201);
+  --muted: rgb(230 205 168);
+  --surface: rgb(47 34 37);
+  --canvas: rgb(76 54 48);
+  --field: rgb(88 65 58);
+  --line: rgb(194 146 82 / 48%);
+  --accent: rgb(255 207 128);
+  --exp-red: rgb(255 143 111);
   display: flex;
   width: 100%;
   max-height: 72dvh;
   flex-direction: column;
   gap: 8px;
   padding: 12px 16px calc(16px + env(safe-area-inset-bottom));
-  background: var(--surface);
+  color: var(--text);
+  font-family:
+    "Nunito", "Yuanti SC", "Hiragino Maru Gothic ProN", "PingFang SC",
+    "Microsoft YaHei", sans-serif;
+  background:
+    linear-gradient(rgb(39 26 30 / 58%), rgb(41 27 30 / 92%)),
+    url("/art/expedition/voyagers/windworn.webp") center / cover,
+    rgb(47 34 37);
+  border: 1px solid var(--bronze);
   border-radius: 22px 22px 0 0;
-  box-shadow: 0 -12px 40px #0003;
+  box-shadow: 0 -12px 40px rgb(10 6 8 / 58%);
 }
 
 .exp-drawer > header {
@@ -2362,17 +2546,75 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
 }
 
 .exp-drawer > header strong {
-  font-size: 16px;
+  color: var(--text);
+  font-size: 18px;
+  letter-spacing: 0.02em;
 }
 
 .exp-drawer-body {
   display: grid;
   min-height: 0;
   gap: 10px;
+  padding-right: 2px;
   overflow-y: auto;
+  color: var(--text);
+  scrollbar-color: var(--bronze) transparent;
+  scrollbar-width: thin;
+}
+
+.exp-drawer-backdrop:has(.exp-profession-sheet) {
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.exp-drawer.exp-profession-sheet {
+  --text: rgb(62 42 30);
+  --muted: rgb(108 75 50);
+  --surface: rgb(249 231 193);
+  --canvas: rgb(180 114 58 / 9%);
+  --field: rgb(255 248 225 / 70%);
+  --line: rgb(154 103 57 / 55%);
+  --accent: rgb(31 98 88);
+  --exp-red: rgb(148 60 37);
+  box-sizing: border-box;
+  width: 100%;
+  height: auto;
+  max-height: 68dvh;
+  color: var(--text);
+  border: 2px solid rgb(154 103 57);
+  border-radius: 20px 20px 0 0;
+  outline: 1px solid rgb(166 114 64 / 49%);
+  outline-offset: -7px;
+  padding: 12px 14px calc(16px + env(safe-area-inset-bottom));
+  background: linear-gradient(
+    123deg,
+    rgb(244 220 175),
+    rgb(255 243 212) 35%,
+    rgb(244 224 184)
+  );
+  box-shadow:
+    0 4px rgb(125 81 47),
+    0 -12px 40px rgb(12 7 9 / 52%);
+}
+
+.exp-profession-sheet .exp-drawer-body,
+.exp-profession-sheet .exp-profession-preview {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.exp-profession-sheet .exp-profession-tabs {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: 0 -2px;
+  padding: 2px 2px 4px;
+  background: var(--surface);
 }
 
 .exp-drawer-actions {
@@ -2415,6 +2657,122 @@
 .exp-drawer-players small {
   color: var(--muted);
   font-size: 11px;
+}
+
+.exp-drawer > header .exp-drawer-trigger {
+  min-height: 34px;
+  padding: 0 14px;
+  color: var(--cream);
+  font-size: 13px;
+  font-weight: 700;
+  background: linear-gradient(rgb(90 62 52), rgb(63 43 40));
+  border: 1px solid var(--bronze);
+  border-radius: 8px;
+  box-shadow: 0 2px 0 rgb(24 14 16 / 55%);
+}
+.exp-drawer > header .exp-drawer-trigger:hover {
+  background: linear-gradient(rgb(104 73 59), rgb(72 49 44));
+}
+
+.exp-drawer-actions button,
+.exp-drawer-players > button {
+  color: var(--text);
+  background: linear-gradient(rgb(86 60 51 / 96%), rgb(61 42 39 / 97%));
+  border: 1px solid var(--line);
+  box-shadow: 0 2px 0 rgb(22 14 16 / 55%);
+  transition:
+    border-color var(--motion-control),
+    filter var(--motion-control);
+}
+.exp-drawer-actions button:hover,
+.exp-drawer-players > button:hover {
+  border-color: var(--bronze);
+  filter: brightness(1.12);
+}
+.exp-drawer-actions button {
+  min-height: 44px;
+  padding: 10px 14px;
+  font-size: 14px;
+  font-weight: 650;
+}
+.exp-drawer-players strong {
+  font-size: 14px;
+}
+.exp-drawer-players small {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.exp-drawer .exp-route-drawer {
+  gap: 10px;
+}
+.exp-drawer .exp-route-drawer > strong {
+  color: var(--cream);
+  font-size: 18px;
+}
+.exp-drawer .exp-route-legend span[data-kind] {
+  color: var(--muted);
+}
+.exp-drawer .exp-route-options > button {
+  color: var(--text);
+  background: linear-gradient(rgb(86 60 51 / 96%), rgb(61 42 39 / 97%));
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 2px 0 rgb(22 14 16 / 55%);
+}
+.exp-drawer .exp-route-options > button:is(:hover, [aria-pressed="true"]):enabled {
+  border-color: var(--bronze);
+  filter: brightness(1.12);
+}
+.exp-drawer .exp-route-options > button[aria-pressed="true"] {
+  color: var(--cream);
+  background: linear-gradient(rgb(57 125 111), rgb(23 75 69));
+  box-shadow:
+    inset 0 0 0 1px var(--bronze),
+    0 2px 0 rgb(12 41 41);
+}
+.exp-drawer .exp-route-drawer > .primary {
+  color: var(--cream);
+  font-weight: 750;
+  background: linear-gradient(rgb(57 125 111), rgb(23 75 69));
+  border: 1px solid var(--bronze);
+  box-shadow: 0 3px 0 rgb(12 41 41);
+}
+.exp-drawer .exp-route-drawer > .primary:disabled {
+  opacity: 0.55;
+}
+.exp-drawer .exp-route-drawer > .exp-drawer-trigger {
+  color: var(--cream);
+  background: rgb(255 226 170 / 9%);
+  border: 1px solid var(--line);
+}
+.exp-drawer .exp-vote-status > div {
+  color: var(--cream);
+  background: rgb(47 34 37 / 82%);
+  border: 1px solid var(--bronze);
+  border-radius: 8px;
+}
+.exp-drawer .exp-vote-status strong small {
+  color: var(--muted);
+}
+.exp-drawer .exp-vote-status > div > span:last-child {
+  color: var(--accent);
+}
+.exp-drawer.exp-profession-sheet > header {
+  border-bottom-color: rgb(154 103 57 / 45%);
+}
+.exp-drawer.exp-profession-sheet > header strong {
+  color: var(--text);
+}
+.exp-drawer.exp-profession-sheet > header .exp-drawer-trigger {
+  color: rgb(255 246 222);
+  background: linear-gradient(rgb(57 125 111), rgb(23 75 69));
+  border-color: var(--bronze);
+  box-shadow: 0 2px 0 rgb(12 41 41);
+}
+.exp-profession-sheet .exp-profession-detail > header .exp-profession-art {
+  width: 64px;
+  height: 70px;
 }
 
 @media (min-width: 701px) {
@@ -2476,6 +2834,10 @@
     max-height: none;
     border-radius: 18px 0 0 18px;
     padding-top: 8px;
+  }
+  .exp-drawer.exp-profession-sheet {
+    max-height: 60dvh;
+    padding-top: 10px;
   }
   .exp-table-status {
     flex-wrap: nowrap;

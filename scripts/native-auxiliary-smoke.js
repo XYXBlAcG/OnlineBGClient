@@ -9,7 +9,10 @@
   };
   const button = (text) =>
     [...document.querySelectorAll("button")].find(
-      (node) => node.textContent.trim() === text,
+      (node) =>
+        node.textContent.trim() === text ||
+        node.getAttribute("aria-label") === text ||
+        node.getAttribute("title") === text,
     );
   const choose = async (label, text) => {
     document.querySelector(`[role=combobox][aria-label="${label}"]`).click();

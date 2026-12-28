@@ -12,6 +12,7 @@ struct ShellTableSetup: Hashable {
     var ai: Int
     var difficulty: String
     var aiDelayMs: Int = 1500
+    var team: Bool = false
     var gameOptions: String = "{}"
 
     static func standard(for game: ShellGame) -> ShellTableSetup {
@@ -29,7 +30,7 @@ struct ShellTableRoute: Hashable, Identifiable {
     let setup: ShellTableSetup
 
     var id: String {
-        "\(game.id)-\(setup.humans)-\(setup.ai)-\(setup.difficulty)-\(setup.aiDelayMs)-\(setup.gameOptions)"
+        "\(game.id)-\(setup.humans)-\(setup.ai)-\(setup.difficulty)-\(setup.aiDelayMs)-\(setup.team)-\(setup.gameOptions)"
     }
 }
 

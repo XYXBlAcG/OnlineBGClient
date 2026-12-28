@@ -1,7 +1,7 @@
 import {
   useEffect,
-  useLayoutEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type PointerEvent,
@@ -18,8 +18,10 @@ import type { GolfPoint, GolfPutt, GolfState } from "../../domain/golf/types";
 import type { GameSnapshot } from "../OriginalGame";
 import { aimFromPointer, pullStrength } from "../pool/aim";
 import { useTurnClock } from "../use-turn-clock";
+import { useMobile, useMediaQuery } from "../use-mobile";
 import { PartyBoard } from "../ui/PartyBoard";
 import { Button, Slider } from "../ui/Controls";
+import { golfLeadSummary } from "./hud";
 import "../ui/party-games.css";
 
 const ballColors = [
@@ -55,6 +57,11 @@ export function GolfTable({
   onRendererToggle?: () => void;
 }) {
   const course = view.courses[view.hole]!;
+  const mobile = useMobile();
+  const compact = useMediaQuery("(max-height: 560px)");
+  const immersive = mobile || compact;
+  const toolsId = useId();
+  const [toolsOpen, setToolsOpen] = useState(false);
 
   const width = course.width;
   const height = course.height;
@@ -197,38 +204,144 @@ export function GolfTable({
   }
 
   const vector = pull ?? { aim, power };
+  const directionDeg = Math.round((vector.aim * 180) / Math.PI);
+  const powerPercent = Math.max(4, Math.round(vector.power * 100));
   const trace = canPutt && {
     x: me.position.x + Math.cos(vector.aim) * (0.55 + 3 * vector.power),
     y: me.position.y + Math.sin(vector.aim) * (0.55 + 3 * vector.power),
   };
   const totals = view.players.map(golfTotal);
   const best = Math.min(...totals);
+  const summaryActor = actor >= 0 && view.players[actor] ? actor : 0;
+  const summary = golfLeadSummary(view.players, summaryActor, view.phase);
+  const summaryName =
+    seated && actor === summaryActor
+      ? "你"
+      : snapshot.seats[summaryActor]?.name || `玩家 ${summaryActor + 1}`;
+  const statusTags = (
+    <>
+      {me?.lastShot?.water && !moving[actor] && (
+        <strong role="status">落水罚一杆</strong>
+      )}
+      {me?.sunk && !moving[actor] && <strong role="status">已进洞</strong>}
+    </>
+  );
+  const miniScore = summary ? (
+    <div
+      className="golf-mini-score"
+      role="group"
+      aria-label={`计分：${summaryName}，${summary.strokes} 杆，${summary.lead || "单人"}`}
+    >
+      <i
+        className="golf-score-dot"
+        style={{ backgroundColor: ballColors[summaryActor] }}
+        aria-hidden="true"
+      />
+      <span className="golf-mini-name">{summaryName}</span>
+      <span className="golf-mini-strokes">
+        <strong>{summary.strokes}</strong> 杆
+      </span>
+      {summary.lead && (
+        <span className="golf-mini-lead" data-lead={summary.leadKind}>
+          {summary.lead}
+        </span>
+      )}
+    </div>
+  ) : null;
   return (
-    <section className="party-game golf-table" aria-label="迷你高尔夫">
-      <header className="party-game-head">
-        <div>
-          <small>
-            第 {view.hole + 1} / {view.holes} 洞
-          </small>
-          <h2>{course.name}</h2>
-        </div>
-        <div className="party-game-tags">
-          <span>标准杆 {course.par}</span>
-          {me?.lastShot?.water && !moving[actor] && (
-            <strong role="status">落水罚一杆</strong>
+    <section
+      className={`party-game golf-table${immersive ? " golf-immersive" : ""}`}
+      aria-label="迷你高尔夫"
+    >
+      {immersive ? (
+        <>
+          <header className="party-game-head">
+            <div className="golf-hud-title">
+              <div className="golf-hud-meta">
+                <small>第 {view.hole + 1} / {view.holes} 洞</small>
+                <span className="golf-par-chip">标准杆 {course.par}</span>
+                {statusTags}
+              </div>
+              <h2>{course.name}</h2>
+            </div>
+            <div className="golf-hud-actions">
+              {miniScore}
+              <Button
+                type="button"
+                className="golf-tool-toggle"
+                aria-expanded={toolsOpen}
+                aria-controls={toolsId}
+                onClick={() => setToolsOpen((open) => !open)}
+              >
+                {toolsOpen ? "收起" : "工具"}
+              </Button>
+            </div>
+          </header>
+          {toolsOpen && (
+            <div
+              id={toolsId}
+              className="golf-tools-panel"
+              role="group"
+              aria-label="跟球与球位工具"
+            >
+              <Button
+                type="button"
+                aria-pressed={followBall}
+                onClick={() => {
+                  setFollowBall((value) => !value);
+                  setToolsOpen(false);
+                }}
+              >
+                {followBall ? "全景" : "跟球"}
+              </Button>
+              <Button
+                type="button"
+                disabled={!canPutt}
+                onClick={() => {
+                  act({ type: "golf-reset", hole: view.hole });
+                  setToolsOpen(false);
+                }}
+              >
+                {mobile ? "重置球位" : "重置球位 R"}
+              </Button>
+              {onRendererToggle && (
+                <Button
+                  type="button"
+                  aria-label="切换到 3D 渲染"
+                  onClick={() => {
+                    setToolsOpen(false);
+                    onRendererToggle();
+                  }}
+                >
+                  3D
+                </Button>
+              )}
+            </div>
           )}
-          {me?.sunk && !moving[actor] && <strong role="status">已进洞</strong>}
-          <Button type="button" aria-pressed={followBall} onClick={() => setFollowBall((value) => !value)}>{followBall ? "全景" : "跟球"}</Button>
-          <Button
-            type="button"
-            disabled={!canPutt}
-            onClick={() => act({ type: "golf-reset", hole: view.hole })}
-          >
-            重置球位 R
-          </Button>
-          {onRendererToggle && <Button type="button" onClick={onRendererToggle}>3D</Button>}
-        </div>
-      </header>
+        </>
+      ) : (
+        <header className="party-game-head">
+          <div>
+            <small>
+              第 {view.hole + 1} / {view.holes} 洞
+            </small>
+            <h2>{course.name}</h2>
+          </div>
+          <div className="party-game-tags">
+            <span>标准杆 {course.par}</span>
+            {statusTags}
+            <Button type="button" aria-pressed={followBall} onClick={() => setFollowBall((value) => !value)}>{followBall ? "全景" : "跟球"}</Button>
+            <Button
+              type="button"
+              disabled={!canPutt}
+              onClick={() => act({ type: "golf-reset", hole: view.hole })}
+            >
+              {mobile ? "重置球位" : "重置球位 R"}
+            </Button>
+            {onRendererToggle && <Button type="button" aria-label="切换到 3D 渲染" onClick={onRendererToggle}>3D</Button>}
+          </div>
+        </header>
+      )}
       <PartyBoard width={width} height={height}>
         <svg
           className="golf-field"
@@ -378,49 +491,60 @@ export function GolfTable({
             })}
         </svg>
       </PartyBoard>
-      <ol className="party-game-scores" aria-label="杆数">
-        {view.players.map((player, index) => (
-          <li key={index} aria-current={actor === index}>
-            <i
-              className="golf-score-dot"
-              style={{ backgroundColor: ballColors[index] }}
-              aria-hidden="true"
-            />
-            <span>{snapshot.seats[index]?.name || `玩家 ${index + 1}`}</span>
-            {view.phase === "finished" && totals[index] === best ? (
-              <small>获胜</small>
-            ) : (
-              player.sunk && !moving[index] && <small>进洞</small>
-            )}
-            <strong>
-              {view.phase === "putting" ? player.strokes : totals[index]} 杆
-            </strong>
-          </li>
-        ))}
-      </ol>
+      {!immersive && (
+        <ol className="party-game-scores" aria-label="杆数">
+          {view.players.map((player, index) => (
+            <li key={index} aria-current={actor === index}>
+              <i
+                className="golf-score-dot"
+                style={{ backgroundColor: ballColors[index] }}
+                aria-hidden="true"
+              />
+              <span>{snapshot.seats[index]?.name || `玩家 ${index + 1}`}</span>
+              {view.phase === "finished" && totals[index] === best ? (
+                <small>获胜</small>
+              ) : (
+                player.sunk && !moving[index] && <small>进洞</small>
+              )}
+              <strong>
+                {view.phase === "putting" ? player.strokes : totals[index]} 杆
+              </strong>
+            </li>
+          ))}
+        </ol>
+      )}
       {view.phase === "putting" && seated && (
         <div className="party-game-controls golf-controls">
-          <label>
-            方向
+          <label className="golf-control">
+            <span className="golf-control-head">
+              <span>方向</span>
+              <b>{directionDeg}°</b>
+            </span>
             <Slider
               aria-label="方向"
+              valueText={`${directionDeg} 度`}
+              origin={0}
               disabled={!canPutt}
               min={-180}
               max={180}
               step={1}
-              value={Math.round((aim * 180) / Math.PI)}
+              value={directionDeg}
               onValueChange={(degrees) => setAim((degrees * Math.PI) / 180)}
             />
           </label>
-          <label>
-            力度
+          <label className="golf-control">
+            <span className="golf-control-head">
+              <span>力度</span>
+              <b>{powerPercent}%</b>
+            </span>
             <Slider
               aria-label="力度"
+              valueText={`${powerPercent}%`}
               disabled={!canPutt}
               min={4}
               max={100}
               step={1}
-              value={Math.max(4, Math.round(vector.power * 100))}
+              value={powerPercent}
               onValueChange={(value) => setPower(value / 100)}
             />
           </label>

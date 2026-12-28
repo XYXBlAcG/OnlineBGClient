@@ -1,11 +1,11 @@
 @media (max-width: 900px) {
-  :is(.app-shell, .mobile-shell) .room-layout[data-table-workspace="shared"].sidebar-open {
+  .app-shell:not(.mobile-shell) .room-layout[data-table-workspace="shared"].sidebar-open {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr) minmax(130px, 29dvh);
   }
 
-  :root :is(.app-shell, .mobile-shell) .room-layout[data-table-workspace="shared"] > .room-sidebar {
+  :root .app-shell:not(.mobile-shell) .room-layout[data-table-workspace="shared"] > .room-sidebar {
     position: relative;
     inset: auto;
     inline-size: auto;
@@ -18,7 +18,7 @@
 }
 
 @media (max-width: 900px) and (orientation: landscape) {
-  :is(.app-shell, .mobile-shell) .room-layout[data-table-workspace="shared"].sidebar-open {
+  .app-shell:not(.mobile-shell) .room-layout[data-table-workspace="shared"].sidebar-open {
     grid-template-columns: minmax(0, 1fr) minmax(160px, 29%);
     grid-template-rows: minmax(0, 1fr);
   }

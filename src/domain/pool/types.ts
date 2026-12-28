@@ -1,6 +1,7 @@
 import { z } from "zod";
 
-export const POOL_OPPONENT_LEAD_IN = 260;
+export const POOL_STRIKE_MS = 150;
+export const POOL_OPPONENT_LEAD_IN = POOL_STRIKE_MS;
 export const POOL_PLAYBACK_RATE = 1.5;
 
 export const poolModes = ["eight-ball", "nine-ball", "party"] as const;

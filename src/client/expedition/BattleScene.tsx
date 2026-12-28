@@ -1,3 +1,5 @@
+import { CombatArt, ruinsPortrait } from "./ProfessionArt";
+import {foeArt} from "./foe-art";
 import { PixelFigure } from "./PixelFigure";
 import "./world-art.css";
 import { expeditionResources } from "../../domain/expedition/resources";
@@ -9,6 +11,7 @@ import type {
   ExpeditionState,
   Target,
   Fighter,
+  Preview,
 } from "../../domain/expedition/types";
 function Impact({ state, target }: { state: ExpeditionState; target: Target }) {
   const events = state.visuals.filter(
@@ -32,29 +35,43 @@ function Impact({ state, target }: { state: ExpeditionState; target: Target }) {
     </div>
   );
 }
-function Figure({ kind }: { kind: string }) {
+function EnemyFigure({ name, icon,desktop }: { name: string; icon: string; desktop:boolean }) {
+  const portrait = ruinsPortrait(name) ?? (desktop ? foeArt(name) : undefined);
   return (
-    <div data-motion-figure="" role="presentation" className={`exp-figure`}>
-      <PixelFigure kind={kind} />
+    <div data-motion-figure="" role="presentation" className="exp-figure">
+      {portrait ? (
+        <img className="exp-profession-art" src={portrait} alt="" draggable={false} />
+      ) : (
+        <PixelFigure kind={`enemy:${name}:${icon}`} />
+      )}
     </div>
   );
 }
 
-function Health({ fighter }: { fighter: Fighter }) {
+function Health({ fighter, after }: { fighter: Fighter & { name: string }; after?: Pick<Fighter, "hp" | "block"> }) {
+  const { hp, maxHp, block } = fighter;
+  const hpDelta = (after?.hp ?? hp) - hp;
+  const shieldDelta = (after?.block ?? block) - block;
   return (
-    <div className="exp-health">
+    <div className="exp-health" aria-live={after ? "polite" : undefined}
+      aria-label={after ? `${fighter.name}，生命 ${hp} 到 ${after.hp}，格挡 ${block} 到 ${after.block}` : undefined}
+      data-change={hpDelta ? hpDelta > 0 ? "gain" : "loss" : undefined}>
       <div>
-        <span style={{ width: `${(fighter.hp / fighter.maxHp) * 100}%` }} />
+        <span style={{ width: `${(hp / maxHp) * 100}%` }} />
+        {hpDelta !== 0 && <i style={{
+          left: `${(hp + Math.min(0, hpDelta)) / maxHp * 100}%`,
+          width: `${Math.abs(hpDelta) / maxHp * 100}%`,
+        }} />}
       </div>
       <b>
-        {fighter.hp}
-        <small> / {fighter.maxHp}</small>
+        {hp}
+        {hpDelta ? <strong> → {after?.hp}</strong> : <small> / {maxHp}</small>}
       </b>
-      {fighter.block > 0 && <em>◈︎ {fighter.block}</em>}
+      {(block > 0 || shieldDelta !== 0) && <em>◈︎ {block}{shieldDelta !== 0 && <strong> → {after?.block}</strong>}</em>}
     </div>
   );
 }
-function MechanicBoard({ state }: { state: ExpeditionState }) {
+function MechanicBoard({ state, desktop }: { state: ExpeditionState; desktop: boolean }) {
   const mechanic = state.mechanic,
     definition = state.scenario[state.encounter]?.mechanic;
   if (!mechanic || !definition) return null;
@@ -70,6 +87,7 @@ function MechanicBoard({ state }: { state: ExpeditionState }) {
     >
       <div className="exp-mechanic-heading">
         <strong>{definition.name}</strong>
+        {desktop && <ModifierBoard state={state} />}
         <small>{mechanic.phase ? definition.phaseName : "第一阶段"}</small>
         <b>
           {definition.track.label} {mechanic.track}/{mechanic.max}
@@ -137,6 +155,9 @@ function ModifierBoard({ state }: { state: ExpeditionState }) {
   );
 }
 export function BattleScene({
+  desktop=false,
+  forecast,
+  finalTurn,
   state,
   actor,
   onActor,
@@ -148,6 +169,9 @@ export function BattleScene({
   markers = [],
   names = [],
 }: {
+  desktop?:boolean;
+  forecast?: Preview;
+  finalTurn?: ExpeditionState;
   names?: string[];
   markers?: Marker[];
   renderAvatar?: (index: number) => React.ReactNode;
@@ -159,7 +183,7 @@ export function BattleScene({
   previewTarget: Target | null;
   onPreview: (target: Target | null) => void;
 }) {
-  const intents = enemyIntents(state, names);
+  const intents = enemyIntents(finalTurn ?? state, names);
   const legal = (side: "hero" | "enemy", index: number) =>
     legalTargets.some((t) => t.side === side && t.index === index);
   return (
@@ -168,18 +192,23 @@ export function BattleScene({
       aria-label="战斗场景"
       data-motion-scope="game"
     >
-      <MechanicBoard state={state} />
+      <MechanicBoard state={state} desktop={desktop} />
       <SummonBoard state={state} />
-      <ModifierBoard state={state} />
+      {(!desktop || !state.mechanic || !state.scenario[state.encounter]?.mechanic) && <ModifierBoard state={state} />}
       <div className="exp-heroes">
         {state.heroes.map((hero, index) => (
           <div
+            data-aimed={desktop && previewTarget?.side==="hero" && previewTarget.index===index && legal("hero",index) || undefined}
+            data-critical={desktop && hero.hp>0 && hero.hp*4<=hero.maxHp || undefined}
             data-exp-target={`hero-${index}`}
             data-motion-zone={`expedition.hero-${index}`}
             className={`exp-unit exp-hero ${actor === index ? "is-controlled" : ""} ${hero.hp === 0 ? "is-downed" : ""}`}
             key={index}
           >
             <div className="exp-unit-name">
+              {renderAvatar && (
+                <div className="exp-scene-avatar">{renderAvatar(index)}</div>
+              )}
               <strong>{hero.name}</strong>
               <small>
                 {hero.ready ? "已结束行动" : `${hero.energy} / 3 能量`}
@@ -189,6 +218,10 @@ export function BattleScene({
               data-control="custom"
               className={`exp-target ${legal("hero", index) ? "is-legal" : ""}`}
               aria-label={`目标 ${hero.name}`}
+              onFocus={desktop ? e => {
+                if (e.currentTarget.matches(":focus-visible")) onPreview({side: "hero", index});
+              } : undefined}
+              onBlur={desktop ? () => onPreview(null) : undefined}
               onMouseEnter={() => onPreview({ side: "hero", index })}
               onMouseLeave={() => onPreview(null)}
               onClick={() =>
@@ -197,12 +230,11 @@ export function BattleScene({
                   : onActor(index)
               }
             >
-              <Figure kind={`hero:${hero.profession}`} />
+              <div data-motion-figure="" role="presentation" className="exp-figure">
+                <CombatArt profession={hero.profession} />
+              </div>
             </button>
-            {renderAvatar && (
-              <div className="exp-scene-avatar">{renderAvatar(index)}</div>
-            )}
-            <Health fighter={hero} />
+            <Health fighter={hero} after={desktop ? forecast?.heroes[index] : undefined} />
             <SceneMarks markers={markers} target={{ side: "hero", index }} />
             <Impact state={state} target={{ side: "hero", index }} />
             <div className="exp-statuses">
@@ -238,9 +270,14 @@ export function BattleScene({
       </div>
       <div className="exp-enemies">
         {state.enemies.map((enemy, index) => {
-          const intent = intents[index];
+          const intent = intents[index] ?? enemyIntents(state,names)[index];
+          const explanation = desktop ? [intent.description, intent.details].filter(Boolean).join("；") : undefined;
           return (
             <div
+              data-aimed={desktop && previewTarget?.side==="enemy" && previewTarget.index===index && legal("enemy",index) || undefined}
+              data-rank={desktop ? enemy.role : undefined}
+              data-reversed={desktop && enemy.name==="右冷却阀" || undefined}
+              data-phase={desktop ? enemy.phase : undefined}
               data-exp-target={`enemy-${index}`}
               data-motion-zone={`expedition.enemy-${index}`}
               className={`exp-unit exp-enemy ${enemy.hp === 0 ? "is-defeated" : ""} ${enemy.role === "part" ? "is-part" : ""}`}
@@ -250,19 +287,29 @@ export function BattleScene({
                 data-guide-target="expedition.intent"
                 className={`exp-intent ${intent.kind}`}
               >
-                <b>{intent.summary}</b>
-                <span>{intent.description}</span>
+                <b title={explanation}>
+                  {desktop ? intent.summary.replace("◈ ", "格挡 ").replace("⚔ ", "攻击 ") : intent.summary}
+                </b>
+                {!desktop ? <span>{intent.description}</span> :
+                  state.heroes.length > 1 && intent.target && enemy.hp > 0 && !enemy.stunned &&
+                  !["block", "strength", "thorns", "heal"].includes(intent.kind) &&
+                  <span>{intent.target}</span>}
               </div>
               <button
                 data-control="custom"
                 disabled={enemy.hp === 0}
                 className={`exp-target ${legal("enemy", index) ? "is-legal" : ""}`}
                 aria-label={`目标 ${enemy.name}`}
+                aria-description={explanation}
+                onFocus={desktop ? e => {
+                  if (e.currentTarget.matches(":focus-visible")) onPreview({side: "enemy", index});
+                } : undefined}
+                onBlur={desktop ? () => onPreview(null) : undefined}
                 onMouseEnter={() => onPreview({ side: "enemy", index })}
                 onMouseLeave={() => onPreview(null)}
                 onClick={() => onTarget({ side: "enemy", index })}
               >
-                <Figure kind={`enemy:${enemy.name}:${enemy.icon}`} />
+                <EnemyFigure desktop={desktop} name={enemy.name} icon={enemy.icon} />
               </button>
               <div className="exp-unit-name">
                 <strong>{enemy.name}</strong>
@@ -271,7 +318,7 @@ export function BattleScene({
                   <small>阶段 {enemy.phase + 1}</small>
                 )}
               </div>
-              <Health fighter={enemy} />
+              <Health fighter={enemy} after={desktop ? forecast?.enemies[index] : undefined} />
               <SceneMarks markers={markers} target={{ side: "enemy", index }} />
               <Impact state={state} target={{ side: "enemy", index }} />
               <div className="exp-statuses">

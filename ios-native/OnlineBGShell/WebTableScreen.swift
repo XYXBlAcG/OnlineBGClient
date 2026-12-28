@@ -247,6 +247,7 @@ struct WebTableScreen: View {
             URLQueryItem(name: "ai", value: "\(setup.ai)"),
             URLQueryItem(name: "difficulty", value: setup.difficulty),
             URLQueryItem(name: "aiDelayMs", value: "\(setup.aiDelayMs)"),
+            URLQueryItem(name: "team", value: setup.team ? "1" : "0"),
             URLQueryItem(
                 name: "gameOptions",
                 value: setup.gameOptions

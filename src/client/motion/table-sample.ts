@@ -99,6 +99,7 @@ export function sampleTable(surface: Element): TableSample[] {
         transform: `scale(${unscaled ? bounds.width / unscaled : 1})`,
         opacity: "1",
       });
+      if (node.classList?.contains("uno-print")) content.style.width = `${unscaled}px`;
     }
     return [
       {
@@ -108,6 +109,9 @@ export function sampleTable(surface: Element): TableSample[] {
         key: node.getAttribute("data-motion-key"),
         hand:
           !node.closest('[data-motion-zone="ddz.public"]') &&
+          !node.closest(
+            '.original-game[data-game="ddz"] > .ddz-poker-list.mx-auto.mb-4',
+          ) &&
           !!node.closest(
             '.scmj-hand,.uno-list,.sgs-card-list,.ddz-poker-list,[data-guide-target="dy.hand"]',
           ),

@@ -7,6 +7,8 @@ import {
 } from "../../domain/catalogue";
 import type { RoomConfig } from "../../domain/protocol";
 import { MobileJoin } from "../MobileJoin";
+import { BackIcon } from "../ui/icons";
+import { LibraryArt } from "../lobby/LibraryArt";
 import { MobileLobby } from "./MobileLobby";
 import { localRoomConfig } from "./local-room";
 import { useExpeditionJournal } from "../expedition/use-expedition-journal";
@@ -63,9 +65,11 @@ export function MobileHome({
         <button
           type="button"
           className="mobile-back"
+          aria-label="返回"
+          title="返回"
           onClick={() => setView("home")}
         >
-          ← 返回
+          <BackIcon />
         </button>
         <MobileJoin
           preferences={preferences}
@@ -90,13 +94,12 @@ export function MobileHome({
   return (
     <main className="mobile-home">
       <header className="mobile-home-heading">
-        <p className="mobile-home-eyebrow">OnlineBGClient</p>
         <h1>今晚玩什么？</h1>
-        <p>和朋友开一桌，或者自己先玩一局。</p>
       </header>
       <section className="mobile-home-hero" aria-label="快速开始">
+        <LibraryArt kind={lastGame} />
         <div>
-          <small>上次玩的</small>
+          <small>{preferences.gameStats[lastGame] ? "上次玩的" : "快速开局"}</small>
           <strong>{gameCatalogue[lastGame].name}</strong>
           <p>{gameCatalogue[lastGame].description}</p>
         </div>

@@ -14,6 +14,7 @@ export interface LocalRoomOptions {
   difficulty?: Difficulty;
   requestedAi?: number;
   aiDelayMs?: number;
+  team?: boolean;
   expeditionDifficulty?: "story" | "standard" | "challenge";
   expeditionLegacy?: LegacyNodeId[];
 }
@@ -56,7 +57,7 @@ export function localRoomConfig(
       difficulty: options.difficulty ?? "normal",
       name: "",
     })),
-    team: false,
+    team: options.team ?? false,
     training: false,
     aiDelayMs: Math.min(
       5000,
@@ -77,6 +78,7 @@ export function localRoomConfigFromParams(
   const humans = Number.parseInt(params.get("humans") ?? "", 10);
   const ai = Number.parseInt(params.get("ai") ?? "", 10);
   const aiDelayMs = Number.parseInt(params.get("aiDelayMs") ?? "", 10);
+  const team = params.get("team") === "1";
   const expeditionDifficulty = params.get("expeditionDifficulty");
   const difficulty = params.get("difficulty");
   return localRoomConfig(kind, {
@@ -88,6 +90,7 @@ export function localRoomConfigFromParams(
       difficulty === "easy" || difficulty === "hard" ? difficulty : "normal",
     requestedAi: Number.isFinite(ai) ? ai : undefined,
     aiDelayMs: Number.isFinite(aiDelayMs) ? aiDelayMs : undefined,
+    team,
     expeditionDifficulty:
       expeditionDifficulty === "story" || expeditionDifficulty === "challenge"
         ? expeditionDifficulty

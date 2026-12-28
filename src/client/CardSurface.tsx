@@ -5,7 +5,7 @@ const guides = new CardGuides();
 
 export function CardDescription({ card }: { card: CardGuide }) {
   return (
-    <div className="card-description">
+    <div className="card-description" data-card-type={card.type}>
       <h3>{card.name}</h3>
       <dl>
         {[
@@ -38,6 +38,7 @@ export function CardSurface({
   const marked = cloneElement(children, {
     "data-guide-target": "sgs.card",
     "data-guide-id": id,
+    "data-card-type": card?.type ?? guides.typeOf(id),
     "data-motion-key": `sgs-card-${id}`,
   } as Record<string, unknown>);
   if (!card) return marked;

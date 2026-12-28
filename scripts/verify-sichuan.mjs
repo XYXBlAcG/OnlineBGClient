@@ -5,6 +5,7 @@ import { existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import { TestService } from "./service-harness.mjs";
+import { openRoomMenu } from "./browser-controls.mjs";
 await build({
   entryPoints: ["src/domain/room.ts", "src/server/storage.ts"],
   outdir: ".tmp/sichuan-fixtures",
@@ -64,7 +65,11 @@ try {
         localStorage.setItem(`room:${location.origin}:${room}`, token);
         localStorage.setItem(
           "onlinebg.preferences",
-          JSON.stringify({ motion: true, enhancedGameMotion: true }),
+          JSON.stringify({
+            motion: true,
+            enhancedGameMotion: true,
+            mahjongRenderer: "2d",
+          }),
         );
         const Native = window.WebSocket;
         window.WebSocket = class extends Native {
@@ -96,12 +101,18 @@ try {
       { token: tokens[actor], room: room.id },
     );
     await page.goto(`${endpoint}/?room=${room.id}`);
-    await page
-      .getByLabel("昵称", { exact: true })
-      .fill(["甲", "乙", "丙"][actor]);
-    await page
-      .getByRole("button", { name: "加入 / 恢复房间", exact: true })
-      .click();
+    const nickname = page.getByLabel("昵称", { exact: true });
+    const join = page.getByRole("button", {
+      name: "加入 / 恢复房间",
+      exact: true,
+    });
+    await expect(page.locator(".scmj-table").or(join).first()).toBeVisible();
+    if (await join.isVisible().catch(() => false)) {
+      await nickname
+        .fill(["甲", "乙", "丙"][actor], { timeout: 5000 })
+        .catch(() => {});
+      await join.click({ timeout: 5000 }).catch(() => {});
+    }
     await expect(page.locator(".scmj-table")).toBeVisible();
   }
   for (const [actor, page] of pages.entries()) {
@@ -139,7 +150,7 @@ try {
   await page
     .locator(`.scmj-hand [data-motion-key="scmj-tile-${discard}"]`)
     .click();
-  await page.getByRole("button", { name: "出牌", exact: true }).click();
+  await page.locator('[data-guide-target="scmj.discard"]').click();
   await expect
     .poll(() => page.evaluate(() => window.motionEvents.includes("card")))
     .toBe(true);
@@ -177,17 +188,20 @@ try {
   const desktop = await page.context().newCDPSession(page);
   await desktop.send("Emulation.setTouchEmulationEnabled", { enabled: false });
   await page.setViewportSize({ width: 1440, height: 900 });
+  const roomMenu = await openRoomMenu(page);
   await expect(
-    page.getByRole("button", { name: "对局记录", exact: true }),
+    roomMenu.getByRole("button", { name: "对局记录", exact: true }),
   ).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(roomMenu).toBeHidden();
   await page
-    .locator(".app-toolbar")
+    .locator(".room-toolbar")
     .getByRole("button", { name: /^聊天(?: · \d+)?$/ })
     .click();
   await page.getByLabel("消息", { exact: true }).fill("四川麻将联机测试");
   await page.getByRole("button", { name: "发送", exact: true }).click();
   await pages[1]
-    .locator(".app-toolbar")
+    .locator(".room-toolbar")
     .getByRole("button", { name: /^聊天(?: · \d+)?$/ })
     .click();
   await expect(pages[1].locator(".chat-messages")).toContainText(
@@ -195,10 +209,10 @@ try {
   );
   await page.getByRole("button", { name: "牌桌规则", exact: true }).click();
   await expect(
-    page.getByRole("dialog", { name: "血战到底 · 本房规则", exact: true }),
+    page.getByRole("dialog", { name: "四川血战 · 本房规则", exact: true }),
   ).toContainText("不能吃");
   await page
-    .getByRole("dialog", { name: "血战到底 · 本房规则", exact: true })
+    .getByRole("dialog", { name: "四川血战 · 本房规则", exact: true })
     .getByRole("button", { name: "关闭", exact: true })
     .click();
   await page.getByRole("button", { name: "托管", exact: true }).click();
@@ -289,22 +303,26 @@ try {
   expect(final.state.view.scores.reduce((a, b) => a + b, 0)).toBe(0);
   await page.getByRole("button", { name: "查看本局结算", exact: true }).click();
   await expect(
-    page.getByRole("dialog", { name: "四川麻将 · 结算明细", exact: true }),
+    page.getByRole("dialog", { name: "四川血战 · 结算明细", exact: true }),
   ).toBeVisible();
   await page.screenshot({
     path: "artifacts/review/sichuan-live-settlement.png",
   });
   await page
-    .getByRole("dialog", { name: "四川麻将 · 结算明细", exact: true })
+    .getByRole("dialog", { name: "四川血战 · 结算明细", exact: true })
     .getByRole("button", { name: "关闭", exact: true })
     .click();
-  await page.getByRole("button", { name: "对局记录", exact: true }).click();
+  const recordsMenu = await openRoomMenu(page);
+  await recordsMenu
+    .getByRole("button", { name: "对局记录", exact: true })
+    .click();
   await page.locator(".record-row > button").first().click();
   const replay = page.getByRole("dialog", {
-    name: "四川麻将 · 回放",
+    name: "麻将 · 回放",
     exact: true,
   });
-  await expect(replay.locator(".scmj-table")).toBeVisible();
+  await expect(replay.locator(".original-game")).toBeVisible();
+  await expect(replay.locator(".scmj-hand")).toBeVisible();
   await expect(
     replay.getByRole("button", { name: "结束对局", exact: true }),
   ).toHaveCount(0);
@@ -318,7 +336,10 @@ try {
     .first()
     .click();
   await page.keyboard.press("Escape");
-  await page.getByRole("button", { name: "打开设置", exact: true }).click();
+  const settingsMenu = await openRoomMenu(page);
+  await settingsMenu
+    .getByRole("button", { name: "打开设置", exact: true })
+    .click();
   await page.getByRole("combobox", { name: "外观主题", exact: true }).click();
   await page.getByRole("option", { name: "深色", exact: true }).click();
   await page
@@ -334,12 +355,15 @@ try {
   await observer.goto(endpoint);
   await observer
     .locator(".game-card-main")
-    .filter({ hasText: "四川麻将" })
+    .filter({ hasText: "麻将" })
     .click();
-  await observer
-    .getByRole("combobox", { name: "真人人数", exact: true })
-    .click();
-  await observer.getByRole("option", { name: "0 人", exact: true }).click();
+  const humans = observer.getByRole("textbox", {
+    name: "真人人数",
+    exact: true,
+  });
+  await humans.fill("0");
+  await humans.press("Enter");
+  await observer.locator("details.lobby-options").filter({ hasText: "AI 玩家" }).last().click();
   await observer
     .getByRole("slider", { name: "AI 动作间隔", exact: true })
     .focus();
@@ -351,11 +375,17 @@ try {
     observer.locator(".scmj-hand button:not(:disabled)"),
   ).toHaveCount(0);
   await expect(observer.locator(".scmj-hand svg text")).toHaveCount(0);
-  await expect(observer.locator(".scmj-center [role=status]")).toContainText(
+  await expect(observer.locator(".scmj-center > strong[role=status]")).toContainText(
     /出牌|响应/,
     { timeout: 30000 },
   );
-  await expect(observer.locator(".compute-status")).toContainText("候选");
+  const computeMenu = await openRoomMenu(observer);
+  await expect(
+    computeMenu
+      .locator(".compute-status")
+      .or(computeMenu.getByRole("button", { name: "暂停 AI", exact: true }))
+      .first(),
+  ).toBeVisible();
   expect(errors).toEqual([]);
   for (const p of pages)
     expect(await p.evaluate(() => window.testErrors || [])).toEqual([]);

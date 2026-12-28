@@ -7,6 +7,7 @@ struct GameSetupSheet: View {
     @State private var aiCount: Int
     @State private var difficulty = "normal"
     @State private var aiDelayMs = 1500
+    @State private var team = false
     @State private var selections: [String: String]
     @State private var setupError: String?
 
@@ -21,6 +22,18 @@ struct GameSetupSheet: View {
 
     private var humans: Int {
         game.ai ? 1 : game.seats(selections).lowerBound
+    }
+
+    private var totalPlayers: Int {
+        humans + (game.ai ? aiCount : 0)
+    }
+
+    private var teamAllowed: Bool {
+        guard game.team else { return false }
+        if game.id == "uno" || game.id == "miner" {
+            return [4, 6].contains(totalPlayers)
+        }
+        return true
     }
 
     private var aiRange: ClosedRange<Int> {
@@ -105,6 +118,24 @@ struct GameSetupSheet: View {
                     } else {
                         settingsRow("操作", "同屏轮流")
                     }
+                    if game.team {
+                        HStack {
+                            Text("组队模式")
+                                .foregroundStyle(.secondary)
+                            Spacer()
+                            if !teamAllowed {
+                                Text(game.id == "uno" || game.id == "miner" ? "需要 4 或 6 人" : "当前人数不支持")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                            Toggle("", isOn: $team)
+                                .labelsHidden()
+                                .disabled(!teamAllowed)
+                        }
+                        .font(.subheadline)
+                        .padding(.horizontal, 14)
+                        .frame(height: 52)
+                    }
                     ForEach(game.fields.filter { $0.isVisible(selections) }) { field in
                         GameSetupFieldView(field: field, selections: $selections)
                     }
@@ -126,6 +157,7 @@ struct GameSetupSheet: View {
                             ai: game.ai ? aiCount : 0,
                             difficulty: difficulty,
                             aiDelayMs: aiDelayMs,
+                            team: teamAllowed && team,
                             gameOptions: options
                         )
                     )

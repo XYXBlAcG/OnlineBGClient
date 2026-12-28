@@ -7,6 +7,90 @@ export interface CinemaTrack {
   drawable?: boolean;
   parameters: AnimationParams;
 }
+const shakenScenes = new Set<PartySceneId>([
+  "blast",
+  "lightning",
+  "slash",
+  "meteor",
+  "tornado",
+  "dragon",
+]);
+function shakeKeyframes(enter: number, intensity = 1) {
+  return [
+    {
+      scale: 0.86,
+      rotate: -0.6 * intensity,
+      translateX: 0,
+      translateY: 0,
+      opacity: 0.4,
+      duration: enter * 0.55,
+      ease: "outCubic",
+    },
+    {
+      scale: 1.04,
+      rotate: 0.4 * intensity,
+      translateX: 0,
+      translateY: 0,
+      opacity: 1,
+      duration: enter * 0.45,
+      ease: "outCubic",
+    },
+    {
+      scale: 1,
+      rotate: 0,
+      translateX: 0,
+      translateY: 0,
+      opacity: 1,
+      duration: 70,
+      ease: "linear",
+    },
+    {
+      scale: 1,
+      rotate: -0.55 * intensity,
+      translateX: -10 * intensity,
+      translateY: 5 * intensity,
+      opacity: 1,
+      duration: 70,
+      ease: "outCubic",
+    },
+    {
+      scale: 1,
+      rotate: 0.45 * intensity,
+      translateX: 8 * intensity,
+      translateY: -4 * intensity,
+      opacity: 1,
+      duration: 70,
+      ease: "inOutSine",
+    },
+    {
+      scale: 1,
+      rotate: -0.28 * intensity,
+      translateX: -5 * intensity,
+      translateY: 3 * intensity,
+      opacity: 1,
+      duration: 70,
+      ease: "inOutSine",
+    },
+    {
+      scale: 1,
+      rotate: 0.16 * intensity,
+      translateX: 3 * intensity,
+      translateY: -2 * intensity,
+      opacity: 1,
+      duration: 70,
+      ease: "inOutSine",
+    },
+    {
+      scale: 1,
+      rotate: 0,
+      translateX: 0,
+      translateY: 0,
+      opacity: 1,
+      duration: 90,
+      ease: "outCubic",
+    },
+  ];
+}
 export function cinemaScore(
   scene: PartySceneId,
   duration: number,
@@ -14,22 +98,26 @@ export function cinemaScore(
   const enter = Math.min(900, duration * 0.25),
     impact = enter * 0.7;
   const motions: Record<string, AnimationParams> = {
-    scene: { scale: [0.94, 1], duration: enter, ease: "outCubic" },
+    scene: {
+      scale: [0.9, 1.025, 1],
+      duration: enter * 1.08,
+      ease: "outCubic",
+    },
     hand: { rotate: [0, 360], duration: 6000, loop: true, ease: "linear" },
     spin: { rotate: [0, 360], duration: 18000, loop: true, ease: "linear" },
     wheel: { rotate: [0, 1440], duration: 2400, loop: true, ease: "linear" },
     pulse: {
-      scale: [0.98, 1.025, 0.98],
-      duration: 2600,
+      scale: [0.97, 1.035, 0.97],
+      duration: 2300,
       loop: true,
       ease: "inOutSine",
     },
     expand: {
-      scale: [0.65, 1.3],
-      opacity: [0.8, 0],
-      duration: 2100,
+      scale: [0.58, 1.38],
+      opacity: [0.85, 0],
+      duration: 2000,
       loop: true,
-      ease: "outCubic",
+      ease: "outQuart",
     },
     bolt: {
       keyframes: [
@@ -60,7 +148,7 @@ export function cinemaScore(
       ease: "outBack",
     },
     sway: {
-      rotate: [-2, 2, -2],
+      rotate: [-2.2, 2.2, -2.2],
       duration: 4800,
       loop: true,
       ease: "inOutSine",
@@ -128,6 +216,7 @@ export function cinemaScore(
     },
     bomb: {
       rotate: [-5, 5, -5],
+      scale: [0.96, 1.04, 0.96],
       duration: 1800,
       loop: true,
       ease: "inOutSine",
@@ -159,6 +248,7 @@ export function cinemaScore(
       ease: "outBack",
     },
   };
+  if (shakenScenes.has(scene)) motions.scene = { keyframes: shakeKeyframes(enter) };
   if (scene === "slash") {
     motions.draw = {
       draw: ["0 0", "0 1"],
@@ -182,12 +272,20 @@ export function cinemaScore(
       ease: "outBack",
     };
   if (scene.startsWith("achievement")) {
-    motions.scene = {
-      scale: [0.88, 1.04, 1],
-      rotate: [-1.5, 0],
-      duration: enter * 1.1,
-      ease: "outCubic",
-    };
+    motions.scene =
+      scene === "achievementLegendary" || scene === "achievementMythic"
+        ? {
+            keyframes: shakeKeyframes(
+              enter * 1.1,
+              scene === "achievementMythic" ? 1.15 : 0.85,
+            ),
+          }
+        : {
+            scale: [0.88, 1.04, 1],
+            rotate: [-1.5, 0],
+            duration: enter * 1.1,
+            ease: "outCubic",
+          };
     motions.pulse = {
       scale: [0.94, 1.07, 0.94],
       duration: 1700,

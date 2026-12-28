@@ -7,7 +7,11 @@ import {
 import { poolLayout, type PoolTableLayout } from "../../domain/pool/table";
 import type { PoolBall, PoolShot, PoolView } from "../../domain/pool/types";
 import type { Action } from "../../domain/types";
-import { POOL_PLAYBACK_RATE, interpolateBalls } from "./frames";
+import {
+  POOL_PLAYBACK_RATE,
+  POOL_STRIKE_MS,
+  interpolateBalls,
+} from "./frames";
 import { poolBallColors } from "./colors";
 import { poolAudio } from "./audio";
 import { poolBallCursor, type PoolCursor } from "./aim";
@@ -90,21 +94,32 @@ function drawPrediction(
   scale: number,
   layout: PoolTableLayout,
 ) {
-  const drawPath = (path: { x: number; y: number }[], color: string) => {
-    if (path.length < 2) return;
+  const trace = (path: { x: number; y: number }[]) => {
     context.beginPath();
-    context.setLineDash([6, 6]);
     path.forEach((point, index) => {
       const [x, y] = tablePoint(point.x, point.y, width, height, scale);
       if (index === 0) context.moveTo(x, y);
       else context.lineTo(x, y);
     });
-    context.strokeStyle = color;
-    context.lineWidth = 2;
-    context.stroke();
-    context.setLineDash([]);
   };
-  drawPath(prediction.cue, "#f5d37a");
+  const drawPath = (path: { x: number; y: number }[], color: string) => {
+    if (path.length < 2) return;
+    context.save();
+    context.lineCap = "round";
+    context.lineJoin = "round";
+    trace(path);
+    context.strokeStyle = "rgba(4, 18, 16, 0.36)";
+    context.lineWidth = 4;
+    context.stroke();
+    trace(path);
+    context.setLineDash([7, 5]);
+    context.strokeStyle = color;
+    context.lineWidth = 1.8;
+    context.globalAlpha = 0.9;
+    context.stroke();
+    context.restore();
+  };
+  drawPath(prediction.cue, "#f4e8cf");
   if (prediction.ghost) {
     const [x, y] = tablePoint(
       prediction.ghost.x,
@@ -113,13 +128,19 @@ function drawPrediction(
       height,
       scale,
     );
+    const radius = layout.table.ballRadius * scale;
+    context.save();
     context.beginPath();
-    context.setLineDash([4, 4]);
-    context.arc(x, y, layout.table.ballRadius * scale, 0, Math.PI * 2);
-    context.strokeStyle = "#f5d37a";
+    context.arc(x, y, radius, 0, Math.PI * 2);
+    context.fillStyle = "rgba(244, 232, 207, 0.12)";
+    context.fill();
+    context.beginPath();
+    context.arc(x, y, radius, 0, Math.PI * 2);
+    context.strokeStyle = "#f4e8cf";
+    context.globalAlpha = 0.78;
     context.lineWidth = 1.5;
     context.stroke();
-    context.setLineDash([]);
+    context.restore();
   }
 }
 
@@ -186,9 +207,41 @@ function drawTable(
   context.stroke();
   for (const pocket of layout.pockets) {
     const [x, y] = tablePoint(pocket.x, pocket.y, width, height, scale);
+    const radius = layout.table.pocketRadius * scale;
+    const shade = context.createRadialGradient(
+      x,
+      y,
+      radius * 0.9,
+      x,
+      y,
+      radius * 1.65,
+    );
+    shade.addColorStop(0, "rgba(4, 12, 10, 0.42)");
+    shade.addColorStop(1, "rgba(4, 12, 10, 0)");
     context.beginPath();
-    context.arc(x, y, layout.table.pocketRadius * scale, 0, Math.PI * 2);
-    context.fillStyle = "#02070b";
+    context.arc(x, y, radius * 1.65, 0, Math.PI * 2);
+    context.fillStyle = shade;
+    context.fill();
+    const rim = context.createRadialGradient(
+      x,
+      y,
+      radius * 0.86,
+      x,
+      y,
+      radius * 1.34,
+    );
+    rim.addColorStop(0, "#020507");
+    rim.addColorStop(0.62, "#080d10");
+    rim.addColorStop(0.78, "#3f2a1e");
+    rim.addColorStop(0.91, "#291a12");
+    rim.addColorStop(1, "rgba(25, 16, 12, 0)");
+    context.beginPath();
+    context.arc(x, y, radius * 1.34, 0, Math.PI * 2);
+    context.fillStyle = rim;
+    context.fill();
+    context.beginPath();
+    context.arc(x, y, radius * 0.95, 0, Math.PI * 2);
+    context.fillStyle = "#020507";
     context.fill();
   }
   context.strokeStyle = "#0a3f39";
@@ -259,15 +312,15 @@ function drawTable(
       buttY = rawButtY - CUE_BUTT_LENGTH * buttLift * scale * 0.55;
     if (!prediction) {
       const [aimX, aimY] = tablePoint(
-        stick.x + direction.x * (0.22 + power * 0.22),
-        stick.y + direction.y * (0.22 + power * 0.22),
+        stick.x + direction.x * (0.28 + power * 0.28),
+        stick.y + direction.y * (0.28 + power * 0.28),
         width,
         height,
         scale,
       );
       const [aimStartX, aimStartY] = tablePoint(
-        stick.x + direction.x * layout.table.ballRadius,
-        stick.y + direction.y * layout.table.ballRadius,
+        stick.x + direction.x * layout.table.ballRadius * 1.08,
+        stick.y + direction.y * layout.table.ballRadius * 1.08,
         width,
         height,
         scale,
@@ -275,9 +328,15 @@ function drawTable(
       context.beginPath();
       context.moveTo(aimStartX, aimStartY);
       context.lineTo(aimX, aimY);
-      context.strokeStyle = "#f5d37a";
-      context.globalAlpha = 0.35;
-      context.lineWidth = 1.5;
+      context.strokeStyle = "rgba(4, 18, 16, 0.32)";
+      context.lineWidth = 3.8;
+      context.stroke();
+      context.beginPath();
+      context.moveTo(aimStartX, aimStartY);
+      context.lineTo(aimX, aimY);
+      context.strokeStyle = "#f4e8cf";
+      context.globalAlpha = 0.38 + power * 0.24;
+      context.lineWidth = 1.6;
       context.stroke();
       context.globalAlpha = 1;
     }
@@ -309,9 +368,11 @@ function drawTable(
     context.setLineDash([4, 4]);
     context.moveTo(tipX, tipY);
     context.lineTo(ballX, ballY);
-    context.strokeStyle = "#f5d37a";
-    context.lineWidth = 2;
+    context.strokeStyle = "#f4e8cf";
+    context.globalAlpha = 0.78;
+    context.lineWidth = 1.5;
     context.stroke();
+    context.globalAlpha = 1;
     context.setLineDash([]);
     if (strike && strike.progress > 0.55) {
       const [impactX, impactY] = tablePoint(
@@ -384,6 +445,7 @@ export function PoolTable({
   const playedPockets = useRef(new Set<number>());
   const playedImpacts = useRef(new Set<number>());
   const leadInStrike = useRef(-1);
+  const localStrike = useRef(-1);
   const shot = playback.shot;
   const lastFrame = shot?.frames.at(-1)?.t ?? 0;
   const animating =
@@ -445,7 +507,8 @@ export function PoolTable({
       !soundEnabled ||
       !leadInActive ||
       leadInProgress < 0.95 ||
-      leadInStrike.current === playback.shotNumber
+      leadInStrike.current === playback.shotNumber ||
+      localStrike.current === playback.shotNumber
     )
       return;
     leadInStrike.current = playback.shotNumber;
@@ -516,7 +579,10 @@ export function PoolTable({
     if (!strike) return;
     let frame = 0;
     const tick = () => {
-      const progress = Math.min(1, (performance.now() - strike.at) / 160);
+      const progress = Math.min(
+        1,
+        (performance.now() - strike.at) / POOL_STRIKE_MS,
+      );
       setStrikeProgress(progress);
       if (progress < 1) frame = requestAnimationFrame(tick);
     };
@@ -635,6 +701,7 @@ export function PoolTable({
     const input = aim.end(pointAt(event));
     setCursor("default");
     if (!input) return;
+    localStrike.current = view.shotNumber + 1;
     setStrike({ at: performance.now(), power: input.power });
     poolAudio.strike(input.power);
     act({ type: "pool-shot", ...input, elevation: effectiveElevation });

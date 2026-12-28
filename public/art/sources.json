@@ -1353,5 +1353,1659 @@
     "path": "addons/kenney_particle_pack/muzzle_01.png",
     "sha256": "1e7da51836e4d703fbc336808e2f9b9570ccb149d340cbac1de15b7b0f4d6c2a",
     "license": "CC0-1.0"
+  },
+  {
+    "file": "table/paper-grain.webp",
+    "source": "https://ambientcg.com/view?id=Paper006",
+    "download": "https://ambientcg.com/get?file=Paper006_1K-JPG.zip",
+    "license": "CC0-1.0",
+    "derivedFrom": "Paper006_1K-JPG_Color.jpg",
+    "width": 512,
+    "height": 512,
+    "sha256": "2660772d9cca16a00bb96e0172d340d9d42a25e915f01790fe33571ddd306de5"
+  },
+  {
+    "file": "table/wood-grain.webp",
+    "source": "https://ambientcg.com/view?id=Wood051",
+    "download": "https://ambientcg.com/get?file=Wood051_1K-JPG.zip",
+    "license": "CC0-1.0",
+    "derivedFrom": "Wood051_1K-JPG_Color.jpg",
+    "width": 512,
+    "height": 512,
+    "sha256": "c6592adbb1413bdd4823ae48acea8dcd8d4ffd49f93091d5b3be0c2b080f6b1e"
+  },
+  {
+    "file": "table/felt-weave.webp",
+    "source": "https://ambientcg.com/view?id=Fabric085",
+    "download": "https://ambientcg.com/get?file=Fabric085_1K-JPG.zip",
+    "license": "CC0-1.0",
+    "derivedFrom": "Fabric085_1K-JPG_Color.jpg",
+    "width": 512,
+    "height": 512,
+    "sha256": "0fc5420d941202df8bdd277a573ba555d5d9ce506110dbc3a94cf2d8760318f3"
+  },
+  {
+    "file": "table/ddz-lacquer-clouds.svg",
+    "source": "original vector artwork for the DDZ lacquer table slice (project-original, dedicated CC0-1.0)",
+    "license": "CC0-1.0",
+    "width": 260,
+    "height": 260,
+    "sha256": "9956ca22b95f52577ee39c7d6a8a69b8c4375675cf572f18d53e9c919298f56e"
+  },
+  {
+    "file": "table/ddz-card-back.svg",
+    "source": "original vector artwork for the DDZ lacquer table slice (project-original, dedicated CC0-1.0)",
+    "license": "CC0-1.0",
+    "width": 116,
+    "height": 159,
+    "sha256": "89f1ef150c915a714884becd9e59f99eae5b092e073f2a1b1210413e9bcf2427"
+  },
+  {
+    "file": "table/ddz-lacquer-screen.svg",
+    "source": "original vector artwork for the DDZ lacquer table slice (project-original, dedicated CC0-1.0)",
+    "license": "CC0-1.0",
+    "width": 1440,
+    "height": 900,
+    "sha256": "408257de9777b0324e280bca9397617243edded83850c404d639f9a93075bd4f"
+  },
+  {
+    "file": "expedition/voyagers/alchemist.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheet: artifacts/tower-art/source/voyagers.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-art/source/voyagers.png",
+    "width": 370,
+    "height": 404,
+    "sha256": "6b877b9a88660e7f4b489748fe2edd64d15c1b921334d99d19b42b3d74f35299"
+  },
+  {
+    "file": "expedition/voyagers/astrologer.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheet: artifacts/tower-art/source/voyagers.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-art/source/voyagers.png",
+    "width": 398,
+    "height": 398,
+    "sha256": "ed0f84d836342537e3548a7b2c6719e1eee48da62b0052b8338e2a37cf586027"
+  },
+  {
+    "file": "expedition/voyagers/beast.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheet: artifacts/tower-art/source/ruins.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-art/source/ruins.png",
+    "width": 274,
+    "height": 252,
+    "sha256": "d88024c0766a0947a78d60784055ffb33d7de9ea4981c296f574b2126dc8df2d"
+  },
+  {
+    "file": "expedition/voyagers/blade.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheet: artifacts/tower-art/source/voyagers.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-art/source/voyagers.png",
+    "width": 442,
+    "height": 424,
+    "sha256": "ba53089ae7dc01f99eee80e024ac40bccbf92ec9188b87939c067425ce7a5d70"
+  },
+  {
+    "file": "expedition/voyagers/crystal.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheet: artifacts/tower-art/source/ruins.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-art/source/ruins.png",
+    "width": 262,
+    "height": 262,
+    "sha256": "dccffd82356d900dc2e8c25c23e3374c289946f2be87c16de2426f89564a88ff"
+  },
+  {
+    "file": "expedition/voyagers/dicemancer.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheet: artifacts/tower-art/source/voyagers.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-art/source/voyagers.png",
+    "width": 390,
+    "height": 434,
+    "sha256": "dd849f9b1b78a5964597e4a9de434107d5105defab2ad66ce074b888fa85e7db"
+  },
+  {
+    "file": "expedition/voyagers/drone.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheet: artifacts/tower-art/source/ruins.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-art/source/ruins.png",
+    "width": 248,
+    "height": 254,
+    "sha256": "7640fe4d60bbe9bfd9299225fd92a866d19517662fea4a1942996b8a08853fc8"
+  },
+  {
+    "file": "expedition/voyagers/forge.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expansion (dedicated CC0-1.0; created for this project)",
+    "license": "CC0-1.0",
+    "width": 1254,
+    "height": 414,
+    "sha256": "ecf30dd0b23c25fb0288e8450a81930ef6d9c4c9211a3bcf759b26fd7d707d8f"
+  },
+  {
+    "file": "expedition/voyagers/garden.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expansion (dedicated CC0-1.0; created for this project)",
+    "license": "CC0-1.0",
+    "width": 1254,
+    "height": 414,
+    "sha256": "fb656b3ff9c1b2a11358e52dbc90d2d20ecc4d9dd57298d3ca172536b14097e0"
+  },
+  {
+    "file": "expedition/voyagers/giant.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheet: artifacts/tower-art/source/ruins.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-art/source/ruins.png",
+    "width": 292,
+    "height": 260,
+    "sha256": "0107d8dd8d740a0877883605ca682286852a4050f6bdc130cca2dbe44fd7d32c"
+  },
+  {
+    "file": "expedition/voyagers/guard.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheet: artifacts/tower-art/source/voyagers.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-art/source/voyagers.png",
+    "width": 372,
+    "height": 404,
+    "sha256": "cd31ab1958846b66499962cfa9fd109b1e97801acf1bf0f2c6a54776a6fb8f61"
+  },
+  {
+    "file": "expedition/voyagers/judgment.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheet: artifacts/tower-art/source/ruins.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-art/source/ruins.png",
+    "width": 236,
+    "height": 272,
+    "sha256": "2c792ed9e3db7b6457bd96eaaaedf9fa4568e801164569354c14f3f524ef6ae3"
+  },
+  {
+    "file": "expedition/voyagers/knight.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheet: artifacts/tower-art/source/ruins.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-art/source/ruins.png",
+    "width": 288,
+    "height": 260,
+    "sha256": "2443d16000f601b8f93b32f02ff5cebb972702d41b2a9155c67e4c66898ca4fd"
+  },
+  {
+    "file": "expedition/voyagers/machinist.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheet: artifacts/tower-art/source/voyagers.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-art/source/voyagers.png",
+    "width": 402,
+    "height": 396,
+    "sha256": "26b93b6e78eefb60eb04487d0efada3f46d88ef7156f1342a680c57083125451"
+  },
+  {
+    "file": "expedition/voyagers/marketReaver.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheet: artifacts/tower-art/source/ruins.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-art/source/ruins.png",
+    "width": 302,
+    "height": 270,
+    "sha256": "a09f7e5729dda3f756d960a1a26218c87cc678988b75b8aeeffffd1cb0406ce7"
+  },
+  {
+    "file": "expedition/voyagers/matriarch.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheet: artifacts/tower-art/source/ruins.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-art/source/ruins.png",
+    "width": 288,
+    "height": 260,
+    "sha256": "bb799eaaf64b6f879ff6c94b440b18388881906ca4b76f7a7829a3ced1cd4038"
+  },
+  {
+    "file": "expedition/voyagers/mirror.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expansion (dedicated CC0-1.0; created for this project)",
+    "license": "CC0-1.0",
+    "width": 1254,
+    "height": 414,
+    "sha256": "14d19612f62046cc1756d52d8cc61d7f37f82ac8b7ec3c134c02e804ff120d4b"
+  },
+  {
+    "file": "expedition/voyagers/moth.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheet: artifacts/tower-art/source/ruins.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-art/source/ruins.png",
+    "width": 274,
+    "height": 252,
+    "sha256": "ba717dd44448d446562ab20b35650b620e0515fa777eb7e5822be49fc68b079e"
+  },
+  {
+    "file": "expedition/voyagers/oathblade.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheet: artifacts/tower-art/source/ruins.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-art/source/ruins.png",
+    "width": 294,
+    "height": 276,
+    "sha256": "38db769fcd2219e0e578f631b6753047c32627171e60291a8958315d90157fa8"
+  },
+  {
+    "file": "expedition/voyagers/obelisk.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheet: artifacts/tower-art/source/ruins.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-art/source/ruins.png",
+    "width": 218,
+    "height": 288,
+    "sha256": "821b9dea6abcbb16cf8fd6e14fbc6ad82334acea658978df9085ee1e34b9ed6d"
+  },
+  {
+    "file": "expedition/voyagers/oracle.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheet: artifacts/tower-art/source/ruins.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-art/source/ruins.png",
+    "width": 246,
+    "height": 294,
+    "sha256": "3a3005eb127d17f094d471de335e0869779b462883c419ed4cc74d84f4b820b4"
+  },
+  {
+    "file": "expedition/voyagers/priestess.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheet: artifacts/tower-art/source/voyagers.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-art/source/voyagers.png",
+    "width": 408,
+    "height": 392,
+    "sha256": "9c723ee3204609e6e69a346a98434e15aa59449bcce3f20638c12a6929281da6"
+  },
+  {
+    "file": "expedition/voyagers/ranger.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheet: artifacts/tower-art/source/voyagers.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-art/source/voyagers.png",
+    "width": 360,
+    "height": 392,
+    "sha256": "4c10020e1faae1ae00ce05327f5176346b12dc726d619d4df1de4a37359cf854"
+  },
+  {
+    "file": "expedition/voyagers/seal.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheet: artifacts/tower-art/source/ruins.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-art/source/ruins.png",
+    "width": 228,
+    "height": 270,
+    "sha256": "9cdf41b536b35c963de92f34398d2085911b5999c1f4cb4b47dbff82b49e6596"
+  },
+  {
+    "file": "expedition/voyagers/sentinel.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheet: artifacts/tower-art/source/ruins.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-art/source/ruins.png",
+    "width": 274,
+    "height": 258,
+    "sha256": "10db6419ca3cc08ea5f02ed3e8cb592279ed36b1cf5addd91cf2c6c5c0e64e0a"
+  },
+  {
+    "file": "expedition/voyagers/silencePriest.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheet: artifacts/tower-art/source/ruins.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-art/source/ruins.png",
+    "width": 264,
+    "height": 278,
+    "sha256": "12bbdc2a75aeb7d977fefa4a85796177c7ab1d53220f219d19b00169c9ba14fd"
+  },
+  {
+    "file": "expedition/voyagers/silentIdol.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheet: artifacts/tower-art/source/ruins.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-art/source/ruins.png",
+    "width": 260,
+    "height": 286,
+    "sha256": "7e9820c082eda38123274d464b41185637bbf6cd9a073474da5eaa46cfcf1025"
+  },
+  {
+    "file": "expedition/voyagers/silentScribe.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheet: artifacts/tower-art/source/ruins.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-art/source/ruins.png",
+    "width": 282,
+    "height": 278,
+    "sha256": "018a3988de04388eb79e67bf7965b501baf7b7720c322040f2cbafe807a631c2"
+  },
+  {
+    "file": "expedition/voyagers/stalker.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheet: artifacts/tower-art/source/ruins.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-art/source/ruins.png",
+    "width": 284,
+    "height": 258,
+    "sha256": "919f863576e6a6163a1ead81d776e4332af97fe0ecaa8ff718c62f71ed443c99"
+  },
+  {
+    "file": "expedition/voyagers/walker.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheet: artifacts/tower-art/source/voyagers.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-art/source/voyagers.png",
+    "width": 386,
+    "height": 424,
+    "sha256": "bc4e2c939c2611556360b5cf9eb7f7a7fcfd76ee22e30e8d745a9b2a3eadfc3a"
+  },
+  {
+    "file": "expedition/voyagers/warden.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheet: artifacts/tower-art/source/ruins.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-art/source/ruins.png",
+    "width": 346,
+    "height": 282,
+    "sha256": "944c67a08ee50b7f57781d004b66687f310e2c648fcae765f1b655147a869a2b"
+  },
+  {
+    "file": "expedition/voyagers/watcher.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheet: artifacts/tower-art/source/ruins.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-art/source/ruins.png",
+    "width": 260,
+    "height": 260,
+    "sha256": "ffe22506744af61e82bc50cd3d78a62e9567bc1bf7519c212e255eab0359bc4a"
+  },
+  {
+    "file": "expedition/voyagers/windworn.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheet: artifacts/tower-art/source/windworn.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-art/source/windworn.png",
+    "width": 2172,
+    "height": 724,
+    "sha256": "428d9f649b6ffab453ec868fde020b6817a1b845beb34a57f4ac4a291c3085ee"
+  },
+  {
+    "file": "expedition/foes/0-0.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expansion (dedicated CC0-1.0; created for this project)",
+    "license": "CC0-1.0",
+    "width": 271,
+    "height": 260,
+    "sha256": "0ce3c760b3e3afc1455b2b4285130cd8c4beacd5bce4f46a6fcb09c70b832dfd"
+  },
+  {
+    "file": "expedition/foes/0-1.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expansion (dedicated CC0-1.0; created for this project)",
+    "license": "CC0-1.0",
+    "width": 266,
+    "height": 260,
+    "sha256": "f995065f07d074b0f9fc2b3469dfce9bc8d9dbaf9643020ef22acf2e6b3f2d19"
+  },
+  {
+    "file": "expedition/foes/0-10.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expansion (dedicated CC0-1.0; created for this project)",
+    "license": "CC0-1.0",
+    "width": 273,
+    "height": 260,
+    "sha256": "58ae07000960c98e2893fc5c78e8b575165d858f73c5334877345c87648fd296"
+  },
+  {
+    "file": "expedition/foes/0-11.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expansion (dedicated CC0-1.0; created for this project)",
+    "license": "CC0-1.0",
+    "width": 272,
+    "height": 260,
+    "sha256": "8458d8de01cb923d8434f1b90f19191e571fec4f5b83c487389b79d6405719bf"
+  },
+  {
+    "file": "expedition/foes/0-12.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expansion (dedicated CC0-1.0; created for this project)",
+    "license": "CC0-1.0",
+    "width": 309,
+    "height": 260,
+    "sha256": "1ee63012683b37ebbe33912ea71c16680f7c184a3e65d29c02ba54b7c267f4f9"
+  },
+  {
+    "file": "expedition/foes/0-13.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expansion (dedicated CC0-1.0; created for this project)",
+    "license": "CC0-1.0",
+    "width": 278,
+    "height": 260,
+    "sha256": "51cbec85ddddfcfdddc47b349225a8377fd917df9e19247f8a5aa81cd72c92a7"
+  },
+  {
+    "file": "expedition/foes/0-14.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expansion (dedicated CC0-1.0; created for this project)",
+    "license": "CC0-1.0",
+    "width": 326,
+    "height": 260,
+    "sha256": "0e307c0260fb76c0b88ef6dc7a51531602995f00b7bb94d1ebe9e040cd13f4c2"
+  },
+  {
+    "file": "expedition/foes/0-15.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expansion (dedicated CC0-1.0; created for this project)",
+    "license": "CC0-1.0",
+    "width": 385,
+    "height": 260,
+    "sha256": "33242219f3fb28231ea584724304eb4a8caf89053a6b72947d5337c39b952c68"
+  },
+  {
+    "file": "expedition/foes/0-2.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expansion (dedicated CC0-1.0; created for this project)",
+    "license": "CC0-1.0",
+    "width": 289,
+    "height": 260,
+    "sha256": "457e765f8082993659357ad33f27086f3daafc526172b4c9f85b4afb2abc57dc"
+  },
+  {
+    "file": "expedition/foes/0-3.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expansion (dedicated CC0-1.0; created for this project)",
+    "license": "CC0-1.0",
+    "width": 239,
+    "height": 260,
+    "sha256": "f701dc0fb7499ea7528c226cf8f23d6c698ff7ad67454e8ef32ae43786e05f0a"
+  },
+  {
+    "file": "expedition/foes/0-4.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expansion (dedicated CC0-1.0; created for this project)",
+    "license": "CC0-1.0",
+    "width": 272,
+    "height": 260,
+    "sha256": "50aa5fe564dd9199e898a2ac1beac5e2268e5e4a60b533988a1cceaea42c6931"
+  },
+  {
+    "file": "expedition/foes/0-5.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expansion (dedicated CC0-1.0; created for this project)",
+    "license": "CC0-1.0",
+    "width": 258,
+    "height": 260,
+    "sha256": "56eae561ba54d47683588e24ad8bd50d5753939e3ed9ebde8455f76168efebff"
+  },
+  {
+    "file": "expedition/foes/0-6.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expansion (dedicated CC0-1.0; created for this project)",
+    "license": "CC0-1.0",
+    "width": 268,
+    "height": 260,
+    "sha256": "d8232ad6bdd870d87a925630d47ba1563d3626cf77c88d40d6c8eed8ed172858"
+  },
+  {
+    "file": "expedition/foes/0-7.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expansion (dedicated CC0-1.0; created for this project)",
+    "license": "CC0-1.0",
+    "width": 262,
+    "height": 260,
+    "sha256": "77d415185b280a5ce875caa38fe0baa6d8218124f6ef44959d0612ba61949fdc"
+  },
+  {
+    "file": "expedition/foes/0-8.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expansion (dedicated CC0-1.0; created for this project)",
+    "license": "CC0-1.0",
+    "width": 263,
+    "height": 260,
+    "sha256": "eb548027ae28b866226b4e5e90934514968904c9d0aa4bab178dbb10f6b79e3d"
+  },
+  {
+    "file": "expedition/foes/0-9.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expansion (dedicated CC0-1.0; created for this project)",
+    "license": "CC0-1.0",
+    "width": 269,
+    "height": 260,
+    "sha256": "56d7e43c712be7af217eb187ee349a72f8accd052d05b4b837d33ce5152ad353"
+  },
+  {
+    "file": "expedition/foes/1-0.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expansion (dedicated CC0-1.0; created for this project)",
+    "license": "CC0-1.0",
+    "width": 262,
+    "height": 260,
+    "sha256": "731b30ea24d8932fea0a054f181825762f395d196ee88b2a156d135d596fe142"
+  },
+  {
+    "file": "expedition/foes/1-1.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expansion (dedicated CC0-1.0; created for this project)",
+    "license": "CC0-1.0",
+    "width": 277,
+    "height": 260,
+    "sha256": "cab2c785285e6ee27cece136ab16df01ce24b7ec86c1ee56341ce540683051ea"
+  },
+  {
+    "file": "expedition/foes/1-10.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expansion (dedicated CC0-1.0; created for this project)",
+    "license": "CC0-1.0",
+    "width": 272,
+    "height": 260,
+    "sha256": "ddcb65350614c3d808c03299849591b87a84d54f767be3bb6e68d49df7a0f554"
+  },
+  {
+    "file": "expedition/foes/1-11.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expansion (dedicated CC0-1.0; created for this project)",
+    "license": "CC0-1.0",
+    "width": 276,
+    "height": 260,
+    "sha256": "480ce387520c792e0a0eb590f3217d8199f31f80fe5daf6948ec84ac2650ce2d"
+  },
+  {
+    "file": "expedition/foes/1-12.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expansion (dedicated CC0-1.0; created for this project)",
+    "license": "CC0-1.0",
+    "width": 251,
+    "height": 260,
+    "sha256": "40f4e8485a150857a6ec145850b6bb2850775a59552dfc08366cf68865857901"
+  },
+  {
+    "file": "expedition/foes/1-13.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expansion (dedicated CC0-1.0; created for this project)",
+    "license": "CC0-1.0",
+    "width": 277,
+    "height": 260,
+    "sha256": "26fa238f9c9bfbdc642bac7056167cc078caf941b58c4cf575d5190e902cc763"
+  },
+  {
+    "file": "expedition/foes/1-14.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expansion (dedicated CC0-1.0; created for this project)",
+    "license": "CC0-1.0",
+    "width": 260,
+    "height": 260,
+    "sha256": "123eb7c0df7c3bba794ca385b1b3aecf8c5ae19a0b6bb0d88f9f7e797d8b4b28"
+  },
+  {
+    "file": "expedition/foes/1-15.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expansion (dedicated CC0-1.0; created for this project)",
+    "license": "CC0-1.0",
+    "width": 260,
+    "height": 260,
+    "sha256": "801fcd55b801c9d30be2dbf273640f1aa3b14d500f584eca8820d37819a29c9f"
+  },
+  {
+    "file": "expedition/foes/1-2.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expansion (dedicated CC0-1.0; created for this project)",
+    "license": "CC0-1.0",
+    "width": 288,
+    "height": 260,
+    "sha256": "e9d2bba4290d46400571f5d80193633b8130c5d72cbefde54b4b0d692b83c52a"
+  },
+  {
+    "file": "expedition/foes/1-3.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expansion (dedicated CC0-1.0; created for this project)",
+    "license": "CC0-1.0",
+    "width": 270,
+    "height": 260,
+    "sha256": "fc48ec23b17e1c79db159ae67d40fe6069abe4199422e9001d948896d56221c6"
+  },
+  {
+    "file": "expedition/foes/1-4.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expansion (dedicated CC0-1.0; created for this project)",
+    "license": "CC0-1.0",
+    "width": 253,
+    "height": 260,
+    "sha256": "b275c1008cd87b8460c9d3f11e92f1160b840064dbbb9c76f39583cef8d3ebd5"
+  },
+  {
+    "file": "expedition/foes/1-5.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expansion (dedicated CC0-1.0; created for this project)",
+    "license": "CC0-1.0",
+    "width": 277,
+    "height": 260,
+    "sha256": "4a93a996532490cb0358fbdf2c99bd25405cd0c0ff243ca0a68db78507356b16"
+  },
+  {
+    "file": "expedition/foes/1-6.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expansion (dedicated CC0-1.0; created for this project)",
+    "license": "CC0-1.0",
+    "width": 289,
+    "height": 260,
+    "sha256": "e66a5f427fe7c1a57ceba716667c0c5c63f65fb1faafd3ef666bb4e82cdf353c"
+  },
+  {
+    "file": "expedition/foes/1-7.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expansion (dedicated CC0-1.0; created for this project)",
+    "license": "CC0-1.0",
+    "width": 284,
+    "height": 260,
+    "sha256": "703a50e7dcc85b30fa09679366948e6c13aee7687e6b957176906ccfdfed11a8"
+  },
+  {
+    "file": "expedition/foes/1-8.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expansion (dedicated CC0-1.0; created for this project)",
+    "license": "CC0-1.0",
+    "width": 269,
+    "height": 260,
+    "sha256": "ed1332ab6774748c2fa3a2c712090351cc7b66bc4c2a31932df05ded194a49f0"
+  },
+  {
+    "file": "expedition/foes/1-9.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expansion (dedicated CC0-1.0; created for this project)",
+    "license": "CC0-1.0",
+    "width": 289,
+    "height": 260,
+    "sha256": "4f268faa98bc3f4ad89bcc8e005cced8d46910bad075be571ff6e99adff76355"
+  },
+  {
+    "file": "expedition/foes/2-0.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expansion (dedicated CC0-1.0; created for this project)",
+    "license": "CC0-1.0",
+    "width": 265,
+    "height": 260,
+    "sha256": "1928ce5811a85dddaaff6989bab846de5023c3bc3ae3e54d63e79301beef673d"
+  },
+  {
+    "file": "expedition/foes/2-1.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expansion (dedicated CC0-1.0; created for this project)",
+    "license": "CC0-1.0",
+    "width": 281,
+    "height": 260,
+    "sha256": "ab9636f90148b688a1338f521ce3c63f13d690c752337c961535c46864679d08"
+  },
+  {
+    "file": "expedition/foes/2-10.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expansion (dedicated CC0-1.0; created for this project)",
+    "license": "CC0-1.0",
+    "width": 266,
+    "height": 260,
+    "sha256": "dab6f0f107d762bfdac91b72cba8497bb829c72285d5f15f5ce2c5a5eeca1302"
+  },
+  {
+    "file": "expedition/foes/2-2.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expansion (dedicated CC0-1.0; created for this project)",
+    "license": "CC0-1.0",
+    "width": 274,
+    "height": 260,
+    "sha256": "b773f576e2cddb820cb9014b2c16d3f248bbc0a66ea173cf0ae7855813b7d5eb"
+  },
+  {
+    "file": "expedition/foes/2-3.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expansion (dedicated CC0-1.0; created for this project)",
+    "license": "CC0-1.0",
+    "width": 283,
+    "height": 260,
+    "sha256": "b7b10394941220924644e16601acafd0bc398038e0ee599e07436c75184967ae"
+  },
+  {
+    "file": "expedition/foes/2-4.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expansion (dedicated CC0-1.0; created for this project)",
+    "license": "CC0-1.0",
+    "width": 238,
+    "height": 260,
+    "sha256": "def99fe04438f2b65bba1df165ecb3f6ee56ee9e3f82178a68e152b6ec644ae1"
+  },
+  {
+    "file": "expedition/foes/2-5.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expansion (dedicated CC0-1.0; created for this project)",
+    "license": "CC0-1.0",
+    "width": 275,
+    "height": 260,
+    "sha256": "72b07a6163e19a281dc489ea737c26f7ffda70dcaa64b001631cebf9715504b2"
+  },
+  {
+    "file": "expedition/foes/2-6.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expansion (dedicated CC0-1.0; created for this project)",
+    "license": "CC0-1.0",
+    "width": 251,
+    "height": 260,
+    "sha256": "487ab7d4fe8dde21107fbdd6dbccbc8e110d74233bc2478993cf56a072fba581"
+  },
+  {
+    "file": "expedition/foes/2-7.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expansion (dedicated CC0-1.0; created for this project)",
+    "license": "CC0-1.0",
+    "width": 310,
+    "height": 260,
+    "sha256": "e8f87ad9f3ed6e35357780edb6bd501507e253d919bc79ab0d4fa062f4cd5757"
+  },
+  {
+    "file": "expedition/foes/2-8.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expansion (dedicated CC0-1.0; created for this project)",
+    "license": "CC0-1.0",
+    "width": 253,
+    "height": 260,
+    "sha256": "d30a47a7193fca3179b90221aa30eedc7a8dfe41ecd9edfca4651b707f5c9bd5"
+  },
+  {
+    "file": "expedition/foes/2-9.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expansion (dedicated CC0-1.0; created for this project)",
+    "license": "CC0-1.0",
+    "width": 256,
+    "height": 260,
+    "sha256": "82d214ea9199a3a568bcc98a27419d77e788d13061b56f43099df9f78b3010fa"
+  },
+  {
+    "file": "expedition/poses/alchemist-act.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheet: artifacts/tower-combat/source/motionPoses.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/motionPoses.png",
+    "width": 280,
+    "height": 213,
+    "sha256": "90612a07355ebf09961887c80b7f7287b7f48b4a9aead2b6958c36fa2979d8cc"
+  },
+  {
+    "file": "expedition/poses/alchemist-ready.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheet: artifacts/tower-combat/source/motionPoses.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/motionPoses.png",
+    "width": 280,
+    "height": 279,
+    "sha256": "18613480c64fe9b0dbf2cf0dcc7c407c30041bd304a6568f4ca1d86a3eb38a28"
+  },
+  {
+    "file": "expedition/poses/astrologer-act.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheet: artifacts/tower-combat/source/motionPoses.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/motionPoses.png",
+    "width": 280,
+    "height": 221,
+    "sha256": "d6432c73fe99edfb45766f840691cb886e53212616bf28c57297c87826f23030"
+  },
+  {
+    "file": "expedition/poses/astrologer-ready.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheet: artifacts/tower-combat/source/motionPoses.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/motionPoses.png",
+    "width": 280,
+    "height": 299,
+    "sha256": "986794645f626c47d9950188523f46cf42c293de6a72638a91205000cc826250"
+  },
+  {
+    "file": "expedition/poses/blade-act.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheet: artifacts/tower-combat/source/motionPoses.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/motionPoses.png",
+    "width": 280,
+    "height": 197,
+    "sha256": "0d02dfef038fa1c39c9dd35386e33ff4f31e2a983cd254633e4b6ea909a6e10f"
+  },
+  {
+    "file": "expedition/poses/blade-ready.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheet: artifacts/tower-combat/source/motionPoses.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/motionPoses.png",
+    "width": 280,
+    "height": 325,
+    "sha256": "8f424144115e79e47a214d10983aad40aca1ff7ae097e65cbe596e967ca2095d"
+  },
+  {
+    "file": "expedition/poses/dicemancer-act.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheet: artifacts/tower-combat/source/motionPoses.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/motionPoses.png",
+    "width": 280,
+    "height": 224,
+    "sha256": "da4d57c21c50bbd75d97de12d13790da1f6ac1a77cd8d4bad000a428f885967b"
+  },
+  {
+    "file": "expedition/poses/dicemancer-ready.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheet: artifacts/tower-combat/source/motionPoses.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/motionPoses.png",
+    "width": 280,
+    "height": 234,
+    "sha256": "6dd6fa933b2176927001daeedc657c80eead722c18bd0b97ba503b99eee8023c"
+  },
+  {
+    "file": "expedition/poses/guard-act.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheet: artifacts/tower-combat/source/motionPoses.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/motionPoses.png",
+    "width": 280,
+    "height": 214,
+    "sha256": "8e8ec609a95a100f701e0d3b98789472ab5885896bb77c3790c154760acce7ae"
+  },
+  {
+    "file": "expedition/poses/guard-ready.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheet: artifacts/tower-combat/source/motionPoses.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/motionPoses.png",
+    "width": 280,
+    "height": 284,
+    "sha256": "b76d35e6311891ebc55d33d811d2f61c008f162b8091856b6b83ed548497d4cd"
+  },
+  {
+    "file": "expedition/poses/machinist-act.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheet: artifacts/tower-combat/source/motionPoses.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/motionPoses.png",
+    "width": 280,
+    "height": 226,
+    "sha256": "83c748e1e3a170d34a7cf8f33f600e4218cb23d2902b176e9a57a7d78f779a8a"
+  },
+  {
+    "file": "expedition/poses/machinist-ready.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheet: artifacts/tower-combat/source/motionPoses.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/motionPoses.png",
+    "width": 280,
+    "height": 289,
+    "sha256": "c4f8c6bb14b885fd6674b9a7f1de23415c9c0a710adc403e564670929b39c15c"
+  },
+  {
+    "file": "expedition/poses/priestess-act.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheet: artifacts/tower-combat/source/motionPoses.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/motionPoses.png",
+    "width": 280,
+    "height": 231,
+    "sha256": "cd65553f400b0a9a7bd262a218cf77aa977ebeee116c7419faa26ae95c4b2e78"
+  },
+  {
+    "file": "expedition/poses/priestess-ready.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheet: artifacts/tower-combat/source/motionPoses.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/motionPoses.png",
+    "width": 280,
+    "height": 269,
+    "sha256": "76ef1c8f4fdba5e4ea7ef29ff5756a0ab31be630f23629578c05205e2ae59255"
+  },
+  {
+    "file": "expedition/poses/ranger-act.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheet: artifacts/tower-combat/source/motionPoses.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/motionPoses.png",
+    "width": 280,
+    "height": 209,
+    "sha256": "e57fbddd4e257dc94e234f100f58a6762967e7201d948c6e9764bcc92a7ffd28"
+  },
+  {
+    "file": "expedition/poses/ranger-ready.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheet: artifacts/tower-combat/source/motionPoses.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/motionPoses.png",
+    "width": 280,
+    "height": 255,
+    "sha256": "42399067e3e5945fe51377d89c718aa08345b27bf49a22814661f0c4b4d12da0"
+  },
+  {
+    "file": "expedition/poses/walker-act.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheet: artifacts/tower-combat/source/motionPoses.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/motionPoses.png",
+    "width": 280,
+    "height": 199,
+    "sha256": "407ec3f63c36eb79fc949c4345f6dcdcfe9261c25f1c0e2363cd04f7c3a349ef"
+  },
+  {
+    "file": "expedition/poses/walker-ready.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheet: artifacts/tower-combat/source/motionPoses.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/motionPoses.png",
+    "width": 280,
+    "height": 275,
+    "sha256": "959f30bf246a6078c3a951ac265bd29c57bec8b0a8041bbb9a4f33df8b91c1f7"
+  },
+  {
+    "file": "expedition/skills/acid.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheets: artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png",
+    "width": 376,
+    "height": 162,
+    "sha256": "b3ddbeda7cbb2a0da59f5966762f12ed4d40335b329fdb01a598a5ebd8b62b2c"
+  },
+  {
+    "file": "expedition/skills/aegis.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheets: artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png",
+    "width": 376,
+    "height": 162,
+    "sha256": "0a3da3f2b53ca8eae4bba40c10a1b6d7c9d6518b97c74b03b52b12bb9d753ae7"
+  },
+  {
+    "file": "expedition/skills/arrow.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheets: artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png",
+    "width": 376,
+    "height": 162,
+    "sha256": "fd679000202e0938a62c3e41516fa3d53e8d4c1e812a05274732bf9070e7d551"
+  },
+  {
+    "file": "expedition/skills/bandage.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheets: artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png",
+    "width": 376,
+    "height": 162,
+    "sha256": "40e2a9b3f451fcc463b6c3302aa645ffd1d4cf7f4c07b8820f477de96809a4b0"
+  },
+  {
+    "file": "expedition/skills/bank.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheets: artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png",
+    "width": 376,
+    "height": 162,
+    "sha256": "b2d41ea57fc9a12986315242c73408aa581704e2270e2bd2293c87e3e0bd79a3"
+  },
+  {
+    "file": "expedition/skills/banner.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheets: artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png",
+    "width": 376,
+    "height": 162,
+    "sha256": "4fb7a36a25fce2ab7beaff9831238d09bc59d5b02d26d3dc939fed84c93e688d"
+  },
+  {
+    "file": "expedition/skills/beam.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheets: artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png",
+    "width": 376,
+    "height": 162,
+    "sha256": "10c1d18bc6d833c706115747b9dcb40e1d94e972dfb183e6a930e1348735425f"
+  },
+  {
+    "file": "expedition/skills/blast.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheets: artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png",
+    "width": 376,
+    "height": 162,
+    "sha256": "857e1b96bcd1b2dc4ab9cf6c5092c7b2ec46b409ff4fdc20148d3dd59e601915"
+  },
+  {
+    "file": "expedition/skills/bloodguard.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheets: artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png",
+    "width": 376,
+    "height": 162,
+    "sha256": "82a2f297020772345ef1b9d766aeb6c1ab68ccdf5c02a317dd1c09ade8171e4a"
+  },
+  {
+    "file": "expedition/skills/bloodmoon.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheets: artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png",
+    "width": 376,
+    "height": 162,
+    "sha256": "cd66663aad9949fd633549e6f75908b47e0f78f974b6027667842505ea98f278"
+  },
+  {
+    "file": "expedition/skills/bolt.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheets: artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png",
+    "width": 376,
+    "height": 162,
+    "sha256": "1cb77ee83c8d2c4cac02ea0a9650c793baad23dd19992691fba0c11802d53983"
+  },
+  {
+    "file": "expedition/skills/book.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheets: artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png",
+    "width": 376,
+    "height": 162,
+    "sha256": "360ba00cd1b27c23bf30761de59d4bbabbb88d5a579bbf00652d2dac1ad6a3aa"
+  },
+  {
+    "file": "expedition/skills/briar.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheets: artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png",
+    "width": 376,
+    "height": 162,
+    "sha256": "21ec1f317665ead34939cc70f5028e4336e054fcb37fd596da62ad00ab2fd0e2"
+  },
+  {
+    "file": "expedition/skills/candle.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheets: artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png",
+    "width": 376,
+    "height": 162,
+    "sha256": "de9eea4d0781a93db55e12081f8f50ec923182a11bdb6533a4bd68d1dbb4818c"
+  },
+  {
+    "file": "expedition/skills/cannon.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheets: artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png",
+    "width": 376,
+    "height": 162,
+    "sha256": "00587da737899e266b337510e37b7f1a4b1072ddb07ec7b674281384ab3088d6"
+  },
+  {
+    "file": "expedition/skills/castle.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheets: artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png",
+    "width": 376,
+    "height": 162,
+    "sha256": "6dea5e6f810db0070416c2b1840bbf7ccb6389dcfa138c12c658fae8e8e739f6"
+  },
+  {
+    "file": "expedition/skills/chain.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheets: artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png",
+    "width": 376,
+    "height": 162,
+    "sha256": "862965764378aca6bd47030c3a9c8944a7cfe4eaf6002990ab7c48cf046d3736"
+  },
+  {
+    "file": "expedition/skills/chart.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheets: artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png",
+    "width": 376,
+    "height": 162,
+    "sha256": "caff225ae5c68d9e61038793bc02ab2486cf667c7ea80541db16fc311caf5571"
+  },
+  {
+    "file": "expedition/skills/coil.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheets: artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png",
+    "width": 376,
+    "height": 162,
+    "sha256": "86f2624000e944d1b25199b1df54be6403ae1d2819cad39f7ff4ef7c66ce610c"
+  },
+  {
+    "file": "expedition/skills/comet.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheets: artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png",
+    "width": 376,
+    "height": 162,
+    "sha256": "1e3bbd95d16acf144872ba7d823771e91c3a54c132926a76fab0d0ec3f126d2a"
+  },
+  {
+    "file": "expedition/skills/cross.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheets: artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png",
+    "width": 376,
+    "height": 162,
+    "sha256": "d10ef54c7702dc7ff7154a2c1b16bc0968184b587d8d9479fcfbc0bd74c6450e"
+  },
+  {
+    "file": "expedition/skills/crystal.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheets: artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png",
+    "width": 376,
+    "height": 162,
+    "sha256": "2eb4d55fd5e8c17311153089853a71be681a137769de6c499ee09de7af0b7aee"
+  },
+  {
+    "file": "expedition/skills/dagger.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheets: artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png",
+    "width": 376,
+    "height": 162,
+    "sha256": "c27a343a568ee5e48d4e304bea4c58524a5a874471a7636cb0c1678ad467a0e3"
+  },
+  {
+    "file": "expedition/skills/die.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheets: artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png",
+    "width": 376,
+    "height": 162,
+    "sha256": "cd343d4ea15b706580d88fe715a2af41a32f4cf90dbefdd9e849d55b4e2d1e39"
+  },
+  {
+    "file": "expedition/skills/distill.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheets: artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png",
+    "width": 376,
+    "height": 162,
+    "sha256": "5d98a6b1a44809b70ae704b10c2be6b051a1e58c383044e0f91e7866b276a37b"
+  },
+  {
+    "file": "expedition/skills/echo.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheets: artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png",
+    "width": 376,
+    "height": 162,
+    "sha256": "ecaf67ff9af09a9e7bd84b4cdcf59044d2617a5251a9777e3a55b27bc24b8e1b"
+  },
+  {
+    "file": "expedition/skills/fan.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheets: artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png",
+    "width": 376,
+    "height": 162,
+    "sha256": "23b5b28dc52172455eb54972ed7b1db96446b2755a50c263ac800666dc10f7e2"
+  },
+  {
+    "file": "expedition/skills/fist.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheets: artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png",
+    "width": 376,
+    "height": 162,
+    "sha256": "18be8a91cc96ca8c1cab1cff142493fffb74a229e279f5da2e77d61b9c1a84ef"
+  },
+  {
+    "file": "expedition/skills/furnace.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheets: artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png",
+    "width": 376,
+    "height": 162,
+    "sha256": "e2701ce6d3f459e00f43371ea3328e9ca9d543db490884530788ac950b1503e4"
+  },
+  {
+    "file": "expedition/skills/hammer.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheets: artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png",
+    "width": 376,
+    "height": 162,
+    "sha256": "610e8cff2742555254300ad09edb15817d6d1cec15473d6cfc758995abdae211"
+  },
+  {
+    "file": "expedition/skills/helm.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheets: artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png",
+    "width": 376,
+    "height": 162,
+    "sha256": "1f40cca26fb8eb79ff4536ffb08954faf04003201d0a4b327b2886c51fed206f"
+  },
+  {
+    "file": "expedition/skills/jackpot.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheets: artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png",
+    "width": 376,
+    "height": 162,
+    "sha256": "a71bece614a99392ff9ebceec0f20034ac6aaec6c51fa1ca798d5cd846e6e4c8"
+  },
+  {
+    "file": "expedition/skills/lantern.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheets: artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png",
+    "width": 376,
+    "height": 162,
+    "sha256": "7def9297bf14fec6f87907eb0f15f623b458d1554141cfafb0a76b7d3fe5511f"
+  },
+  {
+    "file": "expedition/skills/loaded.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheets: artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png",
+    "width": 376,
+    "height": 162,
+    "sha256": "547f286bf190c142308b0fea349f02ad4592a871084efaff8c7eb2b6a82cc0b5"
+  },
+  {
+    "file": "expedition/skills/mark.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheets: artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png",
+    "width": 376,
+    "height": 162,
+    "sha256": "e66d00543553a0d5ff32ab9eb8775e5c18ef3b8780ed53e4019f75396dcf879a"
+  },
+  {
+    "file": "expedition/skills/mirror.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheets: artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png",
+    "width": 376,
+    "height": 162,
+    "sha256": "c8e2d7b73f77a8b277cc8992fba2f9ef2cab67f57a0b008a807addf26faa9b54"
+  },
+  {
+    "file": "expedition/skills/mist.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheets: artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png",
+    "width": 376,
+    "height": 162,
+    "sha256": "714d8ae1f57931cc443f100431aa8e718ba602c23a39df1f8916191de94e5529"
+  },
+  {
+    "file": "expedition/skills/moon.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheets: artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png",
+    "width": 376,
+    "height": 162,
+    "sha256": "b47ecd4dc9cdf6e6a96e619789c6c0326fb95e2318a96bb0974663e40ec66321"
+  },
+  {
+    "file": "expedition/skills/nova.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheets: artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png",
+    "width": 376,
+    "height": 162,
+    "sha256": "cf6081e82de6ad8044cecebbe461e4bfacbe39be28756e0e7351e1dbb4f6769f"
+  },
+  {
+    "file": "expedition/skills/plate.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheets: artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png",
+    "width": 376,
+    "height": 162,
+    "sha256": "e5be73c2a63de07f43f9a612db92cff873dcd7b328ffb33b7f55c64832b11d01"
+  },
+  {
+    "file": "expedition/skills/poisonarrow.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheets: artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png",
+    "width": 376,
+    "height": 162,
+    "sha256": "341da044f881aefdfd53622f0296f02f0ebb9d94d73d994595ac3f58e0967d77"
+  },
+  {
+    "file": "expedition/skills/portal.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheets: artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png",
+    "width": 376,
+    "height": 162,
+    "sha256": "9b367298741776fc369b745816d02c26e35f6b4e7f4da4be6b5e027ee511ead0"
+  },
+  {
+    "file": "expedition/skills/potion.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheets: artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png",
+    "width": 376,
+    "height": 162,
+    "sha256": "3aa33df5275e830c14d861102b483571ebef01baa22bf895890b3a3227d411b9"
+  },
+  {
+    "file": "expedition/skills/prayer.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheets: artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png",
+    "width": 376,
+    "height": 162,
+    "sha256": "544562965ce228e115ce261de221a26db177f5f163d8588d4e8a868938d8f7d4"
+  },
+  {
+    "file": "expedition/skills/quiver.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheets: artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png",
+    "width": 376,
+    "height": 162,
+    "sha256": "43c29458b1810e2397c04600eba24b126090c00dbe0e13c14ab4659fe4a8d120"
+  },
+  {
+    "file": "expedition/skills/ram.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheets: artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png",
+    "width": 376,
+    "height": 162,
+    "sha256": "dde335d98da156104980d8c9cc9f386fc2bf1d86c3a7e0289e2b37ef5ea809ce"
+  },
+  {
+    "file": "expedition/skills/repair.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheets: artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png",
+    "width": 376,
+    "height": 162,
+    "sha256": "471383f9b879092c5135ba99533ec1c61931e1922c115641efdbb94ae47970c7"
+  },
+  {
+    "file": "expedition/skills/reroll.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheets: artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png",
+    "width": 376,
+    "height": 162,
+    "sha256": "f35c715f8864c0406ba6ace2bee0f970d3f73608075913e929aa7959234898ce"
+  },
+  {
+    "file": "expedition/skills/rivet.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheets: artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png",
+    "width": 376,
+    "height": 162,
+    "sha256": "d98068ec948a83fba68742394f829267ed51d41c641ec10328c2e91ff2e0cc27"
+  },
+  {
+    "file": "expedition/skills/ruby.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheets: artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png",
+    "width": 376,
+    "height": 162,
+    "sha256": "6c6ba204b34d899e1b101b23333cd6803d52dc2d4b15407e3038d29ee6ac00e2"
+  },
+  {
+    "file": "expedition/skills/safeguard.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheets: artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png",
+    "width": 376,
+    "height": 162,
+    "sha256": "015037a2269ad6d50e0ac0faf1a0e68bea7d9c648df462c050f9a18c9c68f7b1"
+  },
+  {
+    "file": "expedition/skills/satchel.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheets: artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png",
+    "width": 376,
+    "height": 162,
+    "sha256": "8a01aed9c39c4993f424fd27211966fd341b3bc13add1d71274108f08e3e1a26"
+  },
+  {
+    "file": "expedition/skills/scythe.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheets: artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png",
+    "width": 376,
+    "height": 162,
+    "sha256": "79e7515ee8953db3b5607f8d25d0419375b2c80bd584ead1c590f0fae496c872"
+  },
+  {
+    "file": "expedition/skills/seal.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheets: artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png",
+    "width": 376,
+    "height": 162,
+    "sha256": "20af0ec925ab860d7313c62464521f596e1ddd846b5e6ef8a6eb935bec7b0181"
+  },
+  {
+    "file": "expedition/skills/share.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheets: artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png",
+    "width": 376,
+    "height": 162,
+    "sha256": "74ad1e85dab329ce8cdf4628b3e3386335f207af110e290aa117bb0a90c03bb9"
+  },
+  {
+    "file": "expedition/skills/shield.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheets: artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png",
+    "width": 376,
+    "height": 162,
+    "sha256": "7f3a0ece6f1a05a596028e19cc528c6cef1d7972f9f3f14781deccd34d30af75"
+  },
+  {
+    "file": "expedition/skills/shroud.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheets: artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png",
+    "width": 376,
+    "height": 162,
+    "sha256": "61cdc62929ba426f8d665135057c11c0786ac08fcebd950663d91feb62e07d37"
+  },
+  {
+    "file": "expedition/skills/sight.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheets: artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png",
+    "width": 376,
+    "height": 162,
+    "sha256": "6aa703f490166588a4b05c97f219805dfd4b0413e287c072d7f0bcd932cb9a04"
+  },
+  {
+    "file": "expedition/skills/spark.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheets: artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png",
+    "width": 376,
+    "height": 162,
+    "sha256": "34c920368ca40ef494bd5f550327993297fff34fe926ae1860be970a3efc8737"
+  },
+  {
+    "file": "expedition/skills/sprout.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheets: artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png",
+    "width": 376,
+    "height": 162,
+    "sha256": "839cec526e8cabcd240b2716cfa3edc8dfe48426104a0d9883647a97ba5ced74"
+  },
+  {
+    "file": "expedition/skills/sun.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheets: artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png",
+    "width": 376,
+    "height": 162,
+    "sha256": "9c0611d044e3256ca9bbd46fe47497c941a27175b61d2ee0eaf353cb1a93e3d1"
+  },
+  {
+    "file": "expedition/skills/sweep.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheets: artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png",
+    "width": 376,
+    "height": 162,
+    "sha256": "58699d5a23e82610e28ead6ec9fe84e62c76322cab7ce61e756cf323b17141b8"
+  },
+  {
+    "file": "expedition/skills/sword.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheets: artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png",
+    "width": 376,
+    "height": 162,
+    "sha256": "eae455f592fee31750debf097d79c33c81c0267254b47bbc2a6d04579b708dac"
+  },
+  {
+    "file": "expedition/skills/toss.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheets: artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png",
+    "width": 376,
+    "height": 162,
+    "sha256": "9fd94591df823c9fd2343ab1f7fdb32403643907f2a129c3dc81584754fdf4b2"
+  },
+  {
+    "file": "expedition/skills/tower.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheets: artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png",
+    "width": 376,
+    "height": 162,
+    "sha256": "7df43c7a51d921ab2b0e6e1a0d2e66c93f21ca8220888accc1ef1b69ca090bac"
+  },
+  {
+    "file": "expedition/skills/turret.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheets: artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png",
+    "width": 376,
+    "height": 162,
+    "sha256": "60ce6350d8430a39701a9b9454b2f3e8128c691024cdf509376ffeef72375e61"
+  },
+  {
+    "file": "expedition/skills/twin.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheets: artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png",
+    "width": 376,
+    "height": 162,
+    "sha256": "d9f201d15bb9e154362548543c4e11a9ec92cc45e156138e084abd36b449f2d3"
+  },
+  {
+    "file": "expedition/skills/veil.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheets: artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png",
+    "width": 376,
+    "height": 162,
+    "sha256": "ad22b06b0f2bd0e83d3abfff64267ae001ff61c1ba24a9d851289723beb74ca1"
+  },
+  {
+    "file": "expedition/skills/venom.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheets: artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png",
+    "width": 376,
+    "height": 162,
+    "sha256": "87b6bcaccefc1595500ce92320d823c6df2970bf1f713a36acf4e582744c9403"
+  },
+  {
+    "file": "expedition/skills/volley.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheets: artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png",
+    "width": 376,
+    "height": 162,
+    "sha256": "5a34bd76e80b5daa9cd9297be1a9fc75ea7abbd3451c18ea4e09e71ac1485a80"
+  },
+  {
+    "file": "expedition/skills/wind.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheets: artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png",
+    "width": 376,
+    "height": 162,
+    "sha256": "3def16c8d6f054dc63fae40ef1dcbee67f6e980647376a13b37085358d54023b"
+  },
+  {
+    "file": "expedition/skills/wings.webp",
+    "source": "project-original image-generation artwork for the 秘塔远征 expedition (dedicated CC0-1.0; source sheets: artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png)",
+    "license": "CC0-1.0",
+    "derivedFrom": "artifacts/tower-combat/source/skillA.png, skillB.png, skillC.png",
+    "width": 376,
+    "height": 162,
+    "sha256": "e33e35bfc82aff1eff70145e2d165d4f21ab288e5a9431b3b73de00e05c78c10"
+  },
+  {
+    "file": "lobby-mark.svg",
+    "source": "original vector artwork for the OnlineBGClient lobby mark and favicon (project-original, dedicated CC0-1.0)",
+    "license": "CC0-1.0",
+    "width": 64,
+    "height": 64,
+    "sha256": "1bd46ea1c33e5166814d3e880df234838135b3306fcf975c5eae5be8d231d657"
+  },
+  {
+    "file": "lobby/arcade.svg",
+    "source": "original vector artwork for the OnlineBGClient game library card (project-original, dedicated CC0-1.0)",
+    "license": "CC0-1.0",
+    "width": 320,
+    "height": 180,
+    "sha256": "7386fb64b79600fc4b2b122f258c6e596c40103d7822a3a4e6751ff1d7de98a2"
+  },
+  {
+    "file": "lobby/ccbs.svg",
+    "source": "original vector artwork for the OnlineBGClient game library card (project-original, dedicated CC0-1.0)",
+    "license": "CC0-1.0",
+    "width": 320,
+    "height": 180,
+    "sha256": "045f09f495b7da791499baca528747bc4d0d19f2278f987891508d1fd3296419"
+  },
+  {
+    "file": "lobby/ddz.svg",
+    "source": "original vector artwork for the OnlineBGClient game library card (project-original, dedicated CC0-1.0)",
+    "license": "CC0-1.0",
+    "width": 320,
+    "height": 180,
+    "sha256": "fd177529175f0c7b4cd3e22a8fc4237dbef3603095fce39cd5311ebba36f37cb"
+  },
+  {
+    "file": "lobby/dominion.svg",
+    "source": "original vector artwork for the OnlineBGClient game library card (project-original, dedicated CC0-1.0)",
+    "license": "CC0-1.0",
+    "width": 320,
+    "height": 180,
+    "sha256": "a3cb827b52ed602bed3a89de884b279ad4a63afeb23806cad79544d4e2ae3e0b"
+  },
+  {
+    "file": "lobby/drawguess.svg",
+    "source": "original vector artwork for the OnlineBGClient game library card (project-original, dedicated CC0-1.0)",
+    "license": "CC0-1.0",
+    "width": 320,
+    "height": 180,
+    "sha256": "a6e3858a2413dad9be22118c2e0a8ebc5854f6353e53462711251a3a372e8fe1"
+  },
+  {
+    "file": "lobby/dy.svg",
+    "source": "original vector artwork for the OnlineBGClient game library card (project-original, dedicated CC0-1.0)",
+    "license": "CC0-1.0",
+    "width": 320,
+    "height": 180,
+    "sha256": "dd398ad0152cbed444eb4df209eb9f2e619ca640ce87c9172e1287c035c0e881"
+  },
+  {
+    "file": "lobby/expedition.svg",
+    "source": "original vector artwork for the OnlineBGClient game library card (project-original, dedicated CC0-1.0)",
+    "license": "CC0-1.0",
+    "width": 320,
+    "height": 180,
+    "sha256": "0bec2a32d434478d4f2244576d773dfd798c1b1ecafbccdba4e5cf0ef7c79830"
+  },
+  {
+    "file": "lobby/fxq.svg",
+    "source": "original vector artwork for the OnlineBGClient game library card (project-original, dedicated CC0-1.0)",
+    "license": "CC0-1.0",
+    "width": 320,
+    "height": 180,
+    "sha256": "f829365f03ce6b6efb8e6c634d16f49c286c3cbf5782e4aae9ad925769a869fe"
+  },
+  {
+    "file": "lobby/golf.svg",
+    "source": "original vector artwork for the OnlineBGClient game library card (project-original, dedicated CC0-1.0)",
+    "license": "CC0-1.0",
+    "width": 320,
+    "height": 180,
+    "sha256": "8c72b88766082bd28f0a88e135b62e1db5fa6d04c2b8e3eb73264abf57d0200c"
+  },
+  {
+    "file": "lobby/graphwar.svg",
+    "source": "original vector artwork for the OnlineBGClient game library card (project-original, dedicated CC0-1.0)",
+    "license": "CC0-1.0",
+    "width": 320,
+    "height": 180,
+    "sha256": "fee1dc55c566db5ffb6648a16b1477ff9c4f9adbc15fe121af1487e3523c9801"
+  },
+  {
+    "file": "lobby/ktd.svg",
+    "source": "original vector artwork for the OnlineBGClient game library card (project-original, dedicated CC0-1.0)",
+    "license": "CC0-1.0",
+    "width": 320,
+    "height": 180,
+    "sha256": "e72dcc39295f431a54fabd05e57ac4ce9ecb089f599c082eff54227b344825c1"
+  },
+  {
+    "file": "lobby/pool.svg",
+    "source": "original vector artwork for the OnlineBGClient game library card (project-original, dedicated CC0-1.0)",
+    "license": "CC0-1.0",
+    "width": 320,
+    "height": 180,
+    "sha256": "2714b46ce6a42bb790b401f57e214a868941c7158cee2ad17c6f98921b8ca252"
+  },
+  {
+    "file": "lobby/sgs.svg",
+    "source": "original vector artwork for the OnlineBGClient game library card (project-original, dedicated CC0-1.0)",
+    "license": "CC0-1.0",
+    "width": 320,
+    "height": 180,
+    "sha256": "2292ed89e8c06bdb041ef94e8ddfca503429c0ee1d8a5ea3cac4c2df69f9d245"
+  },
+  {
+    "file": "lobby/tq.svg",
+    "source": "original vector artwork for the OnlineBGClient game library card (project-original, dedicated CC0-1.0)",
+    "license": "CC0-1.0",
+    "width": 320,
+    "height": 180,
+    "sha256": "66dd97641912a23d28867fa00a68c895838d23bd1a2e1814b6d744d58fd9fc2b"
+  },
+  {
+    "file": "table/year-print/back.svg",
+    "source": "original vector artwork for the DDZ year-print card back (project-original, dedicated CC0-1.0)",
+    "license": "CC0-1.0",
+    "width": 200,
+    "height": 284,
+    "sha256": "2eab73710deee33e0e36589978e915d808952d5792cba12d9310acf7c6c68572"
+  },
+  {
+    "file": "table/year-print/deck.svg",
+    "source": "original vector artwork for the DDZ year-print cardsheet (project-original, dedicated CC0-1.0)",
+    "license": "CC0-1.0",
+    "width": 1536,
+    "height": 807,
+    "sha256": "6d874e55d1e3b9dbde2824bf891e061650fdcd981fa323bd06d1ca27ce3f9694"
+  },
+  {
+    "file": "table/year-print/farmer.webp",
+    "source": "project-original image-generation artwork for the DDZ year-print farmer portrait (dedicated CC0-1.0)",
+    "license": "CC0-1.0",
+    "width": 384,
+    "height": 384,
+    "sha256": "d6da5ade5458656addb809d7c3109d59023b95bf5223f27177141d78c6e4ec6c"
+  },
+  {
+    "file": "table/year-print/landlord.webp",
+    "source": "project-original image-generation artwork for the DDZ year-print landlord portrait (dedicated CC0-1.0)",
+    "license": "CC0-1.0",
+    "width": 384,
+    "height": 384,
+    "sha256": "46053ffcd66da4957765cee950746de023095f088a46537c6380d6211c180d4f"
   }
 ]

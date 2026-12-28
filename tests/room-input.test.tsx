@@ -115,7 +115,7 @@ it("keeps joining and creating mutually exclusive and retains invitation input",
         )!
         .props.onClick(),
     );
-  click("跨网络联机");
+  click("加入好友");
   expect(
     tree.root.findByProps({ className: "game-library" }).props.hidden,
   ).not.toBe(true);
@@ -129,7 +129,7 @@ it("keeps joining and creating mutually exclusive and retains invitation input",
       target: { value: "https://example.test/?room=abc" },
     }),
   );
-  click("创建房间", "tab");
+  click("联机开房");
   expect(tree.root.findAllByProps({ className: "game-library" })).toHaveLength(
     1,
   );
@@ -138,12 +138,59 @@ it("keeps joining and creating mutually exclusive and retains invitation input",
       .findAllByType("input")
       .some((input) => input.props["aria-label"] === "邀请链接"),
   ).toBe(false);
-  click("加入", "tab");
+  click("加入好友");
   expect(
     tree.root
       .findAllByType("input")
       .some((input) => input.props.value === "https://example.test/?room=abc"),
   ).toBe(true);
+  act(() => tree.unmount());
+});
+
+it("联机开房继承刚选的游戏并显示人数摘要", () => {
+  vi.stubGlobal("window", { clearTimeout, setTimeout });
+  vi.stubGlobal("HTMLFormElement", class {});
+  vi.stubGlobal("localStorage", { getItem: () => null });
+  const onCreate = vi.fn();
+  let tree!: ReturnType<typeof create>;
+  act(() => {
+    tree = create(
+      <Lobby
+        service="http://localhost:8787"
+        initialRoom=""
+        busy={false}
+        onCreate={onCreate}
+        onJoin={() => {}}
+        preferences={defaultPreferences}
+        onPreferencesChange={() => {}}
+      />,
+    );
+  });
+  act(() =>
+    tree.root
+      .findAllByType("button")
+      .find((button) => button.props["aria-label"] === "选择麻将")!
+      .props.onClick(),
+  );
+  expect(JSON.stringify(tree.toJSON())).toContain("1 位真人 + 3 位 AI");
+  act(() =>
+    tree.root
+      .findAllByType("button")
+      .find((button) => button.props.children === "联机开房")!
+      .props.onClick(),
+  );
+  expect(
+    tree.root.findByProps({ className: "game-library" }).props["aria-disabled"],
+  ).toBe(false);
+  expect(JSON.stringify(tree.toJSON())).toContain("麻将");
+  act(() =>
+    tree.root
+      .findAllByType("button")
+      .find((button) => button.props["data-button-variant"] === "primary")!
+      .props.onClick(),
+  );
+  expect(onCreate.mock.calls[0][0].kind).toBe("scmj");
+  expect(onCreate.mock.calls[0][2]).toBe("network");
   act(() => tree.unmount());
 });
 it("从大厅直接进入远征与麻将的侧栏玩法选项，不再经过开局弹窗", () => {
@@ -236,16 +283,7 @@ it("uses the spectator-style host-only switch and a continuous AI interval slide
   act(() =>
     tree.root
       .findAllByType("button")
-      .find((button) => button.props.children === "跨网络联机")!
-      .props.onClick(),
-  );
-  act(() =>
-    tree.root
-      .findAllByType("button")
-      .find(
-        (button) =>
-          button.props.role === "tab" && button.props.children === "创建房间",
-      )!
+      .find((button) => button.props.children === "联机开房")!
       .props.onClick(),
   );
   const hostOnly = tree.root
@@ -285,7 +323,7 @@ it("retains the game library across mode changes and creates with settings-owned
   act(() =>
     tree.root
       .findAllByType("button")
-      .find((button) => button.props.children === "跨网络联机")!
+      .find((button) => button.props.children === "加入好友")!
       .props.onClick(),
   );
   expect(tree.root.findByProps({ className: "game-library" })).toBe(library);
@@ -294,10 +332,7 @@ it("retains the game library across mode changes and creates with settings-owned
   act(() =>
     tree.root
       .findAllByType("button")
-      .find(
-        (button) =>
-          button.props.role === "tab" && button.props.children === "创建房间",
-      )!
+      .find((button) => button.props.children === "联机开房")!
       .props.onClick(),
   );
   expect(library.props["aria-disabled"]).toBe(false);

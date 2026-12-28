@@ -97,6 +97,15 @@ it("keeps the system formula keyboard and shows the full shot log", () => {
   expect(formula).toContain("insertMultiply");
   expect(formula).toContain("\\times ");
   expect(formula).toContain("inlineShortcuts = {}");
+  expect(formula).toContain("∗");
+  const append = formula.indexOf("host.current.appendChild(element)");
+  expect(append).toBeGreaterThan(-1);
+  expect(formula.indexOf("element.inlineShortcuts = {}")).toBeGreaterThan(
+    append,
+  );
+  expect(
+    formula.indexOf("element.setValue(latest.current.value"),
+  ).toBeGreaterThan(append);
   expect(formula).not.toContain("mathVirtualKeyboard");
   expect(formula).not.toContain("scrollIntoView");
 });

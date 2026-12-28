@@ -1,0 +1,304 @@
+/* The atlas keeps the upstream 116 × 159 face boxes and sprite offsets.
+   Keep both rank and suit within the exposed 48 × 58 corner. */
+:is(.mobile-shell .original-game, .original-game[data-ddz-print-preview]) {
+  &[data-game="ddz"][data-ddz-art] .ddz-poker:not(.ddz-poker-0) {
+    background-image: url("/art/table/year-print/deck.svg");
+  }
+  &[data-game="ddz"][data-ddz-art] .ddz-poker.ddz-poker-0 {
+    background-image: url("/art/table/year-print/back.svg");
+    background-position: center;
+    background-size: 100% 100%;
+  }
+  &[data-game="ddz"][data-ddz-art]
+    .ddz-poker:not(.ddz-poker-0)::before {
+    background: none;
+    box-shadow: none;
+  }
+}
+.original-game[data-ddz-art="portraits"] {
+  --ddz-owner-print: url("/art/table/year-print/landlord.webp");
+  --ddz-partner-print: url("/art/table/year-print/farmer.webp");
+  --ddz-print-size: clamp(62px, 8vw, 112px);
+}
+.original-game[data-ddz-art="portraits"][data-ddz-left="landlord"]
+  .justify-around
+  > .h-20:first-child,
+.original-game[data-ddz-art="portraits"][data-ddz-right="landlord"]
+  .justify-around
+  > .h-20:nth-child(2),
+.original-game[data-ddz-art="portraits"][data-ddz-self="landlord"]
+  .mt-4.justify-center
+  > .h-20,
+.original-game[data-ddz-art="portraits"][data-ddz-result="landlord"]
+  .table-hand-region {
+  --ddz-person: var(--ddz-owner-print);
+}
+.original-game[data-ddz-art="portraits"][data-ddz-left="farmer"]
+  .justify-around
+  > .h-20:first-child,
+.original-game[data-ddz-art="portraits"][data-ddz-right="farmer"]
+  .justify-around
+  > .h-20:nth-child(2),
+.original-game[data-ddz-art="portraits"][data-ddz-self="farmer"]
+  .mt-4.justify-center
+  > .h-20,
+.original-game[data-ddz-art="portraits"][data-ddz-result="farmer"]
+  .table-hand-region {
+  --ddz-person: var(--ddz-partner-print);
+}
+.original-game[data-ddz-art="portraits"]:is(
+    [data-ddz-phase="play"],
+    [data-ddz-phase="finish"]
+  )
+  .flex.items-center.h-20::before {
+  border: none;
+  width: var(--ddz-print-size);
+  height: var(--ddz-print-size);
+  top: auto;
+  bottom: 0;
+  left: auto;
+  right: calc(100% + 5px);
+  background: var(--ddz-person) center / contain no-repeat;
+  filter: drop-shadow(0 4px 3px rgb(26 8 5 / 38%));
+}
+.original-game[data-ddz-art="portraits"][data-ddz-phase]
+  .justify-around
+  > .flex.items-center.h-20:first-child::before {
+  left: calc(100% + 5px);
+  right: auto;
+}
+.original-game[data-ddz-art="portraits"][data-ddz-turn="left"]
+  .justify-around
+  > .h-20:first-child,
+.original-game[data-ddz-art="portraits"][data-ddz-turn="right"]
+  .justify-around
+  > .h-20:nth-child(2),
+.original-game[data-ddz-art="portraits"][data-ddz-turn="self"]
+  .mt-4.justify-center
+  > .h-20 {
+  outline: 2px solid rgb(255 208 109);
+  outline-offset: 2px;
+}
+.original-game[data-ddz-art="portraits"][data-ddz-result]
+  .table-hand-region
+  > .text-xl::before {
+  content: "";
+  position: absolute;
+  width: 68px;
+  height: 68px;
+  right: calc(100% + 18px);
+  top: 50%;
+  translate: 0 -50%;
+  background: var(--ddz-person) center / contain no-repeat;
+  pointer-events: none;
+}
+@media (max-width: 900px), (max-height: 520px) {
+  .original-game[data-ddz-art="portraits"] {
+    --ddz-print-size: 54px;
+  }
+}
+@media (max-width: 640px) {
+  .original-game[data-ddz-art="portraits"] {
+    --ddz-print-size: 0px;
+  }
+}
+
+/* Face the other seats, keeping personal avatars and hit areas intact. */
+.original-game[data-ddz-art="portraits"][data-ddz-left="farmer"]
+  .justify-around
+  > .h-20:first-child::before,
+.original-game[data-ddz-art="portraits"][data-ddz-right="landlord"]
+  .justify-around
+  > .h-20:nth-child(2)::before {
+  scale: -1 1;
+}
+:root[data-mobile-orientation="landscape"]
+  .mobile-shell
+  .original-game[data-ddz-art="portraits"]:is(
+    [data-ddz-phase="play"],
+    [data-ddz-phase="finish"]
+  )
+  .justify-around
+  > .flex.items-center.h-20::before {
+  display: block;
+  width: 36px;
+  height: 36px;
+  top: 50%;
+  bottom: auto;
+  translate: 0 -50%;
+}
+
+/* A short desktop window has a mouse, so it never enters mobile-shell. */
+@media (max-height: 520px) {
+  .original-game[data-ddz-art="portraits"][data-ddz-result]
+    .table-hand-region > .text-xl::before {
+    width: 38px;
+    height: 38px;
+    right: calc(100% + 5px);
+  }
+  .app-shell:not(.mobile-shell) .original-game[data-game="ddz"][data-ddz-art] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    padding: 6px 10px;
+    gap: 2px;
+    & > .ddz-poker-list.mx-auto.mb-4 {
+      position: absolute;
+      top: 7px;
+      left: 50%;
+      translate: -50% 0;
+      zoom: 0.72;
+      margin: 0;
+      z-index: 1;
+    }
+    & > div:not([class]) {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    & > div:not([class]) > .flex.justify-around {
+      display: flex;
+      justify-content: space-between;
+      zoom: 0.77;
+    }
+    & > div:not([class]) > .mt-2 {
+      padding: 0 0 6px;
+      gap: 0;
+      zoom: 0.75;
+    }
+    & > .table-hand-region {
+      padding: 4px 8px;
+      gap: 2px;
+      & > .ddz-poker-list {
+        zoom: 0.72;
+      }
+      & > .mx-4.flex.justify-center {
+        min-height: 32px;
+        & > button {
+          height: 32px;
+        }
+      }
+    }
+  }
+}
+
+/* Leave the rematch and replay controls accessible on short screens. */
+@media (max-height: 520px) and (orientation: landscape) {
+  body:has(.original-game[data-ddz-art][data-ddz-result]) .achievement-toasts {
+    inset: calc(6px + env(safe-area-inset-top)) auto auto 50%;
+    translate: -50% 0;
+    width: max-content;
+    max-width: 44vw;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px;
+
+    & .achievement-toast {
+      gap: 4px;
+      width: auto;
+      padding: 4px 8px;
+      border-radius: 9px;
+    }
+    & .achievement-toast-symbol {
+      width: 22px;
+      height: 22px;
+      font-size: 14px;
+    }
+    & .achievement-toast-copy small {
+      display: none;
+    }
+  }
+}
+
+/* The native sprite is 116 × 159. Extend below its fixed top-left anchor
+   so the rank grid and z-order still match the touch selection algorithm. */
+:is(.mobile-shell .original-game, .original-game[data-ddz-print-preview])[data-game="ddz"][data-ddz-art] .ddz-my-poker {
+  scale: 1 1.065;
+}
+:is(.mobile-shell .original-game, .original-game[data-ddz-print-preview])[data-game="ddz"][data-ddz-art] .table-hand-region > .ddz-poker-list {
+  margin-bottom: 5px;
+}
+:root[data-mobile-orientation="landscape"]
+  .mobile-shell
+  .original-game[data-game="ddz"][data-ddz-enhanced="true"][data-ddz-art]
+  > .table-hand-region
+  > .ddz-poker-list {
+  zoom: 0.94;
+  @media (max-height: 400px) {
+    zoom: 0.78;
+  }
+  margin-bottom: 5px;
+}
+
+.original-game[data-game="ddz"] .ddz-hand-feedback {
+  position: absolute;
+  inset: 4px 10px auto auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  z-index: 7;
+  color: var(--ddz-gold-bright);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.ddz-hand-feedback[data-invalid] span { color: rgb(255 196 166); }
+.original-game[data-game="ddz"] .ddz-hand-feedback button {
+  background: rgb(255 231 181 / 10%);
+  color: rgb(255 230 171);
+  border: 1px solid rgb(255 220 149 / 24%);
+  border-radius: 7px;
+  min-height: 30px;
+  font: inherit;
+  padding: 3px 9px;
+}
+.original-game[data-game="ddz"] .ddz-hand-feedback button:hover { background: rgb(255 231 181 / 21%); }
+.original-game[data-game="ddz"] .ddz-hand-feedback[hidden],
+.ddz-hand-feedback button[hidden] { display:none; }
+@media (hover:hover) {
+  .original-game[data-game="ddz"][data-ddz-enhanced] .table-hand-region:has(.ddz-hand-feedback) .ddz-my-poker:not([aria-pressed="true"]):is(:hover,:active) {
+    translate: 0;
+  }
+  .original-game[data-game="ddz"][data-ddz-enhanced] .ddz-poker-list .ddz-my-poker[data-same-rank]:not([aria-pressed="true"]) {
+    box-shadow: inset 0 0 0 4px rgb(233 164 62), 0 4px 10px rgb(23 5 4 / 33%);
+  }
+}
+@media (max-width: 900px) {
+  .original-game[data-game="ddz"] .ddz-hand-feedback { font-size: 11px; gap: 4px; right:4px; }
+}
+.original-game[data-game="ddz"][data-ddz-enhanced] > .table-hand-region[data-selecting] > .ddz-poker-list .ddz-my-poker[aria-pressed] {
+  translate: 0;
+  transition-property: filter, box-shadow;
+}
+.original-game[data-game="ddz"][data-ddz-enhanced] .ddz-my-poker[aria-pressed="true"] {
+  outline: 4px solid rgb(255 196 100);
+  outline-offset: -4px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .original-game[data-game="ddz"]:not([data-game-motion="reduced"]) .ddz-hand-feedback:not([hidden]) {
+    animation: ddz-feedback-in 135ms var(--ease-standard);
+  }
+}
+@keyframes ddz-feedback-in {
+  from { opacity: .45; translate: 0 3px; }
+  to { opacity: 1; translate: 0; }
+}
+
+/* Only suppress the duplicate action when the shared rematch bar is present. */
+.app-shell:not(.mobile-shell) .playing-room:has(.finish-banner [data-round-desktop])
+  .original-game[data-game="ddz"][data-ddz-result] > .table-hand-region > .text-center.mt-4 {
+  display: none;
+}
+
+/* On shorter tables reserve separate rows for the exposed hands and last trick. */
+@media (min-width: 900px) and (max-height: 780px) {
+  .app-shell:not(.mobile-shell) .original-game[data-game="ddz"][data-ddz-result] {
+    padding-block: 12px;
+    & > .ddz-poker-list.mx-auto.mb-4 {margin: 0 auto 25px; zoom: 1;}
+    & > div:not([class]) > .mt-2 {gap: 5px; padding-block: 4px;}
+    & > div:not([class]) > .mt-2 .ddz-poker-list {zoom: 1;}
+    & > .table-hand-region:has(> .text-center.text-xl) {padding-block: 10px;}
+    & .table-hand-region > .text-xl::before {width: 50px; height: 50px;}
+  }
+}

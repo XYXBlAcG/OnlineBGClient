@@ -6,7 +6,7 @@ function unoWinner(state: Extract<GameState, { kind: "uno" }>, actor: number) {
   const view = state.view;
   return view.teamMode
     ? view.teamWinner === view.teams?.[actor]
-    : view.isEnd && (view.playerFinish[actor] ?? 0) > 0;
+    : view.isEnd && view.playerFinish[actor] === 1;
 }
 
 export function gameWinner(state: GameState, actor: number): boolean {

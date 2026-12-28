@@ -11,6 +11,7 @@ export const MINE_DEPTH = 0.86;
 export const PIVOT_Y = 0.1 * MINE_DEPTH;
 const MAX_LENGTH = 1.12;
 export const MAX_SWING = 80;
+export const SHOOT_SPEED = 1.45;
 export const SWING_SPEED = 58;
 export const MINER_STEP_MS = 120;
 

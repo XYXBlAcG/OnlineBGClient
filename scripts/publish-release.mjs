@@ -90,6 +90,7 @@ if (existing && !existing.draft) {
       )
         throw new Error("已发布文件与本次构建不同，拒绝覆盖");
     }
+    if (preview) await publishPreviewChannel(repo, sha);
     console.log(`Release ${tag} 已发布且文件一致`);
   } finally {
     await rm(directory, { recursive: true, force: true });

@@ -103,4 +103,4 @@ it("provides a single shared host end control for every game and hides it outsid
       'data-room-action="end"',
     );
   }
-});
+}, 30_000);

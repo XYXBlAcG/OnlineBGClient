@@ -12,7 +12,15 @@
   border: 1px solid var(--line);
   border-radius: 14px;
   background: var(--board-surface);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 4%),
+    0 10px 26px rgb(0 0 0 / 16%);
   touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+.golf-3d-host[data-golf-gesture] {
+  cursor: grabbing;
 }
 .golf-3d-canvas { display: block; width: 100%; height: 100%; }
 .golf-3d-loading {
@@ -25,6 +33,226 @@
   background: color-mix(in srgb, var(--board-surface) 76%, transparent);
 }
 .golf-3d-table .party-game-scores { max-height: 100%; }
+.golf-table.golf-3d-table.golf-immersive {
+  position: relative;
+  display: block;
+  flex: 1;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: var(--radius-panel);
+}
+.golf-immersive .golf-3d-host {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  border: 0;
+  border-radius: var(--radius-panel);
+  box-shadow: none;
+}
+.golf-immersive .party-game-head {
+  position: absolute;
+  z-index: 4;
+  inset: 0 0 auto 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 7px 8px 22px;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--canvas) 88%, transparent) 0,
+    color-mix(in srgb, var(--canvas) 58%, transparent) 58%,
+    transparent
+  );
+  pointer-events: none;
+}
+.golf-immersive .party-game-head > div {
+  pointer-events: auto;
+}
+.golf-immersive .party-game-head .golf-camera-hint {
+  display: none;
+}
+.golf-immersive .golf-controls {
+  position: absolute;
+  z-index: 4;
+  left: 8px;
+  right: 8px;
+  bottom: calc(8px + env(safe-area-inset-bottom));
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: 4px 8px;
+  padding: 5px 7px;
+  border-color: color-mix(in srgb, var(--line) 55%, transparent);
+  background: color-mix(in srgb, var(--canvas) 86%, transparent);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 22%);
+}
+.golf-immersive .golf-controls label {
+  gap: 3px;
+}
+.golf-immersive .golf-control-head {
+  gap: 4px;
+  font-size: 10.5px;
+}
+.golf-immersive .golf-control-head b {
+  font-size: 11px;
+}
+.golf-immersive .golf-controls > button {
+  min-height: 36px;
+  padding-inline: 12px;
+}
+.golf-3d-table.golf-immersive > .party-game-controls:not(.golf-controls) {
+  position: absolute;
+  z-index: 4;
+  left: 8px;
+  right: 8px;
+  bottom: calc(8px + env(safe-area-inset-bottom));
+  justify-content: center;
+  padding: 6px 8px;
+  border: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--canvas) 86%, transparent);
+}
+.golf-pull-meter {
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  bottom: calc(100% + 6px);
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--canvas) 88%, transparent);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 22%);
+  pointer-events: none;
+}
+.golf-pull-meter strong {
+  color: var(--accent);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+.golf-pull-meter small {
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 550;
+}
+.golf-pull-meter.is-cancelled {
+  border-color: color-mix(in srgb, var(--muted) 60%, transparent);
+}
+.golf-pull-meter.is-cancelled strong {
+  color: var(--muted);
+}
+.golf-drag-demo {
+  position: absolute;
+  z-index: 3;
+  inline-size: 0;
+  block-size: 0;
+  pointer-events: none;
+  color: var(--accent);
+}
+.golf-drag-demo-track {
+  position: absolute;
+  left: 8px;
+  top: -1px;
+  width: 46px;
+  height: 2px;
+  transform-origin: 0 50%;
+  background: repeating-linear-gradient(
+    to right,
+    var(--accent) 0 6px,
+    transparent 6px 11px
+  );
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 45%));
+}
+.golf-drag-demo-track::after {
+  content: "";
+  position: absolute;
+  right: -1px;
+  top: -3px;
+  width: 7px;
+  height: 7px;
+  border-top: 2px solid var(--accent);
+  border-right: 2px solid var(--accent);
+  transform: rotate(45deg);
+}
+.golf-drag-demo-dot {
+  position: absolute;
+  left: -2px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  margin-top: -3.5px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--canvas) 70%, transparent);
+  animation: golf-drag-demo 1.7s ease-out infinite;
+}
+.golf-drag-demo-label {
+  position: absolute;
+  left: 0;
+  top: -34px;
+  transform: translateX(-50%);
+  padding: 2px 8px;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--canvas) 84%, transparent);
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.4;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 22%);
+}
+@keyframes golf-drag-demo {
+  0% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  55% {
+    transform: translateX(40px);
+    opacity: 1;
+  }
+  72% {
+    transform: translateX(40px);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(40px);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .golf-drag-demo-dot {
+    animation: none;
+    transform: translateX(22px);
+    opacity: 1;
+  }
+}
+.original-game[data-game-motion="reduced"] .golf-drag-demo-dot {
+  animation: none;
+  transform: translateX(22px);
+  opacity: 1;
+}
+.mobile-shell .original-game[data-game="golf"] {
+  min-height: 0;
+  flex: 1;
+}
+.mobile-shell .original-game[data-game="golf"] .golf-3d-table.golf-immersive {
+  flex: 1;
+  min-height: 0;
+}
 @media (max-width: 900px) {
   .golf-3d-host { min-height: 210px; }
 }

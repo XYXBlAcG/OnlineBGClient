@@ -65,6 +65,11 @@
   gap: 4px;
 }
 
+.word-sources > button:active:not(:disabled) {
+  background: var(--action-primary);
+  color: var(--action-foreground);
+}
+
 .word-filters input, .word-editor input {
   min-width: 0;
   width: 100%;
@@ -194,5 +199,40 @@
   .word-workspace[data-editing="true"] .word-filters,
   .word-workspace[data-editing="true"] .word-results {
     display: none;
+  }
+}
+
+@media (width > 760px) {
+  :is(.drawing-libraries, .word-workspace) button[aria-pressed="true"][data-button-variant="primary"] {
+    background: var(--action-primary);
+    color: var(--action-foreground);
+  }
+  .drawing-libraries .fayu-actions button,
+  .word-workspace .word-sources button {
+    padding: 6px 12px;
+    min-height: 34px;
+  }
+  .drawing-libraries .fayu-actions button { min-width: 68px; }
+  .word-workspace :is(.word-filters,.word-editor) :is(input,textarea,.ui-select) {
+    background: var(--surface);
+    min-height: 34px;
+  }
+  .word-workspace .word-filters { gap: 8px; }
+  .word-workspace .word-rows { grid-auto-rows: max-content; }
+  .settings-body .word-workspace .word-rows {
+    max-height: clamp(150px, calc(min(760px, 100dvh - 48px) - 500px), 260px);
+  }
+  .word-workspace .word-rows li { border-bottom: 1px solid var(--line); }
+  .word-workspace .word-rows li:has(button:hover) { background: var(--field); }
+  .word-workspace .word-rows .word-row-target { background: transparent; }
+  .word-workspace .word-pagination { justify-content: center; gap: 14px; }
+  .word-workspace .word-pagination span { font-variant-numeric: tabular-nums; }
+  .word-workspace .word-export summary { min-height: 32px; }
+  .word-workspace .word-toolbar > .word-export { margin-left: auto; }
+  .word-workspace .word-list-tools > button { font-size: var(--font-size-aux); }
+  @container (min-width: 30rem) and (max-width: 40rem) {
+    .word-filters:has([aria-label="词性筛选"]) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
   }
 }

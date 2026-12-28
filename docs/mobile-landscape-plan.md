@@ -14,13 +14,14 @@
 
 ## 原生壳横屏
 
-原生本地牌桌使用 `.native-table-shell`：隐藏 Web 顶栏、房间导航和游戏状态行，牌桌全屏，手牌贴底。原生联机房间使用 `.native-room-shell`：隐藏重复的 Web 顶栏，保留房间工具栏和右下角 Web 聊天按钮，原生导航只保留返回。两者共用 [安全区与手牌规则](../src/client/ui/native-table.css)。
+原生本地牌桌使用 `.native-table-shell`：隐藏 Web 头部、房间导航与状态芯片，牌桌全屏，手牌贴底。原生联机房间使用 `.native-room-shell`：隐藏重复的 Web 顶栏，保留房间头部和右下角 Web 聊天按钮，原生导航只保留返回。两者共用 [安全区与手牌规则](../src/client/ui/native-table.css)。
 
 逐款审查入口：
 
 | 游戏 | 横屏布局 |
 | --- | --- |
-| UNO、斗地主、三国杀 | [mobile-landscape.css](../src/client/ui/mobile-landscape.css) |
+| UNO | [牌桌布局](../src/client/uno/uno-table.css) |
+| 斗地主、三国杀 | [mobile-landscape.css](../src/client/ui/mobile-landscape.css) |
 | 卡坦岛、璀璨宝石、毒药 | [mobile-landscape.css](../src/client/ui/mobile-landscape.css) |
 | 飞行棋、跳棋 | [mobile-landscape.css](../src/client/ui/mobile-landscape.css) |
 | 四川麻将 | [mobile-usability.css](../src/client/ui/mobile-usability.css)、[mahjong.css](../src/client/mahjong/mahjong.css) |

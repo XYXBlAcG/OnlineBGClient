@@ -122,9 +122,13 @@ export class CardGuides {
   constructor(runtime = new UpstreamRuntime()) {
     this.cards = runtime.load(8280);
   }
-  get(id: number): CardGuide | null {
+  typeOf(id: number): number | null {
     if (!Number.isInteger(id) || id < 0) return null;
-    const type = this.cards.e3(id);
+    return this.cards.e3(id);
+  }
+  get(id: number): CardGuide | null {
+    const type = this.typeOf(id);
+    if (type === null) return null;
     const row = explanations[type];
     if (!row) return null;
     const [timing, target, effect, response, example] = row;

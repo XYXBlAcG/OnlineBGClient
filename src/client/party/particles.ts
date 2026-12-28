@@ -83,6 +83,7 @@ export function samplePartyParticle(
   let x = tx,
     y = ty,
     scale = 1,
+    alphaScale = 1,
     visible = elapsed >= 0 && elapsed < duration;
   switch (appearance.pattern) {
     case "rain": {
@@ -99,9 +100,19 @@ export function samplePartyParticle(
           (full
             ? 48 + p.a * Math.max(0, width - 96)
             : tx + (p.a - 0.5) * Math.min(width * 0.65, 600)) +
-          (1 - q) * 80;
-        y = -70 + (height * 0.92 + 70) * q * q;
-        scale = 1 + (q > 0.85 ? (q - 0.85) * 2 : 0);
+          (1 - q) * 80 +
+          Math.sin(q * 5 + p.c * 6.28) * 16 * q;
+        y = -70 + (height * 0.92 + 70) * q ** 1.8;
+        scale =
+          1 +
+          (q > 0.85 ? (q - 0.85) * 2 : 0) +
+          Math.sin(q * Math.PI) * 0.12;
+        alphaScale =
+          q < 0.05
+            ? q / 0.05
+            : q > 0.88
+              ? Math.max(0, (1 - q) / 0.12)
+              : 1;
       } else {
         x = p.a * width + (1 - phase) * 60;
         y = -30 + (height + 60) * phase;
@@ -127,6 +138,7 @@ export function samplePartyParticle(
       x = tx + Math.cos(angle) * r;
       y = ty + Math.sin(angle) * r;
       scale = 1 - phase * 0.6;
+      alphaScale = 0.08 + 0.92 * Math.sin(phase * Math.PI);
       break;
     }
     case "bounce":
@@ -150,6 +162,7 @@ export function samplePartyParticle(
       y =
         height * p.b * (1 - q) + ty * q - Math.sin(q * Math.PI) * height * 0.2;
       scale = 1 + q * 1.5;
+      alphaScale = 0.08 + 0.92 * Math.sin(q * Math.PI);
       break;
     }
     case "waves":
@@ -164,6 +177,11 @@ export function samplePartyParticle(
     visible,
     size: (p.main ? 38 + p.b * 52 : 5 + p.b * 15) * scale * appearance.scale,
     rotation: t * (p.c - 0.5) * 4 + p.a * 6.28,
-    alpha: frame.fade * (p.main ? 1 : 0.4 + Math.sin(phase * Math.PI) * 0.5),
+    alpha:
+      frame.fade *
+      alphaScale *
+      (p.main
+        ? 1
+        : Math.sin(phase * Math.PI) * (0.5 + p.c * 0.5)),
   });
 }

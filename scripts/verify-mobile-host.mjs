@@ -1,8 +1,12 @@
 import {
+  applyRoomSetup,
   placeCatanBuilding,
   openRoomSetup,
+  clickRoomMenuOption,
+  roomChatButton,
   roomGame,
   readRoomId,
+  setLobbySeats,
 } from "./browser-controls.mjs";
 import { chromium, expect } from "@playwright/test";
 import { createServer, request } from "node:http";
@@ -119,38 +123,38 @@ try {
   }
   const [host, first, second] = pages;
   await host.goto(endpoint);
-  await choose(host, "真人人数", "2 人");
-  await choose(host, "总席位", "2 人");
+  await setLobbySeats(host, 2);
   await host.getByLabel("昵称", { exact: true }).fill("服务电脑");
-  await host.getByRole("button", { name: "跨网络联机", exact: true }).click();
-  await host.getByRole("tab", { name: "创建房间", exact: true }).click();
-  await host.getByLabel("仅启动服务，不参与游戏").check();
+  await host.getByRole("button", { name: "联机开房", exact: true }).click();
+  await host
+    .getByRole("switch", { name: "只旁观，不占游戏席位", exact: true })
+    .click();
   await host.getByRole("button", { name: "创建房间", exact: true }).click();
-  await expect(
-    host.getByRole("heading", { name: "服务运行中", exact: true }),
-  ).toBeVisible();
+  await expect(host.locator(".pregame-panel")).toBeVisible();
+  await expect(host.locator(".pregame-header")).toContainText("托管房间");
   await expect(host.locator(".original-game")).toHaveCount(0);
   const room = await readRoomId(host);
   for (const [index, page] of [first, second].entries()) {
     await page.goto(`${endpoint}/?room=${room}`);
     await page.getByLabel("昵称", { exact: true }).fill(`手机${index + 1}`);
-    await page
-      .getByRole("button", { name: "加入 / 恢复房间", exact: true })
-      .click();
+    await page.getByRole("button", { name: "加入房间", exact: true }).click();
   }
-  await expect(host.locator(".seat-row")).toHaveCount(2);
+  await expect(host.locator(".pregame-seat-card")).toHaveCount(2);
   await expect(
-    host.locator(".seat-row").filter({ hasText: "服务电脑" }),
+    host.locator(".pregame-seat-card").filter({ hasText: "服务电脑" }),
   ).toHaveCount(0);
   await second.getByRole("button", { name: "准备", exact: true }).click();
   await first.getByRole("button", { name: "开始对局", exact: true }).click();
   await expect(
     first.getByRole("button", { name: "我先出牌", exact: true }),
   ).toBeVisible();
+  await expect(host.locator(".pregame-panel")).toBeVisible();
+  await expect(host.locator(".pregame-header")).toContainText("托管房间");
+  await expect(host.locator(".original-game")).toHaveCount(0);
   await expect(
-    host.getByText("对局进行中 · 电脑不占席位", { exact: true }),
-  ).toBeVisible();
-  await host.getByRole("button", { name: "打开设置", exact: true }).click();
+    host.getByRole("button", { name: "我先出牌", exact: true }),
+  ).toHaveCount(0);
+  await clickRoomMenuOption(host, "打开设置");
   await host
     .getByRole("navigation", { name: "设置分组" })
     .getByRole("button", { name: "AI 计算", exact: true })
@@ -174,18 +178,26 @@ try {
       await new Promise((resolve) =>
         requestAnimationFrame(() => setTimeout(resolve, 0)),
       );
-      const bounds = document
-        .querySelector(".action-feedback")
-        .getBoundingClientRect();
+      const chip = document.querySelector(
+        '.table-status-chip[data-chrome-state="pending"]',
+      );
+      const bounds = chip?.getBoundingClientRect();
       return {
         visible:
-          bounds.height > 0 && bounds.bottom <= innerHeight && bounds.top >= 0,
+          !!bounds &&
+          bounds.height > 0 &&
+          bounds.bottom <= innerHeight &&
+          bounds.top >= 0 &&
+          bounds.left >= 0 &&
+          bounds.right <= innerWidth,
         elapsed: performance.now() - start,
         busy: document.querySelector(".game-stage").getAttribute("aria-busy"),
+        text: chip?.textContent?.trim(),
       };
     });
   expect(feedback.busy).toBe("true");
   expect(feedback.visible).toBe(true);
+  expect(feedback.text).toBe("动作已发送，等待服务器确认…");
   expect(feedback.elapsed).toBeLessThan(120);
   await expect(first.locator(".game-stage")).toHaveAttribute(
     "aria-busy",
@@ -207,12 +219,11 @@ try {
       return window.originalClone(...args);
     };
   });
-  await second.getByRole("button", { name: /^聊天/ }).click();
+  await roomChatButton(second).click();
   await second.getByLabel("消息", { exact: true }).fill("聊天不重算牌桌");
   await second.getByRole("button", { name: "发送", exact: true }).click();
-  await expect(
-    first.getByRole("button", { name: "聊天 · 1", exact: true }),
-  ).toBeVisible();
+  await expect(roomChatButton(first)).toHaveAccessibleName("聊天 · 1");
+  await expect(roomChatButton(first)).toBeVisible();
   const gameClonesOnChat = await first.evaluate(() => window.gameClones);
   expect(gameClonesOnChat).toBe(0);
   await second
@@ -221,12 +232,11 @@ try {
   await first.evaluate(() => {
     window.structuredClone = window.originalClone;
   });
-  await openRoomSetup(first);
+  const setup = await openRoomSetup(first);
   await choose(first, "下一局游戏", "卡坦岛");
-  await first.getByRole("button", { name: "应用", exact: true }).click();
-  await first.getByRole("button", { name: "应用配置", exact: true }).click();
+  await applyRoomSetup(first, setup);
   await expect(roomGame(second)).toContainText("卡坦岛");
-  await expect(first.locator(".seat-row")).toHaveCount(2);
+  await expect(first.locator(".pregame-seat-card")).toHaveCount(2);
   await second.getByRole("button", { name: "准备", exact: true }).click();
   await first.getByRole("button", { name: "开始对局", exact: true }).click();
   for (const actor of [0, 0, 1, 1, 1, 1, 0, 0]) {

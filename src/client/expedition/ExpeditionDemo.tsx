@@ -182,7 +182,6 @@ export function ExpeditionDemo() {
             <span>✧</span>
             <div>
               <strong>秘塔远征</strong>
-              <small>本地双角色 · 三场连续战斗</small>
             </div>
           </div>
           <div className="exp-toolbar-actions">
@@ -196,7 +195,7 @@ export function ExpeditionDemo() {
         </header>
         <section className="exp-runbar">
           <div className="exp-location">
-            <small>裂隙遗迹 / {state.encounter + 1} · 3</small>
+            <small>第 {state.encounter + 1} 关，共 3 关</small>
             <h1>{encounters[state.encounter].name}</h1>
           </div>
           <div className="exp-demo-route" aria-label="冒险进度">
@@ -226,7 +225,6 @@ export function ExpeditionDemo() {
                     ? "冒险通关"
                     : "冒险结束"}
             </strong>
-            <small>队伍结束行动后，敌人行动</small>
           </div>
         </section>
         <div className="exp-battle-area">
@@ -247,8 +245,8 @@ export function ExpeditionDemo() {
               <span>{state.phase === "won" ? "✧" : "◇"}</span>
               <h2>{state.phase === "won" ? "守门者已倒下" : "远征暂告终结"}</h2>
               <p>
-                {state.metrics.battlesWon} / 3 场胜利 · {state.metrics.rounds}{" "}
-                回合 · 实际承伤 {state.metrics.healthLost}
+                {state.metrics.battlesWon} / 3 场胜利，{state.metrics.rounds}{" "}
+                回合，实际承伤 {state.metrics.healthLost}
               </p>
               <button className="primary-button" onClick={reset}>
                 同种子再来一局
@@ -263,7 +261,7 @@ export function ExpeditionDemo() {
                 {state.heroes.map((h, index) => (
                   <div key={index}>
                     <strong>
-                      {h.name} · {h.hp}/{h.maxHp} 生命
+                      {h.name}，{h.hp}/{h.maxHp} 生命
                     </strong>
                     {state.rewards[index] ? (
                       <p>✓ 已选择奖励</p>
@@ -336,9 +334,9 @@ export function ExpeditionDemo() {
           </div>
           <p>
             {card
-              ? `选中 ${definition(card).name} · 预览实际伤害 ${forecast}`
+              ? `选中 ${definition(card).name}，预览实际伤害 ${forecast}`
               : turn
-                ? `上一回合：伤害 ${turn.damage} · 吸收 ${turn.blocked} · 承伤 ${turn.healthLost}`
+                ? `上一回合：伤害 ${turn.damage}，吸收 ${turn.blocked}，承伤 ${turn.healthLost}`
                 : "击杀、格挡与治疗都按规则实际结算。"}
           </p>
         </section>
@@ -355,15 +353,14 @@ export function ExpeditionDemo() {
                   }}
                 >
                   {h.name}
-                  <span>{h.energy}ϟ</span>
+                  <span>{h.energy}</span>
                 </button>
               ))}
             </div>
             <div className="exp-hand-meta">
-              <span>
-                牌库 {hero.deck.length} · 弃牌 {hero.discard.length} · 消耗{" "}
-                {hero.exhaust.length}
-              </span>
+              <span>牌库 {hero.deck.length}</span>
+              <span>弃牌 {hero.discard.length}</span>
+              <span>消耗 {hero.exhaust.length}</span>
               <button
                 disabled={
                   automatic ||
@@ -382,7 +379,7 @@ export function ExpeditionDemo() {
                 onClick={() => ready && act(ready)}
                 disabled={!ready || automatic}
               >
-                {hero.ready ? "取消结束" : "结束行动"}
+                {hero.ready ? "取消结束" : "结束回合"}
                 <kbd>E</kbd>
               </button>
             </div>

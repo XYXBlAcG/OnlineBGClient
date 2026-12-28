@@ -4,35 +4,72 @@ import { createPortal } from "react-dom";
 import { bannerLifetime } from "../../domain/banner";
 import { interactionCatalogue, type ChatMessage } from "../../domain/social";
 import { usePresentation } from "../motion";
-import { effectMotion } from "../effect-motion";
+import { bannerEffectMotion } from "../effect-motion";
 import type { Preferences } from "../preferences";
 type BannerMessage = Extract<ChatMessage, { type: "banner" }>;
 type QueuedBanner = BannerMessage & { receivedAt: number };
 type BannerEffectDefinition =
   (typeof interactionCatalogue)[keyof typeof interactionCatalogue];
+const comboSlot = 1100;
 
 function BannerEffect({
   effect,
   motion,
+  duration,
+  slot,
 }: {
   effect: BannerEffectDefinition;
   motion: boolean;
+  duration: number;
+  slot: number;
 }) {
   const host = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const element = host.current;
     const emoji = element?.querySelector<HTMLElement>(".banner-effect-emoji");
+    const aura = element?.querySelector<HTMLElement>(".banner-effect-aura");
     if (!element || !emoji) return;
     if (!motion) {
       emoji.style.opacity = "1";
       return;
     }
-    const frames = effectMotion(effect.style, 0, 0, 14, 1.6, true);
+    const spread =
+      typeof window === "undefined"
+        ? 1
+        : Math.min(1, Math.max(0.55, window.innerWidth / 1100));
+    const frames = bannerEffectMotion(effect.style, duration, 1.25, spread);
     const main = emoji.animate(frames.body, {
       duration: frames.duration,
       easing: "linear",
       fill: "both",
     });
+    const auraAnimation = aura?.animate(
+      [
+        { opacity: 0, transform: "translate(-50%, -50%) scale(0.72)" },
+        {
+          opacity: 0.55,
+          offset: 0.14,
+          transform: "translate(-50%, -50%) scale(1)",
+        },
+        {
+          opacity: 0.34,
+          offset: 0.82,
+          transform: "translate(-50%, -50%) scale(1.06)",
+        },
+        { opacity: 0, transform: "translate(-50%, -50%) scale(1.14)" },
+      ],
+      { duration: frames.duration, easing: "ease-out", fill: "both" },
+    );
+    const ring = document.createElement("span");
+    ring.className = "banner-effect-ring";
+    element.insertBefore(ring, emoji);
+    const ringAnimation = ring.animate(frames.ring, {
+      duration: frames.ringDuration,
+      delay: frames.impactAt,
+      easing: "ease-out",
+      fill: "both",
+    });
+    ringAnimation.onfinish = () => ring.remove();
     const particles = frames.fragments.map((keyframes, index) => {
       const particle = document.createElement("span");
       particle.className = "banner-effect-particle";
@@ -53,7 +90,7 @@ function BannerEffect({
       element.append(particle);
       const animation = particle.animate(keyframes, {
         duration: frames.fragmentDuration,
-        delay: frames.impactAt + (index % 4) * 24,
+        delay: frames.impactAt + (index % 4) * frames.stagger,
         easing: "ease-out",
         fill: "both",
       });
@@ -62,19 +99,24 @@ function BannerEffect({
     });
     return () => {
       main.cancel();
+      auraAnimation?.cancel();
+      ringAnimation.cancel();
+      ring.remove();
       particles.forEach((particle) => {
         particle.getAnimations().forEach((animation) => animation.cancel());
         particle.remove();
       });
     };
-  }, [effect, motion]);
+  }, [effect, motion, duration, slot]);
   return (
     <div
       ref={host}
-      className="banner-effect"
+      className="banner-effect-stage"
       data-style={effect.style}
+      style={{ "--effect-color": effect.color } as React.CSSProperties}
       aria-hidden="true"
     >
+      <span className="banner-effect-aura" />
       <span className="banner-effect-emoji">
         <Emoji text={effect.emoji} />
       </span>
@@ -139,7 +181,7 @@ export function BannerLayer({
   const started = useMemo(() => Date.now(), [current?.sequence, room]);
   const duration = current ? bannerLifetime(current.banner) : 0;
   const deadline =
-    current?.banner.kind === "countdown" || current?.banner.kind === "combo"
+    current?.banner.kind === "countdown"
       ? current.time + duration - clock.server + clock.received
       : current
         ? started + duration
@@ -173,11 +215,20 @@ export function BannerLayer({
   }, []);
   if (!preferences.bannerDisplay || !current) return null;
   const banner = current.banner;
+  const comboElapsed =
+    banner.kind === "combo" ? Math.max(0, Date.now() - started) : 0;
   const comboIndex =
     banner.kind === "combo"
       ? Math.min(
           banner.effects.length - 1,
-          Math.max(0, Math.floor((now - current.time) / 1100)),
+          Math.max(0, Math.floor(comboElapsed / comboSlot)),
+        )
+      : 0;
+  const slotProgress =
+    banner.kind === "combo"
+      ? Math.max(
+          0,
+          Math.min(1, (comboElapsed - comboIndex * comboSlot) / comboSlot),
         )
       : 0;
   const effect =
@@ -208,6 +259,7 @@ export function BannerLayer({
                 "--banner-color": banner.color,
               }
             : {}),
+          ...(effect ? { "--effect-color": effect.color } : {}),
         } as React.CSSProperties
       }
       data-custom-color={"color" in banner && !!banner.color}
@@ -216,9 +268,10 @@ export function BannerLayer({
     >
       {effect ? (
         <BannerEffect
-          key={`${current.sequence}:${comboIndex}`}
           effect={effect}
           motion={motion}
+          duration={banner.kind === "combo" ? comboSlot : duration}
+          slot={banner.kind === "combo" ? comboIndex : 0}
         />
       ) : banner.kind === "countdown" ? (
         <>
@@ -239,7 +292,24 @@ export function BannerLayer({
           )}
         </>
       )}
-      <small>
+      {banner.kind === "combo" && (
+        <span className="banner-combo-dots" aria-hidden="true">
+          {banner.effects.map((_, index) => (
+            <span
+              key={index}
+              className="banner-combo-dot"
+              data-active={index === comboIndex || undefined}
+            >
+              {index === comboIndex && (
+                <span
+                  style={{ transform: `scaleX(${slotProgress})` }}
+                />
+              )}
+            </span>
+          ))}
+        </span>
+      )}
+      <small key={`${current.sequence}:${comboIndex}`}>
         {current.name}
         {effect ? ` · ${effect.name}` : ""}
       </small>

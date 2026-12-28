@@ -135,7 +135,7 @@ it("animates disclosure blocks and keeps expanded spacing consistent", () => {
 
 it("keeps the focused text field compact and vertically balanced", () => {
   const css = readFileSync("src/styles.css", "utf8");
-  expect(css).toContain("min-height: calc(46px * var(--ui-scale))");
+  expect(css).toContain("min-height: calc(42px * var(--ui-scale))");
   expect(css).toContain(
     "padding: calc(23px * var(--ui-scale)) 12px calc(1px * var(--ui-scale))",
   );

@@ -40,6 +40,7 @@ struct ShellGame: Decodable, Identifiable, Hashable {
     let category: String
     let ai: Bool
     let mobile: Bool
+    let team: Bool
     let fields: [ShellSetupField]
     let selections: [String: String]
     let seatRanges: [SeatRange]

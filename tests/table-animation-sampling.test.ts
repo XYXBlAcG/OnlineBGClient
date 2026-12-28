@@ -53,3 +53,44 @@ it("refreshes artwork and bounds together after layout settles without losing so
     vi.unstubAllGlobals();
   }
 });
+
+it.each([true, false])("only moves surviving UNO hand cards when the hand changes (%s)", (handChanged) => {
+  const animate = vi.fn(() => ({
+    finished: Promise.resolve(),
+    cancel() {},
+  }));
+  class UnoCard {
+    classList = { contains: (name: string) => name === "uno-print" };
+    offsetWidth = 50;
+    style = { opacity: "" };
+    animate = animate;
+  }
+  vi.stubGlobal("HTMLElement", UnoCard);
+  vi.stubGlobal("requestAnimationFrame", vi.fn());
+  try {
+    const node = new UnoCard();
+    const sample = {
+      node: node as unknown as Element,
+      bounds: { x: 80, y: 0, width: 100, height: 150 } as DOMRect,
+      copy: node as unknown as Element,
+      key: "uno-card-5",
+      hand: true,
+      small: null,
+      zone: null,
+    };
+    const previous = [{ ...sample, bounds: { ...sample.bounds, x: 40 } }];
+    if (handChanged) previous.push({ ...sample, key: "uno-card-9" });
+    const animator = new TableAnimator({} as Element, previous, [sample], 1);
+    animator.play([], []);
+
+    expect(node.style.opacity).toBe("");
+    if (handChanged)
+      expect(animate).toHaveBeenCalledWith(
+        [{ transform: "translate(-20px,0px)" }, { transform: "none" }],
+        expect.objectContaining({ duration: 240 }),
+      );
+    else expect(animate).not.toHaveBeenCalled();
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});

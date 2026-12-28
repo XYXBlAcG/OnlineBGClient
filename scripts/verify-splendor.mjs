@@ -1,4 +1,12 @@
-import { roomGame, readRoomId } from "./browser-controls.mjs";
+import {
+  clickRoomMenuOption,
+  endCurrentGame,
+  openLobbyAi,
+  roomGame,
+  readRoomId,
+  selectLobbyGame,
+  setLobbySeats,
+} from "./browser-controls.mjs";
 import { chromium, expect } from "@playwright/test";
 import { existsSync } from "node:fs";
 import { mkdtemp, rm, mkdir } from "node:fs/promises";
@@ -6,8 +14,8 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { TestService } from "./service-harness.mjs";
 import { tsImport } from "tsx/esm/api";
-const { gameKinds } = await tsImport(
-  "../src/domain/catalogue.ts",
+const { libraryEntries } = await tsImport(
+  "../src/client/lobby/library-entries.ts",
   import.meta.url,
 );
 const directory = await mkdtemp(join(tmpdir(), "onlinebg-splendor-")),
@@ -46,38 +54,35 @@ try {
   for (const page of pages)
     page.on("pageerror", (error) => errors.push(String(error)));
   await desktop.goto(endpoint);
-  expect(await desktop.locator(".game-card").count()).toBe(gameKinds.length);
-  const icon = await desktop
-    .locator('[data-game-icon="dy"]')
-    .evaluate((node) => ({
-      background: getComputedStyle(node).backgroundColor,
-      svg: !!node.querySelector("svg"),
-    }));
-  expect(icon.svg).toBe(true);
-  expect(icon.background).not.toBe("rgba(0, 0, 0, 0)");
-  await desktop.getByRole("button", { name: /宝石、发展与贵族/ }).click();
-  await choose(desktop, "真人人数", "2 人");
-  await choose(desktop, "总席位", "2 人");
+  expect(await desktop.locator(".game-card").count()).toBe(libraryEntries.length);
+  const icon = desktop.locator('.library-art[data-illustration="dy"]');
+  await expect(icon).toBeVisible();
+  const art = await icon.locator("img").evaluate((node) => ({
+    complete: node.complete,
+    width: node.naturalWidth,
+  }));
+  expect(art.complete).toBe(true);
+  expect(art.width).toBeGreaterThan(0);
+  await selectLobbyGame(desktop, "璀璨宝石");
+  await setLobbySeats(desktop, 2);
   await desktop.getByLabel("昵称", { exact: true }).fill("珠宝商");
   await desktop
-    .getByRole("button", { name: "跨网络联机", exact: true })
+    .getByRole("button", { name: "联机开房", exact: true })
     .click();
-  await desktop.getByRole("tab", { name: "创建房间", exact: true }).click();
   await desktop.getByRole("button", { name: "创建房间", exact: true }).click();
   await roomGame(desktop).waitFor();
   const room = await readRoomId(desktop);
   await mobile.goto(`${endpoint}/?room=${room}`);
   await mobile.getByLabel("昵称", { exact: true }).fill("手机商人");
-  await mobile
-    .getByRole("button", { name: "加入 / 恢复房间", exact: true })
-    .click();
+  await mobile.getByRole("button", { name: "加入房间", exact: true }).click();
+  await mobile.locator(".pregame-panel").waitFor();
   await mobile.getByRole("button", { name: "准备", exact: true }).click();
   await desktop.getByRole("button", { name: "开始对局", exact: true }).click();
   await expect(desktop.locator(".ccbs-card").first()).toBeVisible();
   const bankBeforeGuide = await desktop
     .locator(".ccbs-circle.scale-125")
     .allTextContents();
-  await desktop.getByRole("button", { name: "新手引导", exact: true }).click();
+  await clickRoomMenuOption(desktop, "新手引导");
   await desktop
     .getByRole("region", { name: "璀璨宝石新手引导" })
     .getByRole("button", { name: "下一步" })
@@ -132,9 +137,8 @@ try {
   await expect(mobile.getByRole("button", { name: /取宝石/ })).toBeVisible();
   await desktop.screenshot({ path: ".tmp/screenshots/splendor-desktop.png" });
   await mobile.screenshot({ path: ".tmp/screenshots/splendor-mobile.png" });
-  await desktop.locator('[data-room-action="end"]').click();
-  await desktop.getByRole("dialog").getByRole("button", { name: "结束对局", exact: true }).click();
-  await desktop.getByRole("button", { name: "对局记录", exact: true }).click();
+  await endCurrentGame(desktop);
+  await clickRoomMenuOption(desktop, "对局记录");
   await desktop.locator(".record-row > button").first().click();
   await expect(desktop.locator(".ccbs-card").first()).toBeVisible();
   await expect(
@@ -144,7 +148,8 @@ try {
   pages.push(ai);
   ai.on("pageerror", (error) => errors.push(String(error)));
   await ai.goto(endpoint);
-  await ai.getByRole("button", { name: /宝石、发展与贵族/ }).click();
+  await selectLobbyGame(ai, "璀璨宝石");
+  await openLobbyAi(ai);
   for (let i = 1; i <= 2; i++) await choose(ai, `AI ${i} 难度`, "简单");
   await ai.getByRole("button", { name: "创建房间", exact: true }).click();
   await ai.getByRole("button", { name: "开始对局", exact: true }).click();
@@ -161,21 +166,27 @@ try {
   pages.push(island);
   island.on("pageerror", (error) => errors.push(String(error)));
   await island.goto(endpoint);
-  await island.getByRole("button", { name: /资源、贸易与建设/ }).click();
+  await selectLobbyGame(island, "卡坦岛");
+  await openLobbyAi(island);
   for (let i = 1; i <= 2; i++) await choose(island, `AI ${i} 难度`, "简单");
   await island.getByRole("button", { name: "创建房间", exact: true }).click();
   await island.getByRole("button", { name: "开始对局", exact: true }).click();
   const initial = island.locator(
     '.original-game svg circle.cursor-pointer[opacity="0.5"]',
   );
+  const clickInitial = async () => {
+    const spot = island.locator(".ktd-build-spot").first();
+    if (await spot.count()) await spot.click();
+    else await initial.first().click();
+  };
   for (let i = 0; i < 2; i++) {
     await expect(initial.first()).toBeVisible();
-    await initial.first().click();
+    await clickInitial();
     await island.waitForTimeout(200);
   }
   await expect(initial.first()).toBeVisible({ timeout: 25000 });
   for (let i = 0; i < 2; i++) {
-    await initial.first().click();
+    await clickInitial();
     await island.waitForTimeout(200);
   }
   await expect(island.getByRole("button", { name: /掷骰子/ })).toBeEnabled();

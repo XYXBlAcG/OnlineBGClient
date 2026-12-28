@@ -476,6 +476,7 @@ export function ExpeditionJournalGallery({
                 ].map(([value, label]) => (
                   <button
                     key={value}
+                    aria-pressed={filter === value}
                     className={filter === value ? "active" : ""}
                     onClick={() =>
                       setFilter(value as "all" | "found" | "locked")
@@ -486,12 +487,13 @@ export function ExpeditionJournalGallery({
                 ))}
               </div>
             </div>
-            <div className="exp-journal-grid">
+            <div className="exp-journal-grid" key={JSON.stringify([tab, filter, query])}>
               {filtered.map((entry) => (
                 <button
                   key={entry.id}
                   className="exp-journal-card"
                   data-locked={entry.locked}
+                  aria-pressed={selectedEntry?.id === entry.id}
                   data-selected={selectedEntry?.id === entry.id}
                   onClick={() => setSelected(entry.id)}
                 >
@@ -506,7 +508,7 @@ export function ExpeditionJournalGallery({
             ) : null}
           </div>
           {selectedEntry ? (
-            <aside className="exp-journal-detail">
+            <aside className="exp-journal-detail" key={selectedEntry.id}>
               <div>
                 <span>{selectedEntry.icon}</span>
                 <div>

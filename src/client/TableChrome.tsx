@@ -55,39 +55,38 @@ export function tableChromeStatus(
   return { state: "idle", label: "" };
 }
 
-export function TableChrome({
+export function TableStatusChip({
   snapshot,
   pending,
-  secondary,
-  finishedActions,
   showTurn = true,
 }: {
   snapshot: TableSnapshot;
   pending: boolean;
-  secondary?: ReactNode;
-  finishedActions?: ReactNode;
   showTurn?: boolean;
 }) {
   const { state, label } = tableChromeStatus(snapshot, pending);
-  const visible = label && (showTurn || state !== "turn");
+  if (snapshot.finished || !label || (!showTurn && state === "turn"))
+    return null;
   return (
-    <>
-      {(snapshot.playing || visible) && (
-        <div className="game-status-row" data-chrome-state={state}>
-          {visible && (
-            <span className="game-turn-indicator" role="status">
-              {label}
-            </span>
-          )}
-          {secondary}
-        </div>
-      )}
-      {snapshot.finished && (
-        <div className="finish-banner" data-chrome-state="finished">
-          <strong>对局已结束</strong>
-          {finishedActions}
-        </div>
-      )}
-    </>
+    <span className="table-status-chip" data-chrome-state={state} role="status">
+      {label}
+    </span>
+  );
+}
+
+export function FinishBanner({
+  children,
+  title = <strong>对局已结束</strong>,
+  className = "",
+}: {
+  children?: ReactNode;
+  title?: ReactNode;
+  className?: string;
+}) {
+  return (
+    <div className={`finish-banner ${className}`.trim()} data-chrome-state="finished">
+      {title}
+      {children}
+    </div>
   );
 }

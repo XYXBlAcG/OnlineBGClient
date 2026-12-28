@@ -1,4 +1,6 @@
 import { expect, it } from "vitest";
+import { GameEngine } from "../src/domain/engine";
+import { gameWinners } from "../src/domain/game-result";
 import { Room } from "../src/domain/room";
 import { recordSeriesRound } from "../src/domain/series";
 
@@ -27,6 +29,14 @@ it("accumulates same-game wins, draws, and resets when the game changes", () => 
     wins: [0, 0, 1],
     draws: 0,
   });
+});
+
+it("counts only the first-place UNO player as the round winner", () => {
+  const state = new GameEngine().create("uno", 3, "series-uno-3p", false);
+  if (state.kind !== "uno") throw new Error("wrong game");
+  state.view.isEnd = true;
+  state.view.playerFinish = [2, 1, 0];
+  expect(gameWinners(state, 3)).toEqual([1]);
 });
 
 it("exposes a series once a room starts and keeps it across archives", () => {

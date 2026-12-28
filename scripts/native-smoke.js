@@ -1,6 +1,6 @@
 (async () => {
   const waitFor = async read => {for (let i=0;i<600;i++) {const value=read(); if(value) return value; const error=document.querySelector(".compute-failure"); if(error) throw new Error(error.textContent); await new Promise(resolve=>setTimeout(resolve,100));} throw new Error(`等待超时：${read}`);};
-  const button = text => [...document.querySelectorAll("button")].find(node=>node.textContent.trim()===text);
+  const button = text => [...document.querySelectorAll("button")].find(node=>node.textContent.trim()===text||node.getAttribute("aria-label")===text||node.getAttribute("title")===text);
   try {
     await waitFor(()=>button("设置"));
     button("设置").click();

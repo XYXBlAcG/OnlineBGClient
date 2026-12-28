@@ -1,0 +1,1280 @@
+/* Match the existing room chrome only while the desktop expedition is present. */
+.expedition-table[data-ink-stage] {
+  --cream: rgb(255 237 201);
+  --bronze: rgb(194 146 82);
+  --wood: rgb(47 34 37);
+  --text: rgb(255 237 201);
+  --muted: rgb(230 205 168);
+  --surface: rgb(47 34 37);
+  --canvas: rgb(65 45 43);
+  --field: rgb(86 60 52);
+  --line: rgb(193 144 88 / 54%);
+  --accent: rgb(255 207 128);
+  --exp-red: rgb(255 143 111);
+  --exp-green: rgb(97 215 156);
+  --exp-blue: rgb(134 211 255);
+}
+.playing-room:has(.expedition-table[data-ink-stage]) {
+  background: rgb(37 27 31);
+}
+.playing-room .game-area:has(.expedition-table[data-ink-stage]) {
+  background: rgb(37 27 31);
+  padding-inline: 0;
+}
+.playing-room
+  .game-area:has(.expedition-table[data-ink-stage])
+  > .room-toolbar {
+  --text: rgb(249 228 192);
+  --muted: rgb(208 182 150);
+  --field: rgb(78 56 52);
+  background: rgb(37 27 31);
+  color: var(--text);
+  border-color: rgb(137 98 66 / 50%);
+  padding-inline: 18px;
+}
+.playing-room
+  .game-area:has(.expedition-table[data-ink-stage])
+  > .room-toolbar
+  button {
+  color: inherit;
+  background: rgb(255 226 170 / 8%);
+}
+.playing-room
+  .game-area:has(.expedition-table[data-ink-stage])
+  > .room-toolbar
+  button:hover {
+  background: rgb(255 226 170 / 16%);
+}
+.playing-room .original-game:has(> .expedition-table[data-ink-stage]) {
+  background: rgb(37 27 31);
+  border: none;
+  padding: 0;
+}
+.expedition-table[data-journey] {
+  --wood: rgb(47 34 37);
+  --cream: rgb(255 237 201);
+  --bronze: rgb(194 146 82);
+  --parchment: linear-gradient(
+    123deg,
+    rgb(244 220 175),
+    rgb(255 243 212) 35%,
+    rgb(244 224 184)
+  );
+  --timber: linear-gradient(150deg, rgb(76 49 43 / 97%), rgb(48 32 34 / 98%));
+  --text: var(--cream);
+  --muted: rgb(230 205 168);
+  --canvas: rgb(65 45 43);
+  --line: rgb(193 144 88 / 54%);
+  --accent: rgb(255 207 128);
+  --field: rgb(86 60 52);
+  color: var(--cream);
+  padding: 0 0 18px;
+  gap: 12px;
+  flex: 1;
+  min-height: min-content;
+  position: relative;
+  border-radius: 12px;
+  background:
+    linear-gradient(
+      rgb(39 25 32 / 44%),
+      rgb(41 26 30 / 73%) 56%,
+      rgb(39 25 28 / 94%)
+    ),
+    url("/art/expedition/voyagers/windworn.webp") center/cover,
+    var(--wood);
+}
+.expedition-table[data-journey]:not(.exp-chapter-0) {
+  background:
+    radial-gradient(ellipse at top, rgb(114 76 59), transparent 76%),
+    var(--wood);
+}
+[data-journey]
+  > :is(
+    .exp-vote-status,
+    .exp-party,
+    .exp-progress,
+    .exp-inline-profession,
+    .exp-vote-result
+  ) {
+  margin-inline: 24px;
+}
+[data-journey] > .exp-progress {
+  text-align: center;
+  color: var(--cream);
+}
+[data-journey] .exp-party button:not(.game-avatar),
+[data-journey] .exp-vote-status > div {
+  color: var(--cream);
+  background: linear-gradient(rgb(72 49 44 / 94%), rgb(47 34 37 / 97%));
+  border: 1px solid var(--line);
+  box-shadow: 0 3px 0 rgb(24 14 16 / 48%);
+}
+[data-journey] .exp-vote-status strong small {
+  color: var(--muted);
+}
+[data-journey] .exp-vote-status > div > span:last-child {
+  color: var(--accent);
+}
+[data-journey]
+  :is(
+    .exp-node-content,
+    .exp-shop-scene,
+    .exp-rest-site,
+    .exp-profession-stage,
+    .exp-node-actions
+  ) {
+  width: min(1120px, 94%);
+  margin-inline: auto;
+}
+[data-journey] :is(.exp-shop-scene, .exp-rest-site, .exp-profession-stage) {
+  margin-block: auto;
+}
+[data-journey] .exp-profession-stage {
+  grid-template-columns: 1.7fr minmax(325px, 1fr);
+  gap: 24px;
+  align-items: stretch;
+  height: clamp(398px, calc(100dvh - 202px), 630px);
+}
+[data-journey] .exp-professions {
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.expedition-table[data-journey] .exp-professions > button {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  align-items: center;
+  justify-items: center;
+  background: radial-gradient(
+    ellipse at 33% 40%,
+    rgb(110 80 63 / 90%),
+    rgb(44 30 32 / 96%) 82%
+  );
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--cream);
+  min-height: 0;
+  padding: 8px;
+  gap: 5px;
+  box-shadow: 0 4px 0 rgb(34 21 21 / 76%);
+  transition:
+    border-color var(--motion-control),
+    box-shadow var(--motion-control);
+}
+.expedition-table[data-journey] .exp-professions > button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(
+    ellipse at 29% 45%,
+    rgb(180 117 59),
+    rgb(78 47 36) 85%
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--motion-control);
+}
+.expedition-table[data-journey]
+  .exp-professions
+  > button:is([data-previewed="true"], [data-selected="true"]) {
+  border-color: var(--accent);
+  box-shadow:
+    0 4px 0 rgb(34 21 21 / 76%),
+    0 0 0 2px var(--accent);
+}
+.expedition-table[data-journey]
+  .exp-professions
+  > button:is([data-previewed="true"], [data-selected="true"])::before {
+  opacity: 1;
+}
+[data-journey] .exp-professions .exp-profession-art {
+  grid-row: 1/3;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-height: 144px;
+  object-fit: contain;
+  filter: drop-shadow(0 5px 3px rgb(22 15 20 / 48%));
+}
+[data-journey] .exp-professions > button h2 {
+  align-self: end;
+  font-size: clamp(18px, 1.6vw, 23px);
+  color: inherit;
+}
+[data-journey] .exp-professions > button p {
+  align-self: start;
+  color: rgb(244 193 117);
+}
+[data-journey] .exp-professions > button small {
+  display: none;
+}
+.expedition-table[data-journey]
+  :is(
+    .exp-profession-panel,
+    .exp-rest-options > button,
+    .exp-shop-item,
+    .exp-node-content:has(.exp-story-art)
+  ) {
+  --text: rgb(62 42 30);
+  --muted: rgb(108 75 50);
+  --accent: rgb(31 98 88);
+  --canvas: rgb(180 114 58 / 9%);
+  --field: rgb(255 248 225 / 70%);
+  --exp-red: rgb(148 60 37);
+  color: var(--text);
+  background: var(--parchment);
+  border: 2px solid rgb(154 103 57);
+  border-radius: 12px;
+  outline: 1px solid rgb(166 114 64 / 49%);
+  outline-offset: -7px;
+  box-shadow:
+    0 4px rgb(125 81 47),
+    0 10px 22px rgb(28 16 18 / 36%);
+}
+[data-journey] .exp-profession-panel {
+  position: static;
+  align-content: start;
+  max-height: 100%;
+  padding: 21px;
+  scrollbar-color: var(--bronze) transparent;
+  scrollbar-width: thin;
+}
+[data-journey] .exp-profession-detail > header img {
+  width: 76px;
+  height: 82px;
+}
+[data-journey] .exp-profession-detail h3 {
+  font-size: 24px;
+}
+[data-journey] .exp-profession-detail p {
+  font-size: 15px;
+  line-height: 1.65;
+}
+[data-journey] .exp-profession-detail small {
+  color: var(--muted);
+  font-size: 13px;
+}
+[data-journey] .exp-profession-summary span[data-card],
+[data-journey] .exp-profession-deck span[data-card] {
+  background: transparent;
+  padding: 8px 0;
+  border-top: 1px solid rgb(161 104 54 / 28%);
+  border-radius: 0;
+}
+[data-journey] .exp-profession-summary span[data-card] em {
+  font-size: 13px;
+}
+[data-journey] .exp-profession-summary h4 {
+  margin: 10px 0 0;
+}
+[data-journey] .exp-node-content {
+  text-align: center;
+  margin-top: auto;
+}
+[data-journey] .exp-node-content > h2 {
+  font-size: 28px;
+  text-shadow: 0 3px 6px rgb(42 25 22);
+}
+[data-journey] .exp-reward-cards {
+  background: transparent;
+  justify-content: safe center;
+  gap: clamp(20px, 4vw, 64px);
+  padding: 30px 8px 22px;
+}
+.expedition-table[data-journey] .exp-reward-cards .exp-card {
+  height: clamp(238px, 34vh, 302px);
+  flex-basis: clamp(183px, 16vw, 238px);
+}
+[data-journey] .exp-reward-cards .exp-card .exp-card-top strong {
+  font-size: 21px;
+}
+.expedition-table[data-journey] .exp-reward-cards .exp-card .exp-card-text {
+  font-size: 16px;
+}
+[data-journey] .exp-node-actions {
+  width: min(760px, 92%);
+  justify-content: center;
+  margin-top: 0;
+  margin-bottom: auto;
+  gap: 12px;
+}
+.expedition-table[data-journey]:not(:has(> .exp-encounter)) > .exp-node-actions {
+  margin-block: auto;
+}
+.expedition-table[data-journey]
+  > .exp-node-content.exp-encounter
+  ~ .exp-node-actions {
+  margin-bottom: clamp(40px, 7vh, 80px);
+}
+[data-journey] .exp-node-actions button {
+  flex: 1 1 260px;
+  min-height: 48px;
+  padding: 11px 16px;
+  font-size: 15px;
+  box-shadow: 0 3px 0 rgb(22 14 16 / 60%);
+}
+[data-journey] .exp-node-actions button:is(:hover, [aria-pressed="true"]):enabled {
+  border-color: var(--bronze);
+  filter: brightness(1.16);
+}
+[data-journey] .exp-card button.exp-card-main:enabled {
+  cursor: pointer;
+}
+[data-journey] .exp-card div.exp-card-main {
+  cursor: default;
+}
+[data-journey]
+  .exp-card:has(button.exp-card-main:enabled):is(
+    :hover,
+    :focus-within,
+    .is-selected
+  ) {
+  outline: 3px solid rgb(255 196 92);
+  outline-offset: 1px;
+  transform: translateY(-5px);
+  z-index: 1;
+}
+[data-journey]
+  .exp-reward-cards
+  .exp-card:has(button.exp-card-main:enabled):hover {
+  transform: translateY(-12px) scale(1.04);
+}
+[data-journey] :is(.exp-shop-scene, .exp-rest-site) {
+  padding: 18px 24px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--timber);
+}
+[data-journey] .exp-shop-scene {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 12px;
+}
+[data-journey] .exp-shop-scene > :not(.exp-inventory-tabs, button:last-child) {
+  grid-column: 1/-1;
+}
+[data-journey] .exp-shop-scene > .exp-shop-raid {
+  order: 3;
+  grid-column: 1/-1;
+  text-align: left;
+  color: rgb(255 223 190);
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  justify-content: start;
+  background: linear-gradient(
+    90deg,
+    rgb(103 47 37 / 42%),
+    rgb(47 34 37 / 22%)
+  );
+  padding: 9px 12px;
+  border: 1px solid rgb(224 132 100 / 45%);
+  border-radius: 8px;
+  min-height: 42px;
+  margin: 0;
+}
+[data-journey] .exp-shop-scene > .exp-shop-raid:hover:enabled {
+  background: linear-gradient(
+    90deg,
+    rgb(126 54 40 / 62%),
+    rgb(60 39 39 / 34%)
+  );
+  border-color: rgb(246 160 116 / 72%);
+}
+[data-journey] .exp-shop-scene > .exp-shop-raid small {
+  color: var(--muted);
+  font-size: 13px;
+}
+[data-journey] .exp-shop-scene > button:last-child:not(.exp-shop-raid) {
+  grid-column: 2;
+  grid-row: 1;
+}
+[data-journey] .exp-shop-scene .exp-inventory-tabs {
+  grid-column: 1;
+  grid-row: 1;
+  margin: 0;
+  gap: 10px;
+  background: none;
+  padding: 0;
+}
+[data-journey] .exp-shop {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding: 4px 0;
+  gap: 18px;
+}
+[data-journey] .exp-shop > article {
+  min-width: 0;
+  gap: 16px;
+}
+.expedition-table[data-journey] .exp-shop .exp-card {
+  height: clamp(210px, 30vh, 254px);
+  flex: none;
+}
+[data-journey] .exp-shop-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 14px;
+  gap: 8px;
+}
+[data-journey] .exp-shop-item :is(p, h3) {
+  margin: 0;
+}
+[data-journey] .exp-shop-item .exp-service-item-art {
+  width: 58px;
+  height: 64px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+[data-journey] .exp-shop article[data-sold] {
+  opacity: 0.55;
+}
+[data-journey]
+  :is(.exp-shop > article, .exp-shop-trade > article, .exp-service-preview)
+  > button,
+[data-journey] .exp-inventory-tabs button[aria-selected="true"] {
+  color: var(--cream);
+  background: linear-gradient(rgb(57 125 111), rgb(23 75 69));
+  box-shadow:
+    inset 0 0 0 1px var(--bronze),
+    0 3px rgb(12 41 41);
+  border-radius: 8px;
+  font-weight: 750;
+  font-size: 15px;
+}
+[data-journey]
+  :is(.exp-shop-scene, .exp-rest-site)
+  > button:not(.exp-shop-raid),
+[data-journey] .exp-inventory-tabs button[aria-selected="false"],
+[data-journey] .exp-node-actions button {
+  background: var(--timber);
+  color: var(--cream);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  margin-top: 0;
+}
+[data-journey] .exp-inventory-tabs button {
+  padding: 10px 16px;
+  min-height: 42px;
+  font-size: 15px;
+}
+[data-journey]
+  :is(.exp-shop-scene, .exp-rest-site, .exp-node-actions)
+  button:enabled:not(.exp-card-main):hover {
+  filter: brightness(1.18);
+  border-color: var(--bronze);
+}
+[data-journey] .exp-shop > article > button:disabled {
+  background: rgb(73 59 57);
+  color: rgb(211 192 160);
+  box-shadow: none;
+  opacity: 1;
+}
+[data-journey] .exp-rest-site {
+  width: min(880px, 90%);
+  text-align: center;
+  background: none;
+  border: none;
+}
+[data-journey] .exp-rest-options {
+  gap: 25px;
+  margin: 0 0 35px;
+}
+[data-journey] .exp-rest-options > button {
+  align-items: center;
+  text-align: center;
+  justify-content: center;
+  min-height: 248px;
+  gap: 6px;
+}
+[data-journey] .exp-rest-options > button strong {
+  font-size: 22px;
+}
+[data-journey] .exp-rest-options > button span {
+  font-size: 16px;
+}
+[data-journey]
+  .exp-rest-options
+  > button:is(:hover, [aria-pressed="true"]):enabled {
+  transform: translateY(-5px);
+  outline: 3px solid rgb(246 178 82);
+  outline-offset: 2px;
+}
+[data-journey] .exp-woodcut {
+  width: 144px;
+  height: 96px;
+  color: rgb(152 64 36);
+}
+[data-journey] .exp-rest-options > button:nth-child(2) svg {
+  color: rgb(37 98 88);
+}
+[data-journey] .exp-rest-options > button:nth-child(3) svg {
+  color: rgb(83 68 99);
+}
+[data-journey] .exp-rest-site:has(.exp-card-service) {
+  width: min(1160px, 96%);
+  background: var(--timber);
+  text-align: left;
+}
+[data-journey] .exp-rest-site:has(.exp-card-service) .exp-rest-options {
+  gap: 12px;
+  margin-bottom: 8px;
+}
+[data-journey]
+  .exp-rest-site:has(.exp-card-service)
+  .exp-rest-options
+  > button {
+  min-height: 52px;
+  flex-direction: row;
+  gap: 10px;
+  padding: 8px 12px;
+}
+[data-journey]
+  .exp-rest-site:has(.exp-card-service)
+  .exp-rest-options
+  :is(svg, small) {
+  display: none;
+}
+[data-journey] .exp-rest-site:has(.exp-card-service) .exp-rest-options strong {
+  font-size: 16px;
+}
+[data-journey] .exp-card-service > header h3 {
+  margin: 8px 0 12px;
+}
+[data-journey] .exp-service-layout {
+  grid-template-columns: minmax(0, 1fr) minmax(366px, 38%);
+}
+[data-journey] .exp-service-cards {
+  max-height: clamp(300px, 51vh, 570px);
+  overflow: auto;
+  background: none;
+  grid-template-columns: repeat(auto-fit, minmax(144px, 1fr));
+  padding: 10px 8px 18px;
+  gap: 18px 12px;
+}
+[data-journey] .exp-service-preview {
+  background: rgb(33 20 24 / 50%);
+  border: 1px solid var(--line);
+  padding: 12px;
+  text-align: center;
+}
+[data-journey] .exp-service-preview :is(h3, p) {
+  margin: 4px 0;
+}
+.expedition-table[data-journey] .exp-service-preview .exp-card {
+  height: 208px;
+  min-height: 0;
+  margin: 6px auto 10px;
+}
+[data-journey] .exp-service-preview > button {
+  min-height: 40px;
+  margin-top: 6px;
+}
+[data-journey] .exp-rest-site:has(.exp-card-service) > button {
+  margin-top: 10px;
+}
+[data-journey="event"] .exp-node-content:has(.exp-story-art) {
+  display: grid;
+  grid-template-columns: 42% 1fr;
+  column-gap: 32px;
+  align-items: center;
+  width: min(865px, 90%);
+  padding: 36px;
+  margin-block: auto;
+  text-align: left;
+}
+[data-journey] .exp-story-art {
+  grid-column: 1;
+  grid-row: 1/5;
+  align-self: stretch;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse, rgb(184 131 61 / 23%), transparent 72%);
+}
+[data-journey] .exp-story-art .exp-woodcut {
+  width: 95%;
+  height: auto;
+  color: rgb(32 97 88);
+}
+[data-journey="event"] .exp-node-content > h2 {
+  color: var(--text);
+  text-shadow: none;
+  margin: 0;
+}
+[data-journey="event"] .exp-node-content > :not(.exp-story-art) {
+  grid-column: 2;
+}
+[data-journey="event"] .exp-event-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 8px 0;
+}
+[data-journey="event"] .exp-event-options button {
+  background: rgb(126 75 31 / 8%);
+  color: var(--text);
+  min-height: 44px;
+  border: 1px solid rgb(142 87 44 / 34%);
+  padding: 12px 14px;
+  border-radius: 7px;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+}
+[data-journey="event"] .exp-event-options button strong {
+  font-size: 16px;
+  flex: none;
+}
+[data-journey="event"] .exp-event-options button span {
+  font-size: 14px;
+  color: var(--accent);
+  text-align: right;
+}
+[data-journey="event"]
+  .exp-event-options
+  button:is(:hover, [aria-pressed="true"]):enabled {
+  background: rgb(31 98 88);
+  color: rgb(255 245 215);
+}
+[data-journey="event"]
+  .exp-event-options
+  button:is(:hover, [aria-pressed="true"])
+  span {
+  color: inherit;
+}
+.playing-room:has(.expedition-table[data-ink-stage]) .room-game-scene,
+.playing-room:has(.expedition-table[data-ink-stage]) .game-stage {
+  background: rgb(37 27 31);
+}
+html:has(.playing-room .expedition-table[data-ink-stage]),
+.scene-surface:has(.playing-room .expedition-table[data-ink-stage]) {
+  background: rgb(37 27 31);
+}
+.expedition-table[data-journey]
+  .exp-service-preview
+  > button.exp-confirm-service {
+  background: linear-gradient(rgb(57 125 111), rgb(23 75 69));
+  color: var(--cream);
+}
+[data-journey] .exp-service-preview > button:disabled {
+  opacity: 0.6;
+}
+[data-journey] .exp-rest-site:has(.exp-card-service) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: center;
+}
+[data-journey] .exp-rest-site:has(.exp-card-service) > button {
+  grid-area: 1/2;
+  margin: 0;
+}
+[data-journey] .exp-rest-site:has(.exp-card-service) .exp-rest-options {
+  grid-area: 1/1;
+  margin: 0;
+}
+[data-journey] .exp-rest-site .exp-card-service {
+  grid-column: 1/-1;
+}
+[data-journey="event"] .exp-node-content > p {
+  margin: 10px 0 16px;
+  font-size: 16px;
+  line-height: 1.65;
+}
+[data-journey="event"] .exp-node-content > p.muted {
+  font-size: 13px;
+  margin: 8px 0 0;
+}
+[data-journey] .exp-profession-summary span[data-card] {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+}
+[data-journey] .exp-profession-summary span[data-card] em {
+  grid-column: 1/-1;
+}
+[data-journey] .exp-profession-panel {
+  scrollbar-gutter: stable;
+}
+[data-journey] .exp-node-content.exp-encounter,
+[data-journey] .exp-node-content.exp-recruit {
+  --text: rgb(62 42 30);
+  --muted: rgb(108 75 50);
+  --accent: rgb(31 98 88);
+  --canvas: rgb(180 114 58 / 9%);
+  --field: rgb(255 248 225 / 70%);
+  --exp-red: rgb(148 60 37);
+  width: min(760px, 92%);
+  margin: auto auto 0;
+  padding: 30px 34px;
+  color: var(--text);
+  text-align: center;
+  background: var(--parchment);
+  border: 2px solid rgb(154 103 57);
+  border-radius: 12px;
+  outline: 1px solid rgb(166 114 64 / 49%);
+  outline-offset: -7px;
+  box-shadow:
+    0 4px rgb(125 81 47),
+    0 10px 22px rgb(28 16 18 / 36%);
+  scrollbar-color: var(--bronze) transparent;
+}
+[data-journey] .exp-node-content.exp-encounter > h2 {
+  margin: 0;
+  color: var(--text);
+  font-size: clamp(24px, 2.4vw, 30px);
+  text-shadow: none;
+}
+[data-journey] .exp-node-content.exp-encounter > p {
+  max-width: 36em;
+  margin: 10px auto 0;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.75;
+}
+[data-journey] .exp-node-content.exp-recruit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  width: min(980px, 94%);
+  margin-block: auto;
+  padding: 24px 28px;
+  text-align: left;
+}
+[data-journey] .exp-recruit > h2 {
+  margin: 0;
+  color: var(--text);
+  font-size: clamp(24px, 2.2vw, 28px);
+  text-shadow: none;
+}
+[data-journey] .exp-recruit > p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.6;
+}
+[data-journey] .exp-recruit-offers {
+  gap: 12px;
+}
+[data-journey] .exp-recruit-offers > button {
+  --text: rgb(62 42 30);
+  --muted: rgb(108 75 50);
+  --accent: rgb(31 98 88);
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  align-items: center;
+  gap: 2px 12px;
+  padding: 14px 16px;
+  color: var(--text);
+  background: rgb(255 248 225 / 62%);
+  border: 1px solid rgb(154 103 57 / 48%);
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 18%);
+  transition:
+    background-color var(--motion-control),
+    border-color var(--motion-control),
+    box-shadow var(--motion-control);
+}
+[data-journey] .exp-recruit-offers > button:is(:hover, :focus-visible):enabled {
+  background: rgb(255 249 228 / 94%);
+  border-color: var(--accent);
+  box-shadow:
+    inset 0 0 0 1px rgb(31 98 88 / 20%),
+    0 4px 0 rgb(125 81 47 / 34%);
+}
+[data-journey] .exp-recruit-offers > button > span {
+  grid-column: 1;
+  grid-row: 1 / 3;
+  align-self: center;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  font-size: 28px;
+  color: var(--accent);
+  background: radial-gradient(ellipse, rgb(180 114 58 / 16%), transparent 72%);
+  border-radius: 50%;
+}
+[data-journey] .exp-recruit-offers > button strong {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: end;
+  color: var(--text);
+  font-size: 17px;
+  line-height: 1.3;
+}
+[data-journey] .exp-recruit-offers > button small {
+  grid-column: 2;
+  grid-row: 2;
+  align-self: start;
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+[data-journey] .exp-recruit-offers > button p {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+[data-journey] .exp-recruit-offers > button p:first-of-type {
+  margin-top: 6px;
+  padding-top: 7px;
+  border-top: 1px solid rgb(154 103 57 / 26%);
+}
+.original-game
+  .expedition-table[data-journey]
+  .exp-recruit
+  > button.primary:not(:disabled),
+[data-journey] .exp-recruit > button.primary {
+  justify-self: start;
+  min-height: 44px;
+  padding: 10px 18px;
+  color: var(--cream);
+  font-size: 15px;
+  background: linear-gradient(rgb(57 125 111), rgb(23 75 69));
+  border: 1px solid var(--bronze);
+  border-radius: 8px;
+  box-shadow: 0 3px 0 rgb(12 41 41);
+}
+.original-game
+  .expedition-table[data-journey]
+  .exp-recruit
+  > button.primary:not(:disabled):hover {
+  filter: brightness(1.14);
+}
+[data-journey] .exp-relic-choices {
+  width: min(1040px, 92%);
+  margin: auto;
+  gap: clamp(16px, 3vw, 40px);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+[data-journey] .exp-relic-choices > button {
+  --text: rgb(62 42 30);
+  --muted: rgb(108 75 50);
+  --accent: rgb(31 98 88);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 240px;
+  padding: 24px 20px;
+  gap: 10px;
+  color: var(--text);
+  text-align: center;
+  background: var(--parchment);
+  border: 2px solid rgb(154 103 57);
+  border-radius: 12px;
+  outline: 1px solid rgb(166 114 64 / 49%);
+  outline-offset: -7px;
+  box-shadow:
+    0 4px rgb(125 81 47),
+    0 10px 22px rgb(28 16 18 / 36%);
+  transition:
+    transform var(--motion-control),
+    border-color var(--motion-control),
+    box-shadow var(--motion-control),
+    filter var(--motion-control);
+}
+[data-journey] .exp-relic-choices > button > span {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  color: var(--accent);
+  font-size: 36px;
+  line-height: 1;
+  background: radial-gradient(ellipse, rgb(180 114 58 / 17%), transparent 72%);
+  border-radius: 50%;
+}
+[data-journey] .exp-relic-choices > button h3 {
+  margin: 2px 0 0;
+  color: var(--text);
+  font-size: 22px;
+}
+[data-journey] .exp-relic-choices > button p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.65;
+}
+[data-journey] .exp-relic-choices > button:is(:hover, :focus-visible):enabled {
+  transform: translateY(-5px);
+  outline: 3px solid rgb(255 196 92);
+  outline-offset: 2px;
+}
+[data-journey] .exp-relic-choices > button:disabled {
+  cursor: default;
+  filter: saturate(0.72) brightness(0.93);
+}
+[data-journey] .exp-compass-supply {
+  align-self: center;
+  min-height: 44px;
+  margin: 2px auto 0;
+  padding: 10px 18px;
+  color: var(--cream);
+  font-size: 15px;
+  background: linear-gradient(rgb(57 125 111), rgb(23 75 69));
+  border: 1px solid var(--bronze);
+  border-radius: 8px;
+  box-shadow: 0 3px 0 rgb(12 41 41);
+}
+[data-journey] .exp-compass-supply:hover:enabled {
+  filter: brightness(1.14);
+}
+[data-journey] .exp-compass-supply:disabled {
+  opacity: 0.6;
+}
+.original-game
+  .expedition-table[data-ink-stage]
+  .exp-dev-controls
+  .exp-dev-actions
+  button.primary:not(:disabled) {
+  min-height: 30px;
+  padding: 5px 12px;
+  color: var(--cream);
+  background: linear-gradient(rgb(57 125 111), rgb(23 75 69));
+  border: 1px solid var(--bronze);
+  border-radius: 7px;
+  box-shadow: 0 2px 0 rgb(12 41 41);
+}
+.original-game
+  .expedition-table[data-ink-stage]
+  .exp-dev-controls
+  .exp-dev-actions
+  button.primary:not(:disabled):hover {
+  filter: brightness(1.14);
+}
+.original-game
+  .expedition-table[data-ink-stage]
+  .exp-dev-controls
+  .exp-dev-actions
+  button:not(.primary) {
+  min-height: 30px;
+  padding: 5px 12px;
+  color: var(--cream);
+  background: rgb(255 226 170 / 9%);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+}
+[data-journey] .exp-vote-result {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 12px;
+}
+[data-journey] .exp-vote-result > summary {
+  color: var(--accent);
+  cursor: pointer;
+}
+[data-journey] .exp-vote-result > div {
+  margin-top: 4px;
+  color: var(--muted);
+}
+@media (max-width: 1100px) {
+  [data-journey] .exp-shop-scene {
+    padding: 14px;
+  }
+  [data-journey] .exp-shop {
+    gap: 12px;
+  }
+  [data-journey]
+    .exp-rest-site:has(.exp-card-service)
+    .exp-rest-options
+    > button {
+    gap: 6px;
+    padding-inline: 5px;
+  }
+  [data-journey] .exp-profession-stage {
+    gap: 14px;
+  }
+  [data-journey] .exp-professions > button {
+    grid-template-columns: 54% 1fr;
+    padding: 5px 8px;
+  }
+  [data-journey] .exp-professions > button h2 {
+    font-size: 16px;
+  }
+}
+
+/* Shared room surfaces (chat, room menu, dialogs, popovers) follow the tower palette. */
+html:has(.playing-room[data-room-game="expedition"])
+  :is(
+    .room-sidebar,
+    .ui-panel.room-menu-panel,
+    .ui-panel.invite-panel,
+    .ui-panel.party-panel,
+    .ui-panel.next-room-setup,
+    .ui-panel.chat-command-panel,
+    .ui-panel.confirmation-dialog,
+    .ui-panel.settings-panel,
+    .ui-popover,
+    .ui-tooltip,
+    .ui-select-menu
+  ) {
+  --cream: rgb(255 237 201);
+  --bronze: rgb(194 146 82);
+  --wood: rgb(47 34 37);
+  --text: rgb(255 237 201);
+  --muted: rgb(224 198 160);
+  --surface: rgb(47 34 37);
+  --canvas: rgb(29 22 24);
+  --field: rgb(65 45 43);
+  --raised: rgb(78 55 48);
+  --line: rgb(193 144 88 / 38%);
+  --disabled: rgb(65 45 43 / 60%);
+  --disabled-text: rgb(224 198 160 / 55%);
+  --accent: rgb(255 207 128);
+  --accent-text: rgb(29 22 24);
+  --action-primary: rgb(92 180 158);
+  --action-foreground: rgb(15 41 37);
+  --action-danger: rgb(224 126 102);
+  --hover: rgb(78 55 48);
+  --interactive-hover: rgb(78 55 48);
+  --interactive-pressed: rgb(92 66 52);
+  --focus: rgb(217 171 106);
+  --action-focus: rgb(217 171 106);
+  color: var(--text);
+  color-scheme: dark;
+  font-family:
+    "Nunito", "Yuanti SC", "Hiragino Maru Gothic ProN", "PingFang SC",
+    "Microsoft YaHei", sans-serif;
+}
+html:has(.playing-room[data-room-game="expedition"])
+  .room-sidebar
+  .chat-panel {
+  color: var(--text);
+  background:
+    linear-gradient(rgb(48 33 36 / 92%), rgb(31 21 25 / 97%)),
+    url("/art/expedition/voyagers/windworn.webp") center / cover,
+    rgb(47 34 37);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 237 201 / 4%),
+    0 10px 28px rgb(10 6 8 / 36%);
+}
+html:has(.playing-room[data-room-game="expedition"])
+  .room-sidebar
+  .sidebar-tabs
+  button,
+html:has(.playing-room[data-room-game="expedition"])
+  .room-sidebar
+  :is(.sidebar-close, .chat-compact-toggle, .chat-compact-close),
+html:has(.playing-room[data-room-game="expedition"]) .room-sidebar .chat-tool-button {
+  color: var(--text);
+  background: rgb(255 226 170 / 9%);
+  border: 1px solid var(--line);
+}
+html:has(.playing-room[data-room-game="expedition"])
+  .room-sidebar
+  .sidebar-tabs
+  button[aria-pressed="true"],
+html:has(.playing-room[data-room-game="expedition"])
+  .room-sidebar
+  .chat-tool-button:hover {
+  color: var(--accent);
+  background: rgb(255 226 170 / 16%);
+  border-color: var(--bronze);
+}
+html:has(.playing-room[data-room-game="expedition"])
+  .room-sidebar
+  .chat-panel
+  input {
+  color: var(--text);
+  background: rgb(28 19 22 / 72%);
+  border: 1px solid var(--line);
+}
+html:has(.playing-room[data-room-game="expedition"])
+  .room-sidebar
+  .chat-composer
+  form
+  .chat-composer-field
+  button[type="submit"]:not(:disabled) {
+  color: var(--action-foreground);
+  background: linear-gradient(rgb(94 181 159), rgb(43 117 100));
+  box-shadow: 0 2px 0 rgb(12 41 41);
+}
+html:has(.playing-room[data-room-game="expedition"])
+  .ui-panel.room-menu-panel {
+  color: var(--text);
+  background:
+    linear-gradient(rgb(48 33 36 / 92%), rgb(31 21 25 / 97%)),
+    url("/art/expedition/voyagers/windworn.webp") center / cover,
+    rgb(47 34 37);
+  border: 1px solid var(--bronze);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 237 201 / 4%),
+    -18px 0 48px rgb(10 6 8 / 48%);
+}
+html:has(.playing-room[data-room-game="expedition"])
+  .ui-panel.room-menu-panel
+  .ui-panel-heading {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+html:has(.playing-room[data-room-game="expedition"])
+  .ui-panel.room-menu-panel
+  .ui-panel-heading
+  h2 {
+  color: var(--cream);
+  font-family: inherit;
+  letter-spacing: 0.02em;
+}
+html:has(.playing-room[data-room-game="expedition"])
+  .ui-panel.room-menu-panel
+  .ui-panel-heading
+  .icon-button {
+  color: var(--cream);
+  background: rgb(255 226 170 / 9%);
+  border: 1px solid var(--line);
+}
+html:has(.playing-room[data-room-game="expedition"])
+  .ui-panel.room-menu-panel
+  .room-drawer-section
+  > button {
+  color: var(--cream);
+  background: linear-gradient(rgb(78 55 48 / 88%), rgb(54 38 38 / 92%));
+  border: 1px solid var(--line);
+  box-shadow: 0 2px 0 rgb(15 9 11 / 52%);
+}
+html:has(.playing-room[data-room-game="expedition"])
+  .ui-panel.room-menu-panel
+  .room-drawer-section
+  > button:hover:not(:disabled) {
+  color: var(--accent);
+  border-color: var(--bronze);
+  box-shadow:
+    0 2px 0 rgb(15 9 11 / 52%),
+    inset 0 0 0 999px rgb(255 226 170 / 5%);
+}
+html:has(.playing-room[data-room-game="expedition"])
+  .ui-panel.room-menu-panel
+  .room-drawer-section
+  > button[data-button-variant="danger"] {
+  color: rgb(255 165 140);
+  background: rgb(107 48 40 / 42%);
+  border-color: rgb(224 126 102 / 38%);
+}
+html:has(.playing-room[data-room-game="expedition"])
+  .ui-panel.room-menu-panel
+  .connection-status-card {
+  background: rgb(28 19 22 / 58%);
+  border: 1px solid var(--line);
+  box-shadow: inset 0 0 0 1px rgb(255 237 201 / 3%);
+}
+html:has(.playing-room[data-room-game="expedition"])
+  .ui-panel.room-menu-panel
+  .connection-status-heading
+  small,
+html:has(.playing-room[data-room-game="expedition"])
+  .ui-panel.room-menu-panel
+  .room-menu-controls
+  > section
+  > h3 {
+  color: var(--accent);
+}
+html:has(.playing-room[data-room-game="expedition"])
+  :is(.ui-popover, .ui-tooltip, .ui-select-menu) {
+  color: var(--text);
+  background:
+    linear-gradient(rgb(55 38 39 / 97%), rgb(36 24 28 / 98%)),
+    rgb(47 34 37);
+  border: 1px solid var(--bronze);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 237 201 / 4%),
+    0 16px 40px rgb(10 6 8 / 48%);
+}
+html:has(.playing-room[data-room-game="expedition"])
+  .ui-popover.game-command-menu
+  .game-action-list
+  button {
+  color: var(--cream);
+  background: rgb(255 226 170 / 7%);
+  border: 1px solid rgb(193 144 88 / 24%);
+}
+html:has(.playing-room[data-room-game="expedition"])
+  .ui-popover.game-command-menu
+  .game-action-list
+  button:hover {
+  background: rgb(255 226 170 / 13%);
+}
+html:has(.playing-room[data-room-game="expedition"])
+  .ui-popover.game-command-menu
+  .game-action-list
+  .selected-action {
+  color: var(--cream);
+  background: linear-gradient(
+    90deg,
+    rgb(92 180 158 / 34%),
+    rgb(92 180 158 / 12%)
+  );
+  border-color: rgb(126 205 181 / 65%);
+  box-shadow: inset 3px 0 rgb(126 205 181);
+}
+html:has(.playing-room[data-room-game="expedition"])
+  .ui-popover.game-command-menu
+  .command-keyboard-hint {
+  color: var(--muted);
+}
+html:has(.playing-room[data-room-game="expedition"])
+  .ui-popover.game-command-menu
+  .command-picker
+  > button[data-button-variant="primary"] {
+  color: var(--action-foreground);
+  background: linear-gradient(rgb(94 181 159), rgb(43 117 100));
+  border: 1px solid var(--bronze);
+  box-shadow: 0 3px 0 rgb(12 41 41);
+}
+html:has(.playing-room[data-room-game="expedition"])
+  .ui-popover.game-command-menu
+  .command-picker
+  > button[data-button-variant="primary"]:hover:not(:disabled) {
+  filter: brightness(1.12);
+}
+html:has(.playing-room[data-room-game="expedition"])
+  :is(
+    .ui-panel.invite-panel,
+    .ui-panel.party-panel,
+    .ui-panel.next-room-setup,
+    .ui-panel.chat-command-panel,
+    .ui-panel.confirmation-dialog,
+    .ui-panel.settings-panel
+  ) {
+  color: var(--text);
+  background:
+    linear-gradient(rgb(48 33 36 / 94%), rgb(31 21 25 / 98%)),
+    url("/art/expedition/voyagers/windworn.webp") center / cover,
+    rgb(47 34 37);
+  border: 1px solid var(--bronze);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 237 201 / 4%),
+    0 18px 44px rgb(10 6 8 / 52%);
+}
+html:has(.playing-room[data-room-game="expedition"])
+  .ui-overlay:not(
+    .room-menu-overlay,
+    .nested-dialog-overlay,
+    .exp-inventory-overlay
+  ) {
+  background: rgb(15 10 12 / 58%);
+  backdrop-filter: blur(2px);
+}
+[data-journey] .exp-start-bonus {
+  display: block;
+  text-align: right;
+  font-weight: 600;
+}
+[data-journey] .exp-profession-detail .exp-build-path {
+  color: rgb(129 62 26);
+  font-weight: 700;
+  margin: 6px 0;
+}

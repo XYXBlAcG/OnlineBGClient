@@ -18,4 +18,6 @@ await build({
   },
 });
 await cp("dist", `${output}/web`, { recursive: true });
+await cp("LICENSE", `${output}/LICENSE`);
+await cp("THIRD-PARTY-NOTICES.md", `${output}/THIRD-PARTY-NOTICES.md`);
 console.log(`服务器资源已生成：${output}`);

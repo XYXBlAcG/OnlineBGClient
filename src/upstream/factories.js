@@ -9118,7 +9118,7 @@ export default {
           onClick: function () {
             return a((0, l.JY)(t, r.position, s));
           },
-          children: y > 0 ? "".concat(Math.ceil(y / 1e3), "\u79d2\u540e\u540e\u53ef\u62a2\u5730\u4e3b") : "\u62a2\u5730\u4e3b"
+          children: y > 0 ? "".concat(Math.ceil(y / 1e3), "\u79D2\u540E\u53EF\u62A2\u5730\u4E3B") : "\u62a2\u5730\u4e3b"
         }), t.state === r.position && (0, o.jsxs)(o.Fragment, {
           children: [(0, o.jsx)(C.Z, {
             disabled: !(0, l.GU)(t, r.position),
@@ -16276,6 +16276,7 @@ export default {
     return !!e.hero[n] && (r === n + 1 || !e.alivePlayerIds.includes(n) || e.stage === o.PR.FINISH || (a === o.D7.ZHU_MODE ? e.roles[n] === o.XP.ZHU : !!(t % 2 && e.roles[r - 1] !== o.XP.FAN) || !!r && (e.roles[r - 1] === o.XP.FAN ? e.roles[n] === o.XP.FAN : e.roles[n] !== o.XP.FAN)));
   }
   function q(e, r, n) {
+    if (r === 2) return n ? "双人对决(随机选人先出牌；先出牌人初始牌1；若死则下个队友摸1牌)" : "双人对决";
     var t;
     return j(e, r)[o.Sp.MODE] === o.D7.TEAM_MODE ? (t = "\u7EC4\u961F\u6A21\u5F0F(", 4 === r ? (t += "14\u4E00\u961F\uFF0C23\u4E00\u961F", n && (t += "\uFF1B1\u5148\u51FA\u724C\uFF1B13\u521D\u59CB\u724C\u5C111")) : r % 2 ? (3 === r ? t += "1\u4E00\u961F\uFF0C23" : 5 === r ? t += "13\u4E00\u961F\uFF0C245" : 7 === r ? t += "135\u4E00\u961F\uFF0C2467" : 9 === r && (t += "1357\u4E00\u961F\uFF0C24689"), t += "\u4E00\u961F", n && (t += "\uFF1B1\u5148\u51FA\u724C\uFF1B1\u591A1\u8840\uFF1B\u5FE0\u961F\u53EF\u63D0\u524D\u770B\u5230\u53CD\u961F\u7684\u9009\u5C06\uFF1B\u53CD\u961F\u521D\u59CB\u724C\u5C111")) : (t += "\u6309\u5947\u5076\u5206\u961F", n && (t += "\uFF1B\u968F\u673A\u9009\u4EBA\u5148\u51FA\u724C\uFF1B\u5148\u51FA\u724C\u4EBA\u521D\u59CB\u724C\u5C111")), n && (t += "\uFF1B\u82E5\u6B7B\u5219\u4E0B\u4E2A\u961F\u53CB\u64781\u724C")) : (t = "\u8EAB\u4EFD\u6A21\u5F0F(\u4E3B", t += ["\u53CD\u5185\uFF0C\u8EAB\u4EFD\u900F\u660E", "\u5FE0\u53CD\u5185", "\u5FE0\u53CD\u53CD\u5185", "\u5FE0\u53CD\u53CD\u53CD\u5185", "\u5FE0\u5FE0\u53CD\u53CD\u53CD\u5185", "\u5FE0\u5FE0\u53CD\u53CD\u53CD\u53CD\u5185", "\u5FE0\u5FE0\u5FE0\u53CD\u53CD\u53CD\u53CD\u5185", "\u5FE0\u5FE0\u5FE0\u53CD\u53CD\u53CD\u53CD\u5185\u5185"][r - 3], n && (t += "\uFF1B\u82E5\u53CD\u6B7B\u5219\u4F24\u5BB3\u6765\u6E90\u64783\u724C")), t += ")";
   }

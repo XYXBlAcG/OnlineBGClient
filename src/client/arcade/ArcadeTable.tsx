@@ -20,53 +20,9 @@ import { GameCover } from "../lobby/GameCover";
 import { Button } from "../ui/Controls";
 import "./arcade.css";
 
-type Challenge = ArcadeSnapshot["options"][number];
-
-function challengeGoal(challenge: Challenge): string {
-  switch (challenge.kind) {
-    case "miner":
-      return `采集 ${challenge.target} 分`;
-    case "fxq":
-      return "同一真人抵达 2 架飞机";
-    case "ddz":
-      return "农民合力出完手牌";
-    case "sgs":
-      return "合力击退吕布";
-    case "dy":
-      return `真人平均毒分不超过 ${challenge.target}`;
-    case "uno":
-      return "任意真人出完手牌";
-    case "pool":
-      return `全桌合计落袋 ${challenge.target} 个目标球`;
-    case "golf":
-      return `真人进洞 ${challenge.target} 球`;
-    case "ccbs":
-      return `任一真人取得 ${challenge.target} 威望`;
-    case "dominion":
-    case "ktd":
-      return `任一真人取得 ${challenge.target} 胜利分`;
-    case "scmj":
-      return "任一真人胡牌";
-    case "tq":
-    case "graphwar":
-      return "任一真人获胜";
-  }
-}
-
-function deadlineGoal(challenge: Challenge): string {
-  switch (challenge.kind) {
-    case "fxq":
-      return `到时至少抵达 ${challenge.target} 架`;
-    case "ddz":
-      return `到时真人农民剩 ${challenge.target} 张以内`;
-    case "sgs":
-      return `到时吕布剩 ${challenge.target} 体力以内`;
-    case "uno":
-      return `到时真人剩 ${challenge.target} 张以内`;
-    default:
-      return "";
-  }
-}
+import { challengeGoal, deadlineGoal } from "./goals";
+import { DesktopCampaign, CampaignBar } from "./DesktopCampaign";
+import { useMobile } from "../use-mobile";
 
 export function ArcadeProgress({
   arcade,
@@ -79,6 +35,7 @@ export function ArcadeProgress({
   paused: boolean;
   onRetreat?: () => void;
 }) {
+  const mobile = useMobile();
   const [timed, setTimed] = useState(() =>
     Math.ceil(arcade.remainingMs / 1000),
   );
@@ -106,6 +63,21 @@ export function ArcadeProgress({
   const objective = current ? challengeGoal(current) : "";
   const streak = arcadeStreak(arcade.results);
   const shields = arcade.relics.filter((relic) => relic === "shield").length;
+  if (!mobile)
+    return (
+      <CampaignBar
+        arcade={arcade}
+        paused={paused}
+        onRetreat={onRetreat}
+        seconds={
+          showTime
+            ? paused
+              ? Math.ceil(arcade.remainingMs / 1000)
+              : timed
+            : undefined
+        }
+      />
+    );
   return (
     <RoguelikeHud
       className="arcade-progress"
@@ -160,6 +132,7 @@ export function ArcadeTable({
   onReplay?: (playId: string) => void;
   onStart: () => void;
 }) {
+  const mobile = useMobile();
   const { arcade, actor, paused, seats } = snapshot;
   const canManage = snapshot.canManage && (!snapshot.host || actor === -1);
   const limits = arcade.settings ?? defaultArcadeSettings;
@@ -178,6 +151,16 @@ export function ArcadeTable({
       : arcade.lives === 0 || last?.challenge.boss
         ? "远征失败"
         : "远征已结束";
+  if (!mobile)
+    return (
+      <DesktopCampaign
+        key={`${arcade.id}:${arcade.stage}:${arcade.phase}`}
+        snapshot={snapshot}
+        act={act}
+        onReplay={onReplay}
+        onStart={onStart}
+      />
+    );
   return (
     <section className="arcade-table">
       <header className="arcade-table-header">
@@ -312,22 +295,25 @@ export function ArcadeTable({
                 {ready ? "已准备" : "准备下一关"}
               </Button>
             )}
-            {actor < 0 && canManage && rewardChoices.length > 0 && !arcade.rewardConfirmed && (
-              <Button
-                variant="primary"
-                disabled={paused}
-                onClick={() =>
-                  act({
-                    type: "ready",
-                    run: arcade.id,
-                    stage: arcade.stage,
-                    ...(reward ? { reward } : {}),
-                  })
-                }
-              >
-                {reward ? "确认遗物" : "跳过遗物"}
-              </Button>
-            )}
+            {actor < 0 &&
+              canManage &&
+              rewardChoices.length > 0 &&
+              !arcade.rewardConfirmed && (
+                <Button
+                  variant="primary"
+                  disabled={paused}
+                  onClick={() =>
+                    act({
+                      type: "ready",
+                      run: arcade.id,
+                      stage: arcade.stage,
+                      ...(reward ? { reward } : {}),
+                    })
+                  }
+                >
+                  {reward ? "确认遗物" : "跳过遗物"}
+                </Button>
+              )}
           </div>
         </div>
       )}

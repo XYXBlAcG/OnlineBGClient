@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180" viewBox="0 0 320 180">
+ <defs>
+  <radialGradient id="blue"><stop stop-color="#274c85"/><stop offset="1" stop-color="#162249"/></radialGradient>
+  <pattern id="grid" width="23" height="23" patternUnits="userSpaceOnUse"><path d="M0 23V0H23" stroke="#97cdf9" stroke-width="1.5" opacity=".32" fill="none"/></pattern>
+  <path id="arc" d="M-8 162Q147-104 312 164"/>
+  <path id="sine" d="M-6 47C100 267 155-49 253 67T330 135"/>
+  <g id="node"><circle r="22" opacity=".25"/><circle r="10" stroke="white" stroke-width="3"/></g>
+ </defs>
+ <rect width="320" height="180" fill="url(#blue)"/><rect width="320" height="180" fill="url(#grid)"/>
+ <path d="M0 115H320M115 0V180" stroke="#9fbbdf" stroke-width="2"/>
+ <path d="M108 12 115 0 122 12M308 108 320 115 308 122" fill="#9fbbdf"/>
+ <g stroke="#ffc955" fill="none"><use href="#sine" stroke-width="17" opacity=".16"/><use href="#sine" stroke-width="5"/></g>
+ <g stroke="#54efe7" fill="none"><use href="#arc" stroke-width="19" opacity=".15"/><use href="#arc" stroke-width="6"/></g>
+ <use href="#node" x="70" y="62" fill="#18d1de"/><use href="#node" x="228" y="59" fill="#18d1de"/>
+ <use href="#node" x="120" y="106" fill="#ff953c"/><circle cx="150" cy="29" r="5" fill="#fff"/>
+</svg>

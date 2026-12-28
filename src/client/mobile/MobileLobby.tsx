@@ -1,3 +1,4 @@
+import { playerCount } from "../lobby/player-count";
 import { GolfDifficultyControl } from "../golf/GolfDifficultyControl";
 import { DrawModeControl } from "../drawguess/DrawModeControl";
 import type { DrawMode } from "../../domain/drawguess/types";
@@ -13,7 +14,8 @@ import { FlightOptionsControl } from "../flight/FlightOptionsControl";
 import { flightOptionsSchema } from "../../domain/flight";
 import { CheckersOptionsControl } from "../checkers/CheckersOptionsControl";
 import { checkersOptionsSchema } from "../../domain/checkers";
-import { useState } from "react";
+import { LibraryArt } from "../lobby/LibraryArt";
+import { useRef, useState } from "react";
 import {
   gameCatalogue,
   mobileGameKinds,
@@ -30,6 +32,7 @@ import {
   localRoomConfig,
 } from "./local-room";
 
+import { BackIcon } from "../ui/icons";
 export function MobileLobby({
   initialKind,
   onStart,
@@ -39,6 +42,7 @@ export function MobileLobby({
   onStart: (config: RoomConfig) => void;
   onBack: () => void;
 }) {
+  const setup = useRef<HTMLElement>(null);
   const [drawMode, setDrawMode] = useState<DrawMode>("classic");
   const [drawSeconds, setDrawSeconds] = useState(75);
   const [drawWordSource, setDrawWordSource] = useState<"all" | "custom">("all");
@@ -84,11 +88,16 @@ export function MobileLobby({
     <main className="mobile-lobby">
       <header className="mobile-home-heading">
         <div>
-          <button type="button" className="mobile-back" onClick={onBack}>
-            ← 返回
+          <button
+            type="button"
+            className="mobile-back"
+            aria-label="返回"
+            title="返回"
+            onClick={onBack}
+          >
+            <BackIcon />
           </button>
           <h1>本地开局</h1>
-          <p>选好游戏就直接开始，不需要电脑或网络。</p>
         </div>
       </header>
       <section className="mobile-game-grid" aria-label="选择游戏">
@@ -100,18 +109,36 @@ export function MobileLobby({
             aria-pressed={kind === item}
             onClick={() => changeKind(item)}
           >
-            <span className="mobile-game-symbol">
-              {gameCatalogue[item].symbol}
-            </span>
+            <LibraryArt kind={item} />
             <strong>{gameCatalogue[item].name}</strong>
             <small>
-              {item === "drawguess" ? defaultLocalHumans(item, "fayu") : gameCatalogue[item].minPlayers}–{gameCatalogue[item].maxPlayers}{" "}
-              人
+              {playerCount(
+                item === "drawguess" ? defaultLocalHumans(item, "fayu") : gameCatalogue[item].minPlayers,
+                gameCatalogue[item].maxPlayers,
+              )}
             </small>
           </button>
         ))}
+        <button
+          type="button"
+          className="mobile-setup-link"
+          aria-controls="local-setup"
+          onClick={() => {
+            setup.current?.focus({ preventScroll: true });
+            setup.current?.scrollIntoView({ block: "start" });
+          }}
+        >
+          <strong>{game.name}</strong>
+          <span>设置对局 ↓</span>
+        </button>
       </section>
-      <section className="mobile-local-setup" aria-label="本地对局设置">
+      <section
+        ref={setup}
+        id="local-setup"
+        tabIndex={-1}
+        className="mobile-local-setup"
+        aria-label="本地对局设置"
+      >
         <div className="mobile-local-title">
           <div>
             <strong>{game.name}</strong>

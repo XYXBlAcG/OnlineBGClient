@@ -8,6 +8,8 @@ import {
 import { Room, type RoomArchive } from "./room";
 
 export class Gateway {
+  constructor(private readonly options: { network?: boolean } = {}) {}
+
   readonly rooms = new Map<string, Room>();
   readonly runs = new Map<string, RoomArchive>();
   rememberRun(room: Room): void {
@@ -200,7 +202,18 @@ export class Gateway {
       room.setAvatar(command.token, command.avatar);
     if (command.type === "ready") room.setReady(command.token, command.ready);
     if (command.type === "leave") room.leave(command.token);
-    if (command.type === "start") room.start(command.token, command.drawWords, command.drawWordPool);
+    if (command.type === "start") {
+      room.start(command.token, command.drawWords, command.drawWordPool);
+      // An online guest consents to one match. Consume that signal only
+      // after a successful start, before the room is persisted or broadcast.
+      // Shared-device play and multi-game expeditions have their own flow.
+      if (this.options.network && !room.config.arcade) {
+        for (const seat of room.seats) {
+          if (seat.token && seat.token !== command.token && !seat.difficulty)
+            seat.ready = false;
+        }
+      }
+    }
     if (command.type === "arcade") room.arcadeAction(command.token, command.action);
     if (command.type === "computation")
       room.setComputation(command.token, command.audit, command.performance);

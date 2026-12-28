@@ -1,8 +1,13 @@
 import {
+  applyRoomSetup,
+  clickRoomMenuOption,
+  openRoomMenu,
   openRoomSetup,
+  restoreSavedGame,
   roomGame,
   readRoomId,
-  chooseRoomOption,
+  selectLobbyGame,
+  setLobbySeats,
 } from "./browser-controls.mjs";
 import { chromium, expect } from "@playwright/test";
 import { existsSync } from "node:fs";
@@ -31,12 +36,12 @@ const choose = async (page, label, value) => {
 try {
   const endpoint = await service.start();
   await mkdir(".tmp/screenshots", { recursive: true });
-  for (const [kind, description, name] of [
-    ["ccbs", "宝石、发展与贵族", "璀璨宝石"],
-    ["dy", "药锅与颜色博弈", "毒药"],
-    ["ktd", "资源、贸易与建设", "卡坦岛"],
-    ["sgs", "身份与武将", "三国杀"],
-    ["tq", "连续跳跃与营地竞速", "跳棋"],
+  for (const [kind, name] of [
+    ["ccbs", "璀璨宝石"],
+    ["dy", "毒药"],
+    ["ktd", "卡坦岛"],
+    ["sgs", "三国杀"],
+    ["tq", "跳棋"],
   ]) {
     const context = await browser.newContext({
       viewport: { width: 1440, height: 1000 },
@@ -44,33 +49,38 @@ try {
     const page = await context.newPage();
     page.on("pageerror", (error) => errors.push(String(error)));
     await page.goto(endpoint);
-    await page.getByRole("button", { name: new RegExp(description) }).click();
-    await expect(page.locator(".game-card.active")).toContainText(description);
+    await selectLobbyGame(page, name);
+    await expect(page.locator(".game-card.active")).toContainText(name);
     await page.getByRole("button", { name: "创建房间", exact: true }).click();
-    const toggle = page.getByRole("button", { name: "新手引导", exact: true });
+    await expect(page.locator(".pregame-panel")).toBeVisible();
     const guide = page.getByRole("region", { name: `${name}新手引导` });
-    await expect(toggle).toHaveAttribute("aria-pressed", "false");
+    const counter = async (region) => {
+      const match = (
+        await region.locator(".beginner-guide-heading span").innerText()
+      ).match(/(\d+)\s*\/\s*(\d+)/);
+      expect(match).not.toBeNull();
+      return [Number(match[1]), Number(match[2])];
+    };
     await expect(guide).toHaveCount(0);
-    await toggle.click();
+    await clickRoomMenuOption(page, "新手引导");
     await expect(guide).toBeVisible();
-    await expect(guide).toContainText("1 / 5");
+    const [firstStep, totalSteps] = await counter(guide);
+    expect(firstStep).toBe(1);
+    expect(totalSteps).toBeGreaterThanOrEqual(5);
     await expect(guide.locator("ol li")).toHaveCount(3);
-    await expect(
-      guide.locator(".beginner-guide-context > button"),
-    ).toBeDisabled();
+    const locate = guide.locator(".beginner-guide-action-row .primary-button");
+    await expect(locate).toBeDisabled();
     await page.getByRole("button", { name: "开始对局", exact: true }).click();
     await expect(page.locator(".original-game")).toBeVisible();
-    await expect(
-      guide.locator(".beginner-guide-context > button"),
-    ).toBeEnabled();
-    await guide.locator(".beginner-guide-context > button").click();
+    await expect(locate).toBeEnabled();
+    await locate.click();
     if (kind === "sgs")
       await expect(guide.getByRole("status")).toContainText("先完成武将选择");
     else await expect(page.locator("[data-guide-focus]").first()).toBeVisible();
     await page.getByRole("button", { name: "返回引导", exact: true }).click();
     const first = await guide.locator("h3").innerText();
     await guide.getByRole("button", { name: "下一步" }).click();
-    await expect(guide).toContainText("2 / 5");
+    await expect.poll(async () => (await counter(guide))[0]).toBe(2);
     await guide.getByRole("button", { name: "上一步" }).click();
     await expect(guide.locator("h3")).toHaveText(first);
     await expect
@@ -84,11 +94,9 @@ try {
       )
       .toBe(true);
     await page.reload();
-    await page
-      .getByRole("button", { name: "恢复本地对局", exact: true })
-      .click();
+    await restoreSavedGame(page, "恢复本地对局");
     await expect(guide).toHaveCount(0);
-    await toggle.click();
+    await clickRoomMenuOption(page, "新手引导");
     await expect(guide).toBeVisible();
     await page.setViewportSize({ width: 1024, height: 600 });
     await expect(guide).toBeVisible();
@@ -99,15 +107,15 @@ try {
         ),
       )
       .toBe(true);
-    for (let step = 0; step < 4; step++)
+    for (let step = 1; step < totalSteps; step++)
       await guide.getByRole("button", { name: "下一步" }).click();
-    await expect(guide).toContainText("5 / 5");
+    expect(await counter(guide)).toEqual([totalSteps, totalSteps]);
     await guide.getByRole("button", { name: "完成引导" }).click();
     await expect(guide).toHaveCount(0);
-    await toggle.click();
-    await expect(guide).toContainText("1 / 5");
+    await clickRoomMenuOption(page, "新手引导");
+    await expect.poll(async () => (await counter(guide))[0]).toBe(1);
     await guide.getByRole("button", { name: "关闭新手引导" }).click();
-    await expect(toggle).toHaveAttribute("aria-pressed", "false");
+    await expect(guide).toHaveCount(0);
     await expect
       .poll(() =>
         page.evaluate(
@@ -121,11 +129,9 @@ try {
     await page.setViewportSize({ width: 1440, height: 1000 });
     const host = await context.newPage();
     await host.goto(endpoint);
-    await host.getByRole("button", { name: new RegExp(description) }).click();
-    await choose(host, "真人人数", "2 人");
-    await choose(host, "总席位", "2 人");
-    await host.getByRole("button", { name: "跨网络联机", exact: true }).click();
-  await host.getByRole("tab", { name: "创建房间", exact: true }).click();
+    await selectLobbyGame(host, name);
+    await setLobbySeats(host, 2);
+    await host.getByRole("button", { name: "联机开房", exact: true }).click();
     await host.getByRole("button", { name: "创建房间", exact: true }).click();
     await expect(roomGame(host)).toBeVisible();
     const room = await readRoomId(host);
@@ -138,42 +144,52 @@ try {
     mobile.on("pageerror", (error) => errors.push(String(error)));
     await mobile.goto(`${endpoint}/?room=${room}`);
     await mobile.getByLabel("昵称", { exact: true }).fill("新手");
-    await mobile
-      .getByRole("button", { name: "加入 / 恢复房间", exact: true })
-      .click();
+    await mobile.getByRole("button", { name: "加入房间", exact: true }).click();
+    await mobile.locator(".pregame-panel").waitFor();
     await expect(mobile.locator(".mobile-shell")).toBeVisible();
-    await chooseRoomOption(mobile, "新手引导");
-    const mobileGuide = mobile.getByRole("region", { name: `${name}新手引导` });
-    await expect(mobileGuide).toBeVisible();
-    await mobileGuide.getByRole("button", { name: "下一步" }).focus();
-    await mobileGuide.getByRole("button", { name: "下一步" }).press("Enter");
-    await expect(mobileGuide).toContainText("2 / 5");
+    const mobileMenu = await openRoomMenu(mobile);
+    await expect(
+      mobileMenu.getByRole("button", { name: /新手引导|关闭新手引导/ }),
+    ).toHaveCount(0);
+    await mobile.keyboard.press("Escape");
+    await expect(mobileMenu).toBeHidden();
+    await clickRoomMenuOption(host, "新手引导");
+    const hostGuide = host.getByRole("region", { name: `${name}新手引导` });
+    await expect(hostGuide).toBeVisible();
+    expect(await counter(hostGuide)).toEqual([1, totalSteps]);
+    await hostGuide.getByRole("button", { name: "下一步" }).focus();
+    await hostGuide.getByRole("button", { name: "下一步" }).press("Enter");
+    await expect
+      .poll(async () => (await counter(hostGuide))[0])
+      .toBe(2);
     expect(
-      await mobileGuide.evaluate(
+      await hostGuide.evaluate(
         (node) => node.getBoundingClientRect().right <= window.innerWidth,
       ),
     ).toBe(true);
-    await mobile.screenshot({
-      path: `.tmp/screenshots/guide-${kind}-mobile.png`,
+    await host.screenshot({
+      path: `.tmp/screenshots/guide-${kind}-desktop.png`,
     });
-    await expect(
-      host.getByRole("button", { name: "新手引导", exact: true }),
-    ).toHaveAttribute("aria-pressed", "false");
     for (const target of ["UNO", name]) {
-      await openRoomSetup(host);
+      const dialog = await openRoomSetup(host);
       await choose(host, "下一局游戏", target);
-      await host.getByRole("button", { name: "应用", exact: true }).click();
+      await applyRoomSetup(host, dialog);
       await expect(roomGame(mobile)).toContainText(target);
+      await expect(host.locator(".beginner-guide-content")).toHaveCount(0);
+      await expect(mobile.locator(".beginner-guide-content")).toHaveCount(0);
+      await clickRoomMenuOption(host, "新手引导");
+      const nextGuide = host.getByRole("region", {
+        name: `${target}新手引导`,
+      });
+      await expect(nextGuide).toBeVisible();
+      await expect.poll(async () => (await counter(nextGuide))[0]).toBe(1);
     }
-    await expect(mobileGuide).toHaveCount(0);
-    await chooseRoomOption(mobile, "新手引导");
-    await expect(mobileGuide).toContainText("1 / 5");
     await mobileContext.close();
     await context.close();
   }
   expect(errors).toEqual([]);
   console.log(
-    "PASS: five opt-in beginner guides, navigation, completion, independent persisted preferences, local restoration and mobile layout",
+    "PASS: five opt-in desktop beginner guides, navigation, completion, independent persisted preferences, network layout and hidden mobile guide entry",
   );
 } finally {
   await browser.close();

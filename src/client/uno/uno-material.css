@@ -1,0 +1,9 @@
+:where(.uno-table, .uno-preview) {
+  --uno-felt: color-mix(in srgb, var(--surface) 84%, var(--accent));
+  --uno-felt-edge: color-mix(in srgb, var(--canvas) 80%, var(--accent));
+  --uno-felt-line: color-mix(in srgb, var(--line) 78%, var(--accent));
+  --uno-felt-ring: color-mix(in srgb, var(--accent) 30%, transparent);
+  --uno-turn-font:
+    "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", system-ui,
+    sans-serif;
+}

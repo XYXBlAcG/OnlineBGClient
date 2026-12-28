@@ -1,7 +1,11 @@
 import {
+  clickRoomMenuOption,
+  endCurrentGame,
   placeCatanBuilding,
   roomGame,
   readRoomId,
+  selectLobbyGame,
+  setLobbySeats,
 } from "./browser-controls.mjs";
 import { chromium, expect } from "@playwright/test";
 import { existsSync } from "node:fs";
@@ -49,12 +53,10 @@ try {
   }
   const host = pages[0];
   await host.goto(endpoint);
-  await host.getByRole("button", { name: /资源、贸易与建设/ }).click();
-  await choose(host, "真人人数", `${players} 人`);
-  await choose(host, "总席位", `${players} 人`);
+  await selectLobbyGame(host, "卡坦岛");
+  await setLobbySeats(host, players);
   await host.getByLabel("昵称", { exact: true }).fill("岛主");
-  await host.getByRole("button", { name: "跨网络联机", exact: true }).click();
-  await host.getByRole("tab", { name: "创建房间", exact: true }).click();
+  await host.getByRole("button", { name: "联机开房", exact: true }).click();
   await host.getByRole("button", { name: "创建房间", exact: true }).click();
   await roomGame(host).waitFor();
   const room = await readRoomId(host);
@@ -62,9 +64,8 @@ try {
     const guest = pages[index];
     await guest.goto(`${endpoint}/?room=${room}`);
     await guest.getByLabel("昵称", { exact: true }).fill(`岛民${index}`);
-    await guest
-      .getByRole("button", { name: "加入 / 恢复房间", exact: true })
-      .click();
+    await guest.getByRole("button", { name: "加入房间", exact: true }).click();
+    await guest.locator(".pregame-panel").waitFor();
     await guest.getByRole("button", { name: "准备", exact: true }).click();
   }
   await host.getByRole("button", { name: "开始对局", exact: true }).click();
@@ -100,9 +101,8 @@ try {
   await pages[players - 1].screenshot({
     path: ".tmp/screenshots/catan-mobile.png",
   });
-  await host.locator('[data-room-action="end"]').click();
-  await host.getByRole("dialog").getByRole("button", { name: "结束对局", exact: true }).click();
-  await host.getByRole("button", { name: "对局记录", exact: true }).click();
+  await endCurrentGame(host);
+  await clickRoomMenuOption(host, "对局记录");
   await host.locator(".record-row > button").first().click();
   await expect(host.locator(".ui-panel-wide .original-game svg")).toBeVisible();
   await expect(
@@ -112,9 +112,8 @@ try {
   ).toHaveCount(0);
   const local = await browser.newPage();
   await local.goto(endpoint);
-  await local.getByRole("button", { name: /资源、贸易与建设/ }).click();
-  await choose(local, "真人人数", "3 人");
-  await choose(local, "总席位", "3 人");
+  await selectLobbyGame(local, "卡坦岛");
+  await setLobbySeats(local, 3);
   await local.getByRole("button", { name: "创建房间", exact: true }).click();
   await local.getByRole("button", { name: "开始对局", exact: true }).click();
   for (const actor of [0, 0, 1, 1, 2, 2, 2, 2, 1, 1, 0, 0]) {

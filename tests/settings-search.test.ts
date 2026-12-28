@@ -75,5 +75,5 @@ it("wires the settings search into the panel and navigation", () => {
   expect(readFileSync("src/styles.css", "utf8")).toContain(
     ".ui-search-field::before",
   );
-  expect(readFileSync("src/styles.css", "utf8")).toContain("padding: 8px 36px");
+  expect(readFileSync("src/styles.css", "utf8")).toContain("padding: 6px 36px");
 });

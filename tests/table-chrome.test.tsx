@@ -1,6 +1,10 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it } from "vitest";
-import { TableChrome, tableChromeStatus } from "../src/client/TableChrome";
+import {
+  FinishBanner,
+  TableStatusChip,
+  tableChromeStatus,
+} from "../src/client/TableChrome";
 import type { Snapshot } from "../src/domain/protocol";
 
 const chrome = (overrides: Partial<Snapshot>) =>
@@ -17,7 +21,7 @@ const chrome = (overrides: Partial<Snapshot>) =>
     "paused" | "aiPaused" | "resolving" | "finished" | "playing" | "candidates"
   >;
 
-it("derives one status for the table chrome with a fixed priority", () => {
+it("derives one status for the table header with a fixed priority", () => {
   expect(tableChromeStatus(chrome({}), true)).toEqual({
     state: "pending",
     label: "动作已发送，等待服务器确认…",
@@ -44,68 +48,67 @@ it("derives one status for the table chrome with a fixed priority", () => {
   });
 });
 
-it("renders paused, turn, and finished chrome from the same component", () => {
+it("renders one status chip for pending, paused and resolving states", () => {
+  const pending = renderToStaticMarkup(
+    <TableStatusChip snapshot={chrome({})} pending />,
+  );
+  expect(pending).toContain('role="status"');
+  expect(pending).toContain('data-chrome-state="pending"');
+  expect(pending).toContain("动作已发送，等待服务器确认…");
+
   const paused = renderToStaticMarkup(
-    <TableChrome snapshot={chrome({ paused: true })} pending={false} />,
+    <TableStatusChip snapshot={chrome({ paused: true })} pending={false} />,
   );
   expect(paused).toContain('data-chrome-state="paused"');
   expect(paused).toContain("有玩家掉线，等待恢复连接");
 
-  const turn = renderToStaticMarkup(
-    <TableChrome
-      snapshot={
-        chrome({ candidates: [{}] as never }) as unknown as Pick<
-          Snapshot,
-          | "paused"
-          | "aiPaused"
-          | "resolving"
-          | "finished"
-          | "playing"
-          | "candidates"
-        >
-      }
-      pending={false}
-    />,
+  const resolving = renderToStaticMarkup(
+    <TableStatusChip snapshot={chrome({ resolving: true })} pending={false} />,
   );
-  expect(turn).toContain('data-chrome-state="turn"');
-  expect(turn).toContain("轮到你了");
-
-  const finished = renderToStaticMarkup(
-    <TableChrome
-      snapshot={chrome({ finished: true, playing: false }) as never}
-      pending={false}
-      finishedActions={<button>查看回放</button>}
-    />,
-  );
-  expect(finished).toContain("对局已结束");
-  expect(finished).toContain("查看回放");
+  expect(resolving).toContain('data-chrome-state="resolving"');
+  expect(resolving).toContain("等待玩家响应");
 });
 
-it("hides the generic turn row when the table shows its own status", () => {
-  const hidden = renderToStaticMarkup(
-    <TableChrome
-      snapshot={chrome({ candidates: [{}] as never }) as never}
-      pending={false}
-      showTurn={false}
-    />,
-  );
-  expect(hidden).not.toContain("轮到你了");
-  const pending = renderToStaticMarkup(
-    <TableChrome snapshot={chrome({}) as never} pending showTurn={false} />,
-  );
-  expect(pending).toContain("动作已发送，等待服务器确认…");
+it("shows the chip only for the states the table does not express itself", () => {
+  expect(
+    renderToStaticMarkup(
+      <TableStatusChip snapshot={chrome({})} pending={false} />,
+    ),
+  ).toBe("");
+  expect(
+    renderToStaticMarkup(
+      <TableStatusChip
+        snapshot={chrome({ candidates: [{}] as never })}
+        pending={false}
+        showTurn={false}
+      />,
+    ),
+  ).toBe("");
+  expect(
+    renderToStaticMarkup(
+      <TableStatusChip
+        snapshot={chrome({ finished: true, playing: false })}
+        pending={false}
+      />,
+    ),
+  ).toBe("");
+  expect(
+    renderToStaticMarkup(
+      <TableStatusChip snapshot={chrome({ finished: true })} pending />,
+    ),
+  ).toBe("");
 });
 
 it("shows one resolving message and only names 无懈可击 in 三国杀", () => {
   const one = renderToStaticMarkup(
-    <TableChrome
+    <TableStatusChip
       snapshot={{ ...chrome({ resolving: true }), kind: "sgs" }}
       pending={false}
     />,
   );
   expect(one.match(/等待无懈可击响应/g)).toHaveLength(1);
   const other = renderToStaticMarkup(
-    <TableChrome
+    <TableStatusChip
       snapshot={{ ...chrome({ resolving: true }), kind: "scmj" }}
       pending={false}
     />,
@@ -129,21 +132,20 @@ it("uses UNO's real turn even when an out-of-turn action is legal", () => {
     state: "turn",
     label: "阿青的回合",
   });
+  expect(
+    renderToStaticMarkup(
+      <TableStatusChip snapshot={snapshot} pending={false} />,
+    ),
+  ).toContain("阿青的回合");
 });
 
-it("keeps one status slot through idle, thinking and pending updates", () => {
-  const views = [
-    renderToStaticMarkup(<TableChrome snapshot={chrome({})} pending={false} />),
-    renderToStaticMarkup(
-      <TableChrome
-        snapshot={chrome({})}
-        pending={false}
-        secondary={<span>陪练正在决策</span>}
-      />,
-    ),
-    renderToStaticMarkup(<TableChrome snapshot={chrome({})} pending />),
-  ];
-  for (const view of views)
-    expect(view.match(/class="game-status-row"/g)).toHaveLength(1);
-  expect(views[1]).toContain("陪练正在决策");
+it("renders the finished banner with the end actions", () => {
+  const html = renderToStaticMarkup(
+    <FinishBanner>
+      <button>查看回放</button>
+    </FinishBanner>,
+  );
+  expect(html).toContain('data-chrome-state="finished"');
+  expect(html).toContain("对局已结束");
+  expect(html).toContain("查看回放");
 });

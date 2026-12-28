@@ -87,6 +87,7 @@ export class DdzRules {
   }
   project(view: DdzView, actor: number): DdzView {
     const result = structuredClone(view);
+    if (view.isFinish) return result;
     const visible = new Set([
       ...(actor >= 0 ? view.playerCardLists[actor + 1] : []),
       ...view.playedCardList,

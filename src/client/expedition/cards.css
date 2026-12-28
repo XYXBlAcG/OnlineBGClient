@@ -144,18 +144,94 @@
   box-shadow: none;
 }
 .exp-card .exp-card-art {
+  position: relative;
+  flex: 0 1 54px;
+  min-height: 26px;
   align-self: stretch;
-  border-radius: 8px;
-  background: radial-gradient(
-    ellipse,
-    color-mix(in srgb, var(--card-tint) 12%, transparent),
-    transparent 75%
-  );
-  padding: 6px;
+  overflow: hidden;
+  border-radius: 5px;
+  background: var(--field);
 }
-.exp-card-art svg {
+.exp-card .exp-card-art img {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  max-height: 56px;
+  height: 100%;
+  object-fit: cover;
+}
+.exp-skill-preview {
+  display: block;
+  width: 220px;
+  max-width: 100%;
+  border-radius: 6px;
+  margin: 6px 0;
+}
+.exp-inventory-detail .exp-card .exp-card-art {
+  flex-basis: 104px;
+}
+.exp-table-hand .exp-card .exp-card-main {
+  padding: 7px;
+  gap: 5px;
+}
+.exp-table-hand .exp-card .exp-card-text {
+  flex: 1 0 auto;
+  max-height: 5.6em;
+  line-height: 1.4;
+}
+.exp-card .exp-card-top {
+  padding-right: 0;
+  gap: 4px;
+}
+.exp-card .exp-card-top small {
+  white-space: nowrap;
+}
+.exp-card .exp-card-bottom {
+  width: 100%;
+  padding-right: 20px;
+}
+@media (orientation: landscape) and (max-height: 600px) {
+  /* Overlay the compact title on the artwork, preserving the description. */
+  .exp-table-hand .exp-card .exp-card-main {
+    padding: 4px 5px;
+    gap: 2px;
+  }
+  .exp-table-hand .exp-card .exp-card-top {
+    position: relative;
+    z-index: 1;
+    padding: 0 4px;
+    min-height: 30px;
+    gap: 4px;
+    color: white;
+    text-shadow: 0 1px 2px black;
+  }
+  .exp-table-hand .exp-card .exp-card-top strong {
+    font-size: 11px;
+  }
+  .exp-table-hand .exp-card .exp-card-top small {
+    color: rgb(255 217 154);
+  }
+  .exp-table-hand .exp-card .exp-cost {
+    background: var(--exp-paper);
+    color: var(--exp-card-foreground);
+    text-shadow: none;
+  }
+  .exp-table-hand .exp-card .exp-card-art {
+    position: absolute;
+    top: 4px;
+    inset-inline: 4px;
+    height: 30px;
+  }
+  .exp-table-hand .exp-card .exp-card-art::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, rgb(14 9 21 / 87%), rgb(14 9 21 / 65%) 57%, transparent);
+  }
+  .exp-table-hand .exp-card .exp-card-text {
+    flex: 1;
+    max-height: none;
+    line-height: 1.35;
+  }
 }
 :is(.exp-service-cards, .exp-inspect-cards, .exp-table-hand) {
   background: #e8edf2;

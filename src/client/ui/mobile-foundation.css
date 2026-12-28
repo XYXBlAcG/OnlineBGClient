@@ -1,5 +1,5 @@
 .mobile-shell {
-  --mobile-touch-target: 44px;
+  --mobile-touch-target: 40px;
   box-sizing: border-box;
   padding: env(safe-area-inset-top) env(safe-area-inset-right)
     env(safe-area-inset-bottom) env(safe-area-inset-left);
@@ -19,6 +19,7 @@
   align-content: start;
 }
 .mobile-shell .room-toolbar button {
+  min-width: var(--mobile-touch-target);
   white-space: nowrap;
   flex-shrink: 0;
 }
@@ -39,22 +40,26 @@
 }
 @media (orientation: portrait) and (max-width: 640px) {
   .mobile-shell .original-game[data-game="scmj"] .scmj-hand {
-    display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: 8px 2px;
-    overflow: visible;
-    padding: 12px 4px 4px;
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: 2px;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-padding: 6px;
+    padding: 8px 6px 4px;
     min-height: 0;
   }
   .mobile-shell .original-game[data-game="scmj"] button.scmj-tile {
-    width: 100%;
-    min-height: 44px;
+    width: 34px;
+    min-height: 0;
+    flex: none;
   }
   .mobile-shell .exp-intent-strip details {
     flex-basis: 160px;
   }
   .mobile-shell .exp-intent-strip summary {
-    min-height: 44px;
+    min-height: 40px;
     font-size: 13px;
   }
   .mobile-shell .exp-intent-strip summary span {
@@ -78,14 +83,14 @@
     grid-template-columns: minmax(160px, 28%) minmax(0, 1fr);
   }
   .mobile-shell .exp-intent-strip summary {
-    min-height: 44px;
+    min-height: 40px;
     font-size: 13px;
   }
   .mobile-shell .exp-intent-strip summary span {
     display: inline;
   }
   .mobile-shell .exp-table-controls button {
-    min-height: 44px;
+    min-height: 40px;
     font-size: 13px;
   }
 }
@@ -102,11 +107,11 @@
   flex-direction: column;
 }
 .mobile-shell .original-game .scmj-heading button {
-  min-height: 44px;
+  min-height: 40px;
 }
 .mobile-shell .table-collection-toggle {
   width: 100%;
-  min-height: 44px;
+  min-height: 40px;
 }
 .table-collection-panel.ui-panel {
   width: min(640px, calc(100vw - 24px));
@@ -222,7 +227,7 @@
   min-width: 80px;
 }
 .mobile-shell .pool-touch-shot button {
-  min-height: 44px;
+  min-height: 40px;
   min-width: 80px;
 }
 @media (orientation: landscape) and (max-height: 600px) {
@@ -263,9 +268,9 @@
   > div:has(> button) {
   position: sticky;
   bottom: 0;
-  min-height: 44px;
+  min-height: 40px;
   z-index: 2;
-  padding-block: 4px;
+  padding-block: 3px;
   background: var(--board-surface);
 }
 .mobile-shell
@@ -296,7 +301,7 @@
   > .text-center:has(.sgs-hero)
   > div
   > button {
-  min-height: 44px;
+  min-height: 40px;
   margin-block: 0;
 }
 .mobile-shell .original-game[data-game="sgs"] .sgs-public-panel {

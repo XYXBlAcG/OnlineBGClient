@@ -1,3 +1,4 @@
+import { ProfessionArt } from "./ProfessionArt";
 import {
   cardPools,
   cardText,
@@ -6,12 +7,15 @@ import {
   type CardId,
 } from "../../domain/expedition/content";
 
-function CardLine({ card }: { card: CardId }) {
+function CardLine({ card, count }: { card: CardId; count?: number }) {
   const instance = { id: card, card, upgradeLevel: 0 },
     config = definition(instance);
   return (
     <span data-card={card}>
-      <b>{config.name}</b>
+      <b>
+        {config.name}
+        {count && count > 1 ? ` × ${count}` : ""}
+      </b>
       <small>
         {config.cost} 能量
         {config.diceCost ? ` · ${config.diceCost} 骰子` : ""}
@@ -22,7 +26,13 @@ function CardLine({ card }: { card: CardId }) {
   );
 }
 
-export function ProfessionDetail({ profession }: { profession: number }) {
+export function ProfessionDetail({
+  profession,
+  openingBonus,
+}: {
+  profession: number;
+  openingBonus?: number;
+}) {
   const hero = heroContent[profession] ?? heroContent[0],
     cards = cardPools[profession] ?? [];
   return (
@@ -31,26 +41,52 @@ export function ProfessionDetail({ profession }: { profession: number }) {
       aria-label={`${hero.name}详细信息`}
     >
       <header>
-        <span>{hero.icon}</span>
+        <ProfessionArt profession={profession} />
         <div>
           <h3>{hero.name}</h3>
           <strong>{hero.title}</strong>
         </div>
-        <b>{hero.maxHp} 生命</b>
+        <b>
+          {hero.maxHp + (openingBonus ?? 0)} 生命
+          {!!openingBonus && (
+            <small className="exp-start-bonus">
+              基础 {hero.maxHp} {openingBonus > 0 ? "+" : "−"}{" "}
+              {Math.abs(openingBonus)}
+            </small>
+          )}
+        </b>
       </header>
       <p>{hero.description}</p>
       <small>{hero.resourceHint}</small>
+      {openingBonus !== undefined && (
+        <p className="exp-build-path">
+          流派牌　
+          {hero.rewards
+            .map((id) => definition({ id, card: id, upgradeLevel: 0 }).name)
+            .join("、")}
+        </p>
+      )}
       <div className="exp-profession-summary">
         <section>
-          <h4>起始牌组</h4>
+          <h4>
+            起始牌组{openingBonus !== undefined && `　${hero.deck.length} 张`}
+          </h4>
           <div>
             {[...new Set(hero.deck)].map((card) => (
-              <CardLine key={card} card={card} />
+              <CardLine
+                key={card}
+                card={card}
+                count={
+                  openingBonus !== undefined
+                    ? hero.deck.filter((id) => id === card).length
+                    : undefined
+                }
+              />
             ))}
           </div>
         </section>
         <section>
-          <h4>流派关键词</h4>
+          <h4>{openingBonus === undefined ? "流派关键词" : "流派卡牌"}</h4>
           <div>
             {hero.rewards.map((card) => (
               <CardLine key={card} card={card} />

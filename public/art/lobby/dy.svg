@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180" viewBox="0 0 320 180">
+ <defs>
+  <radialGradient id="room"><stop stop-color="#a350aa"/><stop offset="1" stop-color="#39224e"/></radialGradient>
+  <linearGradient id="acid" x2=".4" y2="1"><stop stop-color="#e6ff8e"/><stop offset=".4" stop-color="#85f25b"/><stop offset="1" stop-color="#019d77"/></linearGradient>
+  <g id="flask">
+   <ellipse cy="66" rx="68" ry="11" fill="#24153c" opacity=".6"/>
+   <path d="M-19-57V-36C-88-14-81 65 0 65S88-14 19-36V-57Z" stroke="#f4dcff" stroke-width="5" fill="#bd87ce" fill-opacity=".45"/>
+   <path d="M-58 7C-16-17 15 27 59 0 73 77-75 78-58 7Z" fill="url(#acid)"/>
+   <path d="M-56 7C-19-15 13 26 57 2" stroke="#ffffb2" fill="none" stroke-width="5"/>
+   <path d="M-17-50-22-78H21L16-50" fill="#bf6851" stroke="#582b37" stroke-width="3"/>
+   <ellipse cy="-77" rx="22" ry="5" fill="#ffbf7f"/>
+   <rect x="-27" y="-59" width="54" height="11" rx="5" fill="#c393e2" stroke="#ffdbea" stroke-width="4"/>
+   <path d="M-45 20Q-55-5-30-20" stroke="#f9fff8" stroke-width="10" stroke-linecap="round" fill="none" opacity=".68"/>
+   <g fill="#f3ffac"><circle cx="26" cy="23" r="7"/><circle cx="12" cy="34" r="4"/><circle cx="-18" cy="18" r="3"/><circle cx="14" cy="-13" r="6"/><circle cy="-30" r="3"/></g>
+  </g>
+ </defs>
+ <rect width="320" height="180" fill="url(#room)"/>
+ <path d="M0 56H320M0 126H320" fill="none" stroke="#331d48" stroke-width="15"/>
+ <path d="M0 132H320V180H0" fill="#693656"/>
+ <use href="#flask" transform="translate(70 108) scale(.56)" opacity=".78"/>
+ <use href="#flask" transform="translate(251 105) scale(.62)" opacity=".82"/>
+ <use href="#flask" transform="translate(155 98) rotate(10)"/>
+ <path fill="#fff4a0" d="M91 13 94 25 104 28 94 31 91 43 88 31 78 28 88 25M221 37 224 46 233 49 224 52 221 61 218 52 209 49 218 46"/>
+</svg>

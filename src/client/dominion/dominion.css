@@ -222,16 +222,41 @@
   color: var(--dom-tint);
   opacity: 0.8;
 }
-.dominion-card-text {
-  font-size: 11px;
-  line-height: 1.45;
-  min-height: 0;
+.dominion-card-effects {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px 4px;
+  align-content: center;
   flex: 1;
-  display: -webkit-box;
-  -webkit-line-clamp: 4;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  min-height: 0;
+}
+.dominion-card-effect {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px;
+  min-width: 0;
+  padding: 2px 5px;
+  border-radius: 5px;
+  background: var(--field);
   color: var(--muted);
+  font-size: 11px;
+  line-height: 1.25;
+}
+.dominion-card-effect-label {
+  min-width: 0;
+}
+.dominion-card-effect-value {
+  flex: none;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.dominion-card-effect.is-zero .dominion-card-effect-value {
+  color: var(--muted);
+  font-weight: 600;
 }
 .dominion-card-footer {
   display: flex;
@@ -242,7 +267,12 @@
   margin-top: auto;
   padding-right: 20px;
 }
+.dominion-card-kind {
+  min-width: 0;
+  line-height: 1.35;
+}
 .dominion-card-footer strong {
+  flex: none;
   color: var(--text);
   font-size: 12px;
 }
@@ -605,10 +635,6 @@
   .dominion-supply .dominion-card-main {
     padding: 7px;
     gap: 2px;
-  }
-  .dominion-supply .dominion-card-text {
-    -webkit-line-clamp: 1;
-    flex: none;
   }
 }
 .mobile-shell .dominion-own-heading {

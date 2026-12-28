@@ -67,7 +67,20 @@ export function DetailSurface({
             sideOffset={8}
             collisionPadding={12}
           >
-            <Popover.Close aria-label="关闭说明">×</Popover.Close>
+            <Popover.Close
+              className="icon-button icon-button-small"
+              aria-label="关闭说明"
+            >
+              <svg viewBox="0 0 12 12" aria-hidden="true">
+                <path
+                  d="M2.5 2.5l7 7M9.5 2.5l-7 7"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.4"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </Popover.Close>
             {description}
           </Popover.Content>
         </Popover.Portal>

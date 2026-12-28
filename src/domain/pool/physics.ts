@@ -37,6 +37,17 @@ const JUMP_SETTLE = 0.16;
 const POCKET_CAPTURE_HEIGHT = 0.02;
 const MASSE_CURVE = 2.6;
 const MASSE_DECAY = 1.4;
+const SHOT_SPEED_BASE = 0.38;
+const SHOT_SPEED_GAIN = 7.1;
+const SHOT_SPEED_CURVE = 1.35;
+
+export function poolShotSpeed(power: number, elevation = 0): number {
+  const normalized = Math.min(1, Math.max(0, power));
+  return (
+    (SHOT_SPEED_BASE + SHOT_SPEED_GAIN * Math.pow(normalized, SHOT_SPEED_CURVE)) *
+    (1 - Math.min(1, Math.max(0, elevation)) * 0.1)
+  );
+}
 const IDENTITY_ROTATION: PoolRotation = { x: 0, y: 0, z: 0, w: 1 };
 
 interface BallSpin {
@@ -157,7 +168,7 @@ export function simulateShot(
   const cue = bodies.get(0);
   if (!cue) throw new Error("白球不在球桌上");
   const mass = cue.getMass();
-  const speed = (1.6 + shot.power * 5.8) * (1 - elevation * 0.1);
+  const speed = poolShotSpeed(shot.power, elevation);
   cue.applyLinearImpulse(
     { x: direction.x * speed * mass, y: direction.y * speed * mass },
     cue.getWorldCenter(),
@@ -565,7 +576,7 @@ export function simulateShot(
       }
     }
     stillSteps = moving ? 0 : stillSteps + 1;
-    if (stillSteps > 120) break;
+    if (stillSteps > 36) break;
   }
   const finalBalls = balls.map((ball) => {
     const body = bodies.get(ball.id);

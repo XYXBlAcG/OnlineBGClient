@@ -20,7 +20,7 @@ const clean = (value: string) =>
   value
     .replace(/\\placeholder\{?\}?/g, "")
     .replace(/[−]/g, "-")
-    .replace(/[×·⋅]/g, "*")
+    .replace(/[×·⋅∗∙]/g, "*")
     .replace(/[÷]/g, "/")
     .replace(/-:/g, "/")
     .replace(/[π]/g, "pi")
@@ -47,8 +47,10 @@ export function MathFormulaField({
   const [ready, setReady] = useState(false);
   useEffect(() => {
     let disposed = false;
+    let disposeExtra: (() => void) | undefined;
     void Promise.all([import("mathlive"), import("mathlive/static.css")]).then(
-      () => {
+      ([mathlive]) => {
+        mathlive.MathfieldElement.soundsDirectory = null;
         if (disposed || !host.current) return;
         const element = document.createElement(
           "math-field",
@@ -62,7 +64,6 @@ export function MathFormulaField({
           element.insert("\\times ", { format: "latex", focus: true });
           emitValue();
         };
-        element.inlineShortcuts = {};
         element.setAttribute("aria-label", "发射函数");
         element.setAttribute("data-guide-target", "gw.formula");
         element.setAttribute("math-virtual-keyboard-policy", "manual");
@@ -93,15 +94,42 @@ export function MathFormulaField({
           },
           true,
         );
-        element.setValue(latest.current.value, { format: "ascii-math" });
+        // MathLive only exposes inlineShortcuts after the element is connected
+        // and has constructed its internal model, so configure after mounting.
         host.current.appendChild(element);
         field.current = element;
-        setReady(true);
+        let settled = false;
+        let frame: number | undefined;
+        const configure = () => {
+          if (disposed || settled) return true;
+          try {
+            element.inlineShortcuts = {};
+            element.setValue(latest.current.value, { format: "ascii-math" });
+          } catch {
+            return false;
+          }
+          settled = true;
+          setReady(true);
+          return true;
+        };
+        if (!configure() && !disposed) {
+          element.addEventListener("mount", configure, { once: true });
+          let tries = 0;
+          const retry = () => {
+            if (disposed || configure()) return;
+            if (tries++ < 120) frame = requestAnimationFrame(retry);
+          };
+          frame = requestAnimationFrame(retry);
+          disposeExtra = () => {
+            if (frame !== undefined) cancelAnimationFrame(frame);
+          };
+        }
       },
       () => {},
     );
     return () => {
       disposed = true;
+      disposeExtra?.();
       field.current?.remove();
       field.current = null;
     };

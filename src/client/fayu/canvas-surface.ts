@@ -1,3 +1,4 @@
+import { paintHandles } from "./selection-handles";
 import { drawHeight, drawWidth, type DrawPoint, type DrawStroke } from "../../domain/drawguess/types";
 import { drawingLayers } from "../../domain/drawguess/canvas-document";
 import { regionRunStride } from "../../domain/drawguess/canvas-region";
@@ -21,6 +22,8 @@ const inkColors: Record<string, string> = {
 export interface SurfaceState extends Drawing {
   draft?: DrawStroke | null;
   lasso?: DrawPoint[];
+  desktopSelection?: boolean;
+  rotationPointer?: DrawPoint;
   moving?: { start: DrawPoint; current: DrawPoint } | null;
   selected?: string[];
 }
@@ -76,6 +79,12 @@ function paintStroke(
   context.fillStyle = erase ? "#000" : strokeColor(stroke);
   context.lineCap = "round";
   context.lineJoin = "round";
+  if (stroke.rotation && stroke.points[0]) {
+    const [x,y]=stroke.points[0];
+    context.translate(x,y);
+    context.rotate(stroke.rotation);
+    context.translate(-x,-y);
+  }
   if (stroke.tool === "sticker" && stroke.points[0]) {
     context.font = `${(stroke.width ?? 12) * 4}px system-ui, sans-serif`;
     context.textAlign = "center";
@@ -142,7 +151,10 @@ function paintStroke(
     return;
   }
   context.lineWidth = width;
-  tracePath(context, stroke.points);
+  if(stroke.polyline){
+    context.beginPath();
+    for(const point of stroke.points) context.lineTo(...point);
+  } else tracePath(context, stroke.points);
   context.stroke();
   context.restore();
 }
@@ -336,10 +348,18 @@ export class CanvasSurface {
     }
     const bounds = selectionBounds(displayStrokes, selected);
     if (bounds) {
+      if (state.desktopSelection) {
+        context.fillStyle = "rgba(47,143,122,.08)";
+        context.fillRect(bounds.left-7,bounds.top-7,bounds.right-bounds.left+14,bounds.bottom-bounds.top+14);
+        context.strokeStyle = "#fff";
+        context.lineWidth = 4;
+        context.strokeRect(bounds.left-7,bounds.top-7,bounds.right-bounds.left+14,bounds.bottom-bounds.top+14);
+      }
       context.strokeStyle = "#2f8f7a";
       context.lineWidth = 2;
       context.setLineDash([8, 6]);
       context.strokeRect(bounds.left - 7, bounds.top - 7, bounds.right - bounds.left + 14, bounds.bottom - bounds.top + 14);
+      if(state.desktopSelection) paintHandles(context,bounds,state.rotationPointer);
     }
     if (state.lasso && state.lasso.length > 1) {
       context.strokeStyle = "#2f8f7a";
@@ -348,6 +368,11 @@ export class CanvasSurface {
       context.beginPath();
       context.moveTo(...state.lasso[0]!);
       for (const point of state.lasso.slice(1)) context.lineTo(...point);
+      if (state.desktopSelection) {
+        context.closePath();
+        context.fillStyle = "rgba(47,143,122,.14)";
+        context.fill("evenodd");
+      }
       context.stroke();
     }
     context.restore();

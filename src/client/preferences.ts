@@ -9,7 +9,6 @@ import { z } from "zod";
 import { themes } from "./themes";
 import { gameKinds } from "../domain/catalogue";
 import { capabilities, type RuntimePlatform } from "./platform";
-import { poolRenderers } from "./pool/renderer";
 import { golfEnvironments, poolEnvironments, sceneRenderers } from "./scene3d/environment";
 
 export const preferencesSchema = z.object({
@@ -50,7 +49,7 @@ export const preferencesSchema = z.object({
   chatVisible: z.boolean().default(false),
   sidebarWidth: z.number().int().min(280).max(520).default(320),
   imageQuality: z.enum(["clear", "data"]).default("clear"),
-  poolRenderer: z.enum(poolRenderers).default("auto"),
+  poolRenderer: z.enum(sceneRenderers).default("auto"),
   golfRenderer: z.enum(sceneRenderers).default("auto"),
   golfEnvironment: z.enum(golfEnvironments).default("coast"),
   poolEnvironment: z.enum(poolEnvironments).default("midnight"),
@@ -58,6 +57,7 @@ export const preferencesSchema = z.object({
   bannerColor: bannerColorSchema.default("#ffce37"),
   bannerDisplay: z.boolean().default(true),
   soundVolume: z.number().min(0).max(1).default(0.5),
+  tableSound: z.boolean().default(true),
   poolSound: z.boolean().default(true),
   turnSound: z.boolean().default(false),
   messageSound: z.boolean().default(false),
@@ -102,6 +102,7 @@ export function enableIosMotionDefaults(
   preferences.motion = true;
   preferences.enhancedGameMotion = true;
   preferences.lobbySwitchMotion = true;
+  preferences.scene3dQuality = "high";
   storage.setItem(iosMotionKey, "1");
   storage.setItem("onlinebg.preferences", JSON.stringify(preferences));
   return preferences;

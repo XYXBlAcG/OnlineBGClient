@@ -1,0 +1,1122 @@
+.battle { display: contents; }
+html:has(.ink) { scrollbar-gutter: auto; }
+.ink {
+  --gilt: rgb(247 205 133);
+  --silk: rgb(255 240 211);
+  --brass: rgb(205 157 94 / 66%);
+  --portrait: clamp(110px, 16dvh, 150px);
+  --card: clamp(92px, 13.2dvh, 128px);
+}
+.ink :global(.practice-shell) {
+  background: rgb(31 22 19);
+}
+.ink :global(.practice-heading) {
+  padding: 7px 20px;
+  background: linear-gradient(rgb(47 32 24),rgb(30 22 19));
+  border-bottom: 1px solid var(--brass);
+  color: var(--silk);
+}
+.ink :global(.practice-heading) strong { font: bold 20px var(--brush); }
+.ink :global(.practice-heading) small { display: none; }
+.ink :global(.practice-actions) button {
+  border-radius: 4px;
+  background: transparent;
+  color: var(--silk);
+  box-shadow: inset 0 0 0 1px var(--brass);
+}
+.ink :global(.practice-actions) button:hover { color: var(--gilt); background: rgb(246 185 95 / 12%); }
+.ink :global(.practice-layout) { padding: 0; gap: 0; }
+.ink :global(.practice-game-area) {
+  position: relative; display: flex; flex-direction: column; border-radius: 0;
+  padding: 0; margin: 0; border: none; background: transparent;
+}
+.ink :global(.original-game[data-game="sgs"]) {
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+  background:
+    radial-gradient(ellipse at 50% 39%, rgb(40 24 16 / 6%), rgb(34 18 10 / 28%) 54%,rgb(21 13 11 / 76%)),
+    linear-gradient(rgb(53 43 38 / 25%),rgb(53 43 38 / 25%)),
+    url("./sgs-art/table.webp") center 70% / cover;
+  background-blend-mode: normal, saturation, normal;
+  color: var(--silk);
+
+  & > :global(.flex.items-center.justify-center) {
+    position: absolute; top: 14px; left: 18px; z-index: 1;
+    border-radius: 3px; padding: 5px 12px; font-size: 14px;
+  }
+  & :global(.sgs-public-panel) {
+    display: flex; flex-flow: column; padding: 0; gap: 0;
+    min-height: 0; overflow: auto;
+  }
+  & :global(.sgs-public-panel > .flex.flex-wrap.items-start:first-child) {
+    justify-content: center; padding: 16px 0 6px; flex: none; overflow: visible;
+  }
+  & :global(.sgs-public-panel > .flex:first-child > .m-1),
+  & :global(.sgs-public-panel > .flex:first-child > .m-1:has(.animate-bounce)),
+  & :global(.sgs-public-panel > .sgs-play-history.flex-grow) {
+    zoom: 1; background: none; box-shadow: none; padding: 0;
+  }
+  & :global(.sgs-public-panel > .sgs-play-history.flex-grow) {
+    margin: 4px 0; border-radius: 0; flex: 1 0 110px;
+  }
+  /* Each seat keeps its original avatar trigger and inspection button. */
+  & :global(.sgs-public-panel .flex.flex-col.items-center.justify-center:has(> .hero-surface)) {
+    position: relative; display: flex; width: var(--portrait); flex-direction: row; gap: 0;
+  }
+  & :global(.sgs-public-panel .flex.flex-col.items-center:has(> .m-2:only-child, > .m-2 + .animate-bounce)) {
+    position: absolute; left: 100%; bottom: 4px; padding-left: 9px;
+  }
+  & :global(.sgs-public-panel .game-avatar-face),
+  & :global(.sgs-public-panel .sgs-self-status),
+  & :global(.sgs-public-panel .animate-bounce) { display: none; }
+  & :global(.sgs-public-panel .game-avatar) {
+    border-radius: 4px; height: 32px; padding: 0 12px; white-space: nowrap;
+  }
+  & :global(.sgs-hand-panel > .mr-2 .hero-surface),
+  & :global(.sgs-public-panel .hero-surface) {
+    display: block; width: var(--portrait); flex: none; position: relative;
+  }
+  & :global(.sgs-public-panel .sgs-hero) {
+    width: var(--portrait); height: calc(var(--portrait) * 1.38);
+    min-width: 0; padding: 0; overflow: visible; margin: 0;
+    color: var(--silk); border: 2px solid rgb(215 174 108); border-radius: 5px;
+    background: linear-gradient(90deg,rgb(19 11 7 / 67%),transparent 30%),
+      linear-gradient(transparent 52%,rgb(15 11 10 / 90%) 90%), var(--image,none) var(--crop,0%) 14% / var(--strip,400%) auto no-repeat;
+    box-shadow: inset 0 0 0 2px rgb(38 25 15 / 80%), 0 0 0 2px rgb(46 29 20),0 5px 14px rgb(17 10 6 / 62%);
+  }
+  &:not(:has(.piles[data-response="counter"])) :global(.flex:has(> .flex .game-avatar.is-turn) > .hero-surface .sgs-hero) {
+    border-color: rgb(255 231 163);
+    box-shadow: 0 0 0 2px rgb(145 87 29),0 0 17px rgb(255 181 71 / 95%);
+  }
+  & :global(.sgs-hero-head) { display: none; }
+  & :global(.sgs-hero > .flex.text-left) {
+    position: absolute; inset: 2px 3px auto; align-items: start;
+    color: white; text-shadow: 0 1px 3px black;
+  }
+  & :global(.sgs-hero > .flex.text-left > .flex) {
+    flex-direction: column; gap: 4px;
+    background: linear-gradient(rgb(24 14 11 / 90%),rgb(24 14 11 / 45%));
+    padding: 2px 2px 5px; font: bold clamp(14px,calc(var(--portrait)*.16),22px)/1 var(--brush);
+  }
+  & :global(.sgs-hero > .flex.text-left > .flex > :first-child) {
+    border-radius: 2px; font-size: 14px; color: white;
+    background: rgb(44 78 117); border: 1px solid var(--brass);
+  }
+  & :global(.sgs-hero > .flex.text-left > .flex > .bg-orange-300:first-child) { background:rgb(63 48 35); color:var(--gilt); }
+  & :global(.sgs-hero > .flex.text-left > .flex > .bg-purple-300:first-child) { background:rgb(90 52 87); }
+  & :global(.sgs-hero > .flex.text-left > .flex > .bg-red-300:first-child) { background: rgb(137 44 27); }
+  & :global(.sgs-hero > .flex.text-left > .flex > :nth-child(2)) { writing-mode: vertical-rl; letter-spacing: .1em; }
+  & :global(.sgs-hero > div:nth-child(3)) {
+    display: flex; justify-content: center; gap: 5px; margin-top: auto; margin-bottom: 1px;
+  }
+  & :global(.sgs-hero > div:nth-child(3) > div) {
+    color: var(--silk); opacity: 1; border: 0; background: none; margin: 0;
+    text-shadow: 0 1px 3px black; font: bold 14px/1.4 var(--brush);
+  }
+  & :global(.sgs-hero > .mt-auto) { margin: 0; padding: 0 3px 2px; }
+  & :global(.sgs-hero > .mt-auto > .border) {
+    width: auto; height: 22px; line-height: 22px; border: none; font: bold 16px/22px var(--figures);
+    color: white; background: transparent; text-shadow: 0 1px 2px black;
+  }
+  & :global(.sgs-hero > .mt-auto > .border:first-child)::before { content: "手"; font: 12px var(--brush); margin-right: 2px; }
+  & :global(.sgs-hero > .mt-auto > .border:last-child) {
+    box-shadow: inset 0 0 0 20px rgb(38 14 10 / 78%); border-radius: 2px; padding-inline: 2px;
+  }
+  & :global(.sgs-hero > .mt-auto > .border:last-child)::before { content: "♥"; color: rgb(255 110 77); margin-right: 2px; }
+  & :global(.sgs-hero .sgs-hero-equip) { width: 100%; bottom: 43px; background-color: rgb(24 17 13 / 86%); }
+  & :global(.sgs-public-panel .hero-surface .hero-detail-button) {
+    position: absolute; top: 1px; right: 1px; left: auto; bottom: auto; margin: 0;
+    width: 28px; height: 28px; min-height: 0; min-width: 0; transform: none; color: var(--silk);
+    background: rgb(25 19 12 / 86%); border-radius: 3px; font-size: 17px;
+  }
+  & :global(.sgs-hero > .flex.text-left > .ml-auto) { margin: 5px 29px 0 auto; }
+  & :global(.sgs-public-panel .sgs-select)::before {
+    border: 3px solid rgb(255 222 136); box-shadow: 0 0 0 2px rgb(130 47 20),0 0 18px rgb(255 182 89);
+  }
+}
+
+.ink :global(.original-game[data-game="sgs"]) {
+  & :global(.sgs-public-panel > .sgs-hand-panel) {
+    flex-direction: row-reverse; flex: none; gap: 14px; padding: 9px 18px 12px;
+    align-items: end; border-top: 1px solid var(--brass); border-radius: 0;
+    background: linear-gradient(rgb(35 22 17 / 76%),rgb(20 14 11 / 96%)),url("/art/table/wood-grain.webp") center / 420px repeat;
+    box-shadow: 0 -6px 25px rgb(34 17 5 / 26%);
+  }
+  & :global(.sgs-hand-panel > .mr-2) {
+    flex: none; padding: 0; background: transparent; box-shadow: none; margin: 0; overflow: visible;
+  }
+  & :global(.sgs-hand-panel > .mr-2 .flex.flex-col.items-center:has(> .m-2)) {
+    left: auto; right: 100%; bottom: auto; top: 0; padding: 0 10px 0 0;
+  }
+  & :global(.sgs-hand-panel > .mr-2 .game-avatar) {
+    display: flex; width: 72px; height: 32px; min-height: 0; background: none; justify-content: center;
+  }
+  & :global(.sgs-hand-panel > .mr-2 .game-avatar-name) { display: block; }
+  & :global(.sgs-hand-panel > .flex-grow) {
+    display: grid; grid-template-columns: minmax(0,1fr) 86px; align-items: center;
+    min-width: 0; align-content: end; column-gap: 8px;
+  }
+  & :global(.sgs-hand-panel > .flex-grow > .text-center) {
+    grid-column: 1; font: 16px/1.4 var(--reading); color: var(--silk);
+    padding-left: min(15vw,230px);
+  }
+  & :global(.sgs-hand-panel > .flex-grow > .h-10) {
+    gap: 12px; margin: 5px 0 0; height: auto; flex-wrap: wrap;
+  }
+  & :global(.sgs-hand-panel > .flex-grow > .h-10 > .w-24:empty) { display: none; }
+  & :global(.sgs-hand-panel > .flex-grow > div:has(> .h-6)) {
+    grid-column: 2; grid-row: 4; align-self: end; display: flex; flex-direction: column; gap: 8px; padding-bottom: 5px;
+  }
+  & :global(.sgs-hand-panel > .flex-grow > div > button.inline-block) {
+    min-width: 72px; height: 38px; margin: 0; border-radius: 4px;
+    background: linear-gradient(rgb(106 73 41),rgb(49 31 21));
+    box-shadow: inset 0 0 0 1px var(--brass), inset 0 0 0 3px rgb(49 32 18),0 2px 6px rgb(13 7 5 / 65%);
+    color: var(--silk); font: bold 17px/1 var(--brush);
+  }
+  & :global(.sgs-hand-panel > .flex-grow > div > button.inline-block:disabled),
+  & :global(.sgs-hand-panel > .flex-grow > div > button.cursor-not-allowed) {
+    color: rgb(195 176 150); background: rgb(37 29 23); box-shadow: inset 0 0 0 1px rgb(134 112 80);
+  }
+  & :global(.sgs-hand-panel > .flex-grow > .h-10 > button:first-of-type:not(:disabled)),
+  & :global(.sgs-hand-panel > .flex-grow > div > button.inline-block:hover:not(:disabled)) {
+    background: linear-gradient(rgb(255 227 156),rgb(214 144 63));
+    color: rgb(60 31 15); box-shadow: inset 0 0 0 2px rgb(250 207 123), inset 0 0 0 3px rgb(147 87 34);
+  }
+  & :global(.sgs-public-panel .sgs-hand-panel > .flex-grow > .sgs-card-list) {
+    display: flex; align-items: end; gap: 7px; overflow: auto hidden;
+    height: auto; min-height: calc(var(--card)*1.39 + 21px); padding: 18px 4px 3px;
+    grid-row: 4; grid-column: 1; min-width: 0; scrollbar-width: thin;
+  }
+  & :global(.sgs-public-panel .sgs-card-list > .sgs-hand-card) {
+    position: relative; inset: auto; flex: none; margin: 0; overflow:visible; transition: translate 140ms ease-out;
+  }
+  & :global(.sgs-hand-card-selected) { translate: 0 -14px; }
+  & :global(.sgs-hand-card[style*="grayscale"]) { opacity: .78; }
+  & :global(.sgs-hand-card .sgs-card) { width: var(--card); height: calc(var(--card)*1.39); }
+  & :global(.sgs-card-container[data-card-type] > .sgs-card) {
+    position: relative; border: 1px solid rgb(104 67 39);
+    color: rgb(31 20 13); border-radius: 5px; isolation: isolate;
+    background: radial-gradient(ellipse, rgb(255 246 220) 24%,rgb(248 227 190) 78%,rgb(217 177 122));
+    box-shadow: inset 0 0 0 2px rgb(255 249 222 / 78%),inset 0 0 0 3px rgb(123 79 46 / 38%),0 4px 10px rgb(0 0 0 / 45%);
+    font-family: var(--brush); text-shadow: none;
+  }
+  & :global(.sgs-card-container[data-card-type] > .sgs-card)::after {
+    content:""; position:absolute; z-index: -1; width: 77%; aspect-ratio:1; bottom: 13%; left: 11.5%;
+    background: var(--print,url("./sgs-art/cards.webp")) var(--cx) var(--cy) / 400% 200%;
+    mask-image: radial-gradient(ellipse, black 51%,transparent 74%); mix-blend-mode: multiply; pointer-events:none;
+  }
+  & :global(.sgs-card > .flex:first-child) { padding: 3px 3px 0 1px; }
+  & :global(.sgs-card > .flex .w-6) { width: 21px; font-family: var(--figures); }
+  & :global(.sgs-card > .flex .w-6 > div:last-child) { font-size: 13px; line-height: 1.25; }
+  & :global(.sgs-card > .flex .ml-auto) { font-size: 11px; line-height: 1.05; }
+  & :global(.sgs-card > .flex .ml-auto .italic) { font-size: 12px; }
+  & :global(.sgs-card-container[data-card-type] .sgs-card > div:nth-child(2)) {
+    position: absolute; top: 4%; left: 20%; right: 5%; margin: 0; padding: 0; border: none;
+    font: bold 22px/1.25 var(--brush); text-shadow: none;
+  }
+
+  & :global(.sgs-card-container .sgs-card > div:nth-child(2).text-xl) {
+    font-size: 13px; top: 25%; left: 0; right: 0;
+    background: linear-gradient(90deg,transparent,rgb(255 241 207) 18% 82%,transparent);
+  }
+
+  & :global(.sgs-card > .mt-auto) { font: 500 12px/1.35 var(--reading); margin-bottom: 2px; text-shadow:none; }
+  & :global(.sgs-hand-panel .sgs-card .card-detail-button) {
+    border-radius: 50%; background: rgb(62 40 24 / 90%); color: var(--silk); right: 1px; bottom: 1px;
+    width: 24px; height: 24px; min-height: 0; min-width: 0; padding: 0;
+  }
+}
+.feedback, .hint {display:none;}
+.ink .feedback {display:contents;}
+.ink :global(.original-game[data-game="sgs"]) {
+  & :global(.hero-surface .hero-detail-button)::after { content:none; }
+  & :global(.sgs-hand-panel > .mr-2 .game-avatar .game-avatar-face) { display:none; }
+  & :global(.sgs-hand-panel .sgs-hand-card-selected .sgs-card) {
+    outline: 2px solid var(--gilt); outline-offset: 1px;
+  }
+
+  & :global(.sgs-card-container.sgs-hand-card[data-card-type] .sgs-card > div:nth-child(2).text-xl) {
+    font-size: max(13px,calc(var(--card)*.185));
+  }
+  & :global(.sgs-card-container.sgs-hand-card[data-card-type] .sgs-card > div:nth-child(2).text-2xl) {
+    font-size: clamp(21px,calc(var(--card)*.32),42px);
+  }
+  & :global(.sgs-card-container[data-card-type] .sgs-card:has(.text-xl:nth-child(2)))::after {
+    width: 63%; left: 18%; bottom: 11%;
+  }
+  & :global(.sgs-card-container .sgs-card > .flex:first-child) { line-height: 1; }
+}
+@media (max-width: 900px), (max-height: 600px) {
+  .ink { --portrait: 96px; --card: 84px; }
+  .ink :global(.practice-heading) { padding: 1px 9px; }
+  .ink :global(.practice-actions) { gap: 4px; }
+  .ink :global(.practice-actions) button {
+    min-width: 0; padding: 0 9px; font-size: 13px; box-shadow: none;
+  }
+  .ink :global(.original-game[data-game="sgs"]) {
+    & :global(.sgs-public-panel .hero-surface .hero-detail-button) {
+      width: 32px; height: 32px; min-width: 0; min-height: 0;
+    }
+    & :global(.sgs-hero > div:nth-child(3) > div) { font-size: 12px; }
+    & :global(.sgs-hero > .flex.text-left > .ml-auto) { margin: 6px 32px 0 auto; }
+    & :global(.sgs-public-panel > .sgs-hand-panel) {
+      position: static; padding: 5px 8px; gap: 9px; align-items: end; min-height: 0;
+    }
+    & :global(.sgs-hand-panel > .flex-grow > .text-center) { padding: 0; font: 14px/1.4 var(--reading); }
+    & :global(.sgs-hand-panel > .flex-grow > div > button.inline-block) {
+      min-width: 0; min-height: 38px; height: 38px; padding: 0 12px; font-size: 15px;
+    }
+    & :global(.sgs-hand-panel > .mr-2 .game-avatar) { width: 55px; }
+    & :global(.sgs-public-panel .sgs-card-container .sgs-card > .flex .w-6 > div) {
+      font-size: 14px; line-height: 1;
+    }
+    & :global(.sgs-hand-panel .sgs-card:has(.card-detail-button) > .mt-auto) { margin-right: 16px; }
+    & :global(.sgs-hand-panel .sgs-card .card-detail-button) {
+      width: 28px; height: 28px; min-width: 0; min-height: 0; right: -2px; bottom: -2px;
+    }
+    & :global(.sgs-card > .mt-auto) { font-size: 11px; }
+    & > :global(.flex.items-center.justify-center) { font-size: 12px; padding: 3px 7px; }
+  }
+}
+@media (max-height: 600px) and (orientation: landscape) {
+  .ink { --portrait: clamp(78px, 23dvh,110px); --card: clamp(72px,18.4dvh,103px); }
+  .ink :global(.original-game[data-game="sgs"]) {
+    & > :global(.flex.items-center.justify-center) { top: 4px; left: auto; right: 5px; }
+    & :global(.sgs-public-panel) {
+      display: grid; grid-template-columns: calc(var(--portrait) + 86px) minmax(0,1fr) minmax(0,20vw);
+      grid-template-rows: minmax(144px,1fr) auto;
+    }
+    & :global(.sgs-public-panel > .flex.flex-wrap.items-start:first-child) {
+      grid-area: 1 / 1; justify-content: center; padding: 4px 0 4px 12px;
+      flex-flow: column; align-items: flex-start;
+    }
+    & :global(.sgs-public-panel > .sgs-play-history.flex-grow) {
+      grid-area: 1 / 2; align-self: stretch; margin: 0; min-height: 0; overflow: hidden;
+    }
+    & :global(.sgs-public-panel > .sgs-choice-area) {
+      grid-area: 1 / 2 / 2 / 4; max-width: 100%; overflow: auto; z-index: 4;
+    }
+    & :global(.sgs-public-panel > .sgs-hand-panel) { grid-area: 2 / 1 / 3 / 4; }
+    & :global(.sgs-hand-panel > .flex-grow) {
+      grid-template-columns: minmax(0,1fr) clamp(128px, 20vw,220px) 61px;
+      grid-template-rows: auto auto auto; align-content: center; align-self: stretch;
+      gap: 0 6px;
+    }
+    & :global(.sgs-hand-panel > .flex-grow > .text-center) { grid-column: 2; }
+    & :global(.sgs-hand-panel > .flex-grow > .h-10) { gap: 4px; min-height: 0; }
+    & :global(.sgs-hand-panel > .flex-grow > div:has(> .h-6)) {
+      grid-column: 3; grid-row: 1 / 4; gap: 5px; padding: 0;
+    }
+    & :global(.sgs-public-panel .sgs-hand-panel > .flex-grow > .sgs-card-list) { grid-row: 1 / 4; gap: 4px; }
+    & :global(.sgs-hand-panel > .flex-grow > .h-10):has(.hint, [data-open-result]) { grid-row: 1 / 4; }
+    & :global(.sgs-hand-panel > .mr-2 .game-avatar) { height: 26px; }
+  }
+}
+@media (max-width: 640px) and (orientation: portrait) {
+  .ink { --portrait: 97px; --card: 80px; }
+  .ink :global(.practice-heading > div:first-child) { display: none; }
+  .ink :global(.practice-actions) { width: 100%; justify-content: space-around; }
+  .ink :global(.original-game[data-game="sgs"]) {
+    & > :global(.flex.items-center.justify-center) { position: static; margin: 4px auto; }
+    & :global(.sgs-public-panel > .flex.flex-wrap.items-start:first-child) { padding-top: 5px; }
+    & :global(.sgs-public-panel > .sgs-hand-panel) {
+      display: grid; grid-template-columns: minmax(0,1fr) 98px; gap: 5px 8px;
+    }
+    & :global(.sgs-hand-panel > .mr-2) { grid-area: 1 / 2 / 4 / 3; align-self: start; padding-bottom: 35px; }
+    & :global(.sgs-hand-panel > .mr-2 .flex.flex-col.items-center:has(> .m-2)) {
+      top: 100%; bottom: auto; right: 0; padding: 0;
+    }
+    & :global(.sgs-hand-panel > .flex-grow) { display: contents; }
+    & :global(.sgs-hand-panel > .mr-2 .game-avatar) { height: 25px; }
+    & :global(.sgs-hand-panel > .flex-grow > .text-center:not(.h-10):empty) { display: none; }
+    & :global(.sgs-hand-panel > .flex-grow > .h-10):has(.hint, [data-open-result]) { grid-row: 1 / 3; }
+
+    & :global(.sgs-hand-panel > .flex-grow > div > button.h-6.inline-block) { min-width: 75px; }
+    & :global(.sgs-hand-panel > .flex-grow > div:has(> .h-6)) {
+      flex-direction: row; grid-column: 1; grid-row: auto; justify-content: center;
+    }
+    & :global(.sgs-public-panel .sgs-hand-panel > .flex-grow > .sgs-card-list) {
+      grid-column: 1 / 3; grid-row: 4; gap: 5px;
+    }
+  }
+
+}
+
+.ink :global(.original-game[data-game="sgs"]) {
+  & :global(.sgs-hand-panel > .flex-grow):has(.hint, [data-open-result]) > :global(.text-center:not(.h-10)) { display:none; }
+  & :global(.sgs-hand-panel > .flex-grow > .h-10):has(.hint, [data-open-result]) { row-gap: 5px; margin-top: 0; }
+  & .hint { display: block; flex-basis: 100%; order: -1; }
+  & :global(.sgs-hand-panel > .flex-grow > div > button.h-6.inline-block) {
+    white-space: normal; padding: 0 3px; word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  & :global(.sgs-hand-panel > .flex-grow > div > button.h-6.sgs-select) {
+    font-size: 12px; color: var(--gilt); line-height: 1.2;
+  }
+  & :global(.sgs-choice-area > .border.rounded) {
+    background: rgb(41 26 18 / 90%); border: 1px solid var(--brass); color: var(--silk);
+    border-radius: 5px;
+  }
+  & :global(.sgs-card-small-list .sgs-card-container:not([data-guide-id]) .sgs-card > .rounded) {
+    box-shadow: inset 0 0 0 4px rgb(39 21 15),inset 0 0 0 6px var(--brass);
+    position: relative;
+  }
+  & :global(.sgs-card-small-list .sgs-card-container:not([data-guide-id]) .sgs-card > .rounded:has(img))::after {
+    content:""; position: absolute; inset: 5%; border: 1px solid var(--brass);
+    background: linear-gradient(rgb(79 15 8 / 48%),rgb(70 22 12 / 53%)),url("./sgs-art/table.webp") center / auto 100%;
+  }
+  & :global(.sgs-public-panel .hero-surface .hero-detail-button) {
+    background: radial-gradient(circle, rgb(22 15 11 / 84%) 12px,transparent 13px);
+    box-shadow:none; border:0;
+  }
+  & :global(.sgs-public-panel .hero-surface.sgs-select)::before,
+  & :global(.sgs-public-panel .hero-surface .sgs-select)::before {
+    border-color: rgb(255 226 142); box-shadow: 0 0 0 2px rgb(126 36 12),0 0 18px rgb(255 183 81);
+  }
+}
+@media (max-height:600px) and (orientation:landscape) {
+  .ink :global(.original-game[data-game="sgs"] .sgs-hand-panel > .flex-grow > div > button.h-6.inline-block) { font-size: 14px; }
+  .ink :global(.original-game[data-game="sgs"] .sgs-hand-panel > .flex-grow > div > button.h-6.sgs-select) { font-size: 11px; }
+  .ink :global(.original-game[data-game="sgs"]:has(.sgs-choice-area) > .flex.items-center.justify-center) { display:none; }
+}
+
+/* Public seats come from the game in two pairs. Keep turn order around
+   the table while reserving the centre for responses and public cards. */
+.ink[data-seats="5"] :global(.original-game[data-game="sgs"]) {
+  & :global(.sgs-public-panel) {
+    display: grid;
+    grid-template-columns: calc(var(--portrait) + 50px) minmax(0,1fr) calc(var(--portrait) + 50px);
+    grid-template-rows: auto minmax(120px,1fr) auto;
+  }
+  & :global(.sgs-public-panel > .flex.flex-wrap.items-start:first-child),
+  & :global(.sgs-public-panel > .flex.flex-wrap.items-start:nth-child(2)) {
+    display: contents;
+  }
+  & :global(.sgs-public-panel > .flex.flex-wrap.items-start > .m-1) {
+    grid-row: 1;
+    grid-column: 2;
+    margin: 10px 0 0;
+    background: none;
+    padding: 0;
+    box-shadow: none;
+    justify-self: center;
+    zoom: 1;
+    align-self: start;
+    position: relative;
+    width: var(--portrait);
+  }
+  & :global(.sgs-public-panel > .flex:first-child > .m-1:first-child) {
+    translate: calc(-50% - min(7vw,110px)) 0;
+  }
+  & :global(.sgs-public-panel > .flex:first-child > .m-1:last-child) {
+    translate: calc(50% + min(7vw,110px)) 0;
+  }
+  & :global(.sgs-public-panel > .flex.flex-wrap.items-start:nth-child(2) > .m-1) {
+    grid-column: 1;
+    grid-row: 1 / 3;
+    align-self: center;
+    margin: 0;
+  }
+  & :global(.sgs-public-panel > .flex.flex-wrap.items-start:nth-child(2) > .m-1:last-child) { grid-column: 3; }
+  & :global(.sgs-public-panel > .flex.flex-wrap > .m-1 > .flex) {
+    display: flex;
+    flex-flow: column;
+    position: relative;
+    gap: 0;
+    width: var(--portrait);
+  }
+  & :global(.sgs-public-panel > .flex.flex-wrap > .m-1 .flex.flex-col.items-center:has(> .m-2)) {
+    position: static;
+    padding: 0;
+    order: 1;
+  }
+  & :global(.sgs-public-panel > .flex.flex-wrap > .m-1 .m-2) { margin: 3px 0 0; }
+  & :global(.sgs-public-panel > .flex.flex-wrap > .m-1 .game-avatar) {
+    width: var(--portrait);
+    min-height: 0;
+    height: 27px;
+    justify-content: center;
+    border-radius: 2px;
+    padding: 0;
+    background: rgb(37 23 14 / 90%);
+  }
+  & :global(.sgs-public-panel > .flex.flex-wrap > .m-1 .game-avatar-name) {
+    font: 500 13px/1 var(--reading);
+  }
+  & :global(.sgs-public-panel > .sgs-play-history.flex-grow),
+  & :global(.sgs-public-panel > .sgs-choice-area) {
+    grid-area: 2 / 2;
+    align-self: stretch;
+    min-height: 0;
+    margin: 0;
+  }
+  & :global(.sgs-public-panel:has(> .sgs-choice-area) > .sgs-play-history) { visibility: hidden; }
+  & :global(.sgs-public-panel > .sgs-choice-area) { overflow: auto; z-index: 2; align-content: center; }
+  & :global(.sgs-public-panel > .sgs-hand-panel) {grid-area: 3 / 1 / 4 / 4;}
+}
+.ink :global(.practice-actions button),
+.ink :global(.original-game[data-game="sgs"] > .flex.items-center.justify-center),
+.ink :global(.original-game[data-game="sgs"] .sgs-choice-area) {
+  font-family: var(--reading);
+}
+@media (max-width:900px) and (orientation: portrait) {
+  .ink[data-seats="5"] :global(.original-game[data-game="sgs"]) {
+    & :global(.sgs-public-panel) {
+      grid-template-columns: repeat(4, minmax(0,1fr));
+      grid-template-rows: auto minmax(114px,1fr) auto;
+    }
+    & :global(.sgs-public-panel > .flex.flex-wrap.items-start > .m-1) {
+      --portrait: min(22vw, 124px);
+      margin: 6px 0 0;
+      grid-row: 1;
+      translate: none;
+    }
+    & :global(.sgs-public-panel > .flex.flex-wrap.items-start:nth-child(2) > .m-1) {grid-row: 1;}
+    & :global(.sgs-public-panel > .flex.flex-wrap.items-start:first-child > .m-1:last-child) {grid-column: 3;}
+    & :global(.sgs-public-panel > .flex.flex-wrap.items-start:nth-child(2) > .m-1:last-child) {grid-column: 4;}
+    & :global(.sgs-public-panel > .sgs-play-history.flex-grow),
+    & :global(.sgs-public-panel > .sgs-choice-area) {grid-area: 2 / 1 / 3 / 5;}
+    & :global(.sgs-public-panel > .sgs-hand-panel) {grid-area: 3 / 1 / 4 / 5;}
+    & > :global(.flex.items-center.justify-center) {position:static; margin:4px auto;}
+  }
+}
+@media (max-height:600px) and (orientation: landscape) {
+  .ink[data-seats="5"] :global(.original-game[data-game="sgs"]) {
+    & :global(.sgs-public-panel) {
+      --wing: min(14vw, calc((100dvh - 141px - var(--card)*1.39)/1.38));
+      grid-template-columns: 1fr 1fr minmax(200px,36vw) 1fr 1fr;
+      grid-template-rows: minmax(150px,1fr) auto;
+    }
+    & :global(.sgs-public-panel > .flex.flex-wrap.items-start > .m-1) {
+      --portrait: clamp(72px,var(--wing),123px);
+      grid-row: 1;
+      translate: none;
+      align-self: center;
+      margin: 0;
+    }
+    & :global(.sgs-public-panel > .flex.flex-wrap.items-start:nth-child(2) > .m-1) {grid-row: 1;}
+    & :global(.sgs-public-panel > .flex.flex-wrap.items-start:first-child > .m-1:last-child) {grid-column: 4;}
+    & :global(.sgs-public-panel > .flex.flex-wrap.items-start:nth-child(2) > .m-1:last-child) {grid-column: 5;}
+    & :global(.sgs-public-panel > .sgs-play-history.flex-grow),
+    & :global(.sgs-public-panel > .sgs-choice-area) {grid-area: 1 / 3; margin: 24px 0 0;}
+    & :global(.hero-surface > [id^="sgs-hero-"] > .flex.text-xl) {
+      font: 12px/16px var(--reading);
+      justify-content:center;
+    }
+    & :global(.sgs-public-panel > .sgs-hand-panel) {grid-area: 2 / 1 / 3 / 6;}
+    & > :global(.flex.items-center.justify-center) {top: 0; left: 50%; right:auto; translate:-50% 0;}
+  }
+}
+
+.ink :global(.practice-game-area):has(.waiting) :global(.original-game) { visibility: hidden; }
+.waiting {
+  position:absolute;
+  inset:0;
+  display:grid;
+  place-content:center;
+  justify-items:center;
+  gap:16px;
+  background: linear-gradient(rgb(36 23 13 / 30%), rgb(17 11 8 / 80%)),url("./sgs-art/scene.webp") center / cover;
+  font: 16px/1.5 var(--reading);
+  color: var(--silk);
+}
+.waiting strong { font: bold 40px var(--brush); color:var(--gilt); }
+.waiting progress { width: 170px; height: 5px; accent-color: var(--gilt); border:0; background:rgb(255 231 185 / 24%); }
+.waiting progress::-webkit-progress-bar {background:rgb(255 231 185 / 24%);}
+.waiting progress::-webkit-progress-value {background:var(--gilt); transition: width .2s;}
+.waiting progress::-moz-progress-bar {background:var(--gilt);}
+.ink :global(.sgs-public-panel .hero-surface) .notice {
+  position:absolute;
+  z-index:12;
+  pointer-events:none;
+  left:50%;
+  top:30%;
+  translate:-50% -50%;
+  min-width: 80%;
+  padding: 4px;
+  text-align:center;
+  font:bold clamp(26px, calc(var(--portrait)*.32),44px)/1 var(--figures);
+  color:rgb(255 218 158);
+  text-shadow:0 2px 3px rgb(49 9 4),0 0 7px rgb(49 9 4);
+  background:radial-gradient(ellipse, rgb(158 32 15 / 98%) 16%,rgb(104 16 8 / 82%) 43%,transparent 72%);
+}
+.ink :global(.sgs-public-panel .hero-surface) .notice:not([data-effect="skill"])::before {
+  position:absolute;content:"";inset:-14% -5%;z-index:-1;
+  clip-path:polygon(0 82%,22% 60%,7% 51%,26% 44%,14% 30%,41% 30%,52% 11%,51% 25%,85% 3%,72% 26%,100% 17%,77% 43%,96% 52%,73% 61%,87% 73%,60% 72%,50% 95%,46% 76%,14% 92%,26% 71%);
+  background:linear-gradient(-18deg,transparent 10%,rgb(125 21 8 / 95%) 41% 64%,transparent 90%);
+}
+.ink :global(.sgs-public-panel .hero-surface) .notice[data-effect="skill"] {
+  top:54%; min-width:110%; white-space:nowrap;
+  background:linear-gradient(90deg,transparent,rgb(33 19 13 / 96%) 20% 80%,transparent);
+  color:rgb(255 227 163);
+  font:bold clamp(19px,calc(var(--portrait)*.22),32px)/1.3 var(--brush);
+  letter-spacing:.09em;
+}
+.ink :global(.sgs-public-panel .hero-surface) .notice[data-effect="heal"] {
+  color:rgb(232 255 214); text-shadow:0 2px 4px rgb(12 43 26);
+  background:radial-gradient(ellipse, rgb(26 85 58 / 95%) 35%,transparent 74%);
+}
+.ink :global(.sgs-public-panel .hero-surface) .notice[data-effect="heal"]:not([data-effect="skill"])::before {
+  clip-path:none; inset:-8% 12%; border-radius:50%; rotate:-15deg;
+  border-block:2px solid rgb(219 239 163 / 85%);background:transparent;
+  box-shadow:0 0 15px rgb(176 243 149 / 45%);
+}
+.ink :global(.sgs-public-panel .game-avatar-name) {
+  display:block; overflow:hidden; min-width:0; white-space:nowrap; text-overflow:ellipsis; color:var(--silk);
+}
+.ink[data-seats="5"] {
+  &:has(.piles[data-response="dodge"]) {--action:" 待闪";}
+  &:has(.piles[data-response="play"]) {--action:" 出牌";}
+  &:has(.piles[data-response="discard"]) {--action:" 弃牌";}
+  &:not(:has(.piles[data-response="counter"])) :global(.sgs-public-panel > .flex.flex-wrap .game-avatar.is-turn)::after {flex:none;content:var(--action," 响应");color:var(--gilt);}
+}
+.ink[data-seats="5"] :global(.sgs-public-panel > .flex.flex-wrap .m-1:has(.hero-surface.sgs-select) .game-avatar)::after {flex:none;content:" 已选";color:var(--gilt);}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ink :global(.original-game:not([data-game-motion="reduced"])) .notice { animation: showDelta 1.55s both; }
+  .ink :global(.original-game:not([data-game-motion="reduced"])) .notice[data-effect="skill"] { animation: announce 1.75s both; }
+  .ink :global(.original-game:not([data-game-motion="reduced"]) .hero-surface):has(.notice[data-effect="loss"]) :global(.sgs-hero) {
+    animation: impact 330ms ease-out;
+  }
+}
+@keyframes announce {
+  0% {opacity:0; transform:scale(1.28);}
+  16%,75% {opacity:1; transform:none;}
+  100% {opacity:0;transform:translateY(-6px);}
+}
+@keyframes showDelta {
+  0% {opacity:0; transform:scale(1.9) rotate(-9deg);}
+  8% {opacity:1;transform:scale(.92);}
+  15%,68% {opacity:1; transform:none;}
+  100% {opacity:0; transform:translateY(-12px);}
+}
+@keyframes impact {
+  7%,23% {transform:translate(-5px,3px) scale(.95) rotate(-2deg);filter:sepia(.65) saturate(2) brightness(1.42);}
+  38% {transform:translate(4px,-2px) rotate(1deg);}
+  54% {transform:translate(-3px,1px);}
+  73% {transform:translateX(1px);}
+}
+@media (prefers-reduced-motion: reduce) {
+  .ink :global(.original-game[data-game="sgs"] .sgs-public-panel .sgs-card-list > .sgs-hand-card),
+  .ink :global(.sgs-card) { transition:none; }
+}
+
+@media (max-width:900px) and (orientation:portrait), (max-height:600px) {
+  .ink :global(.original-game[data-game="sgs"] .sgs-public-panel .sgs-hero > .flex.text-left > .flex) { gap:2px; padding:1px; }
+  .ink :global(.original-game[data-game="sgs"] .sgs-hero > .flex.text-left > .flex > :nth-child(2)) {letter-spacing:0;}
+  .ink :global(.original-game[data-game="sgs"] .sgs-public-panel .hero-surface[data-guide-id="14"] .sgs-hero > div:nth-child(3)) {justify-content:end; padding-right:3px;}
+  .ink :global(.original-game[data-game="sgs"] .sgs-public-panel .sgs-hero > .flex.text-left > .ml-auto) {font-size:12px;}
+
+}
+
+/* Shared art for the table and the Radix detail portal. */
+.ink,
+:global(body):has(.ink) :global(.ui-tooltip) {
+  & :global(:is(.hero-surface,.hero-description,[data-sgs-portrait]):is([data-guide-id="8"],[data-guide-id="2"],[data-guide-id="1"],[data-guide-id="22"])) { --image: url("./sgs-art/portraits.webp"); }
+  & :global(:is(.hero-surface,.hero-description,[data-sgs-portrait]):is([data-guide-id="5"],[data-guide-id="6"],[data-guide-id="16"],[data-guide-id="19"])) { --image: url("./sgs-art/opponents.webp"); }
+  & :global(:is(.hero-surface,.hero-description,[data-sgs-portrait]):is([data-guide-id="2"],[data-guide-id="6"])) { --crop: 33.333%; }
+  & :global(:is(.hero-surface,.hero-description,[data-sgs-portrait]):is([data-guide-id="1"],[data-guide-id="16"])) { --crop: 66.667%; }
+  & :global(:is(.hero-surface,.hero-description,[data-sgs-portrait]):is([data-guide-id="22"],[data-guide-id="19"])) { --crop: 100%; }
+  & :global(:is(.hero-surface,.hero-description,[data-sgs-portrait]):is([data-guide-id="14"],[data-guide-id="7"],[data-guide-id="9"],[data-guide-id="15"],[data-guide-id="17"])) {
+    --image: url("./sgs-art/five.webp");
+    --strip: 500%;
+  }
+  & :global(:is(.hero-surface,.hero-description,[data-sgs-portrait])[data-guide-id="7"]) { --crop: 25%; }
+  & :global(:is(.hero-surface,.hero-description,[data-sgs-portrait])[data-guide-id="9"]) { --crop: 50%; }
+  & :global(:is(.hero-surface,.hero-description,[data-sgs-portrait])[data-guide-id="15"]) { --crop: 75%; }
+  & :global(:is(.hero-surface,.hero-description,[data-sgs-portrait])[data-guide-id="17"]) { --crop: 100%; }
+  & :global(:is(.hero-surface,.hero-description,[data-sgs-portrait]):is([data-guide-id="3"],[data-guide-id="4"],[data-guide-id="10"],[data-guide-id="11"],[data-guide-id="12"])) { --image:url("../../assets/sgs/wei-shu.webp"); --strip:500%; }
+  & :global(:is(.hero-surface,.hero-description,[data-sgs-portrait])[data-guide-id="4"]) { --crop:25%; }
+  & :global(:is(.hero-surface,.hero-description,[data-sgs-portrait])[data-guide-id="10"]) { --crop:50%; }
+  & :global(:is(.hero-surface,.hero-description,[data-sgs-portrait])[data-guide-id="11"]) { --crop:75%; }
+  & :global(:is(.hero-surface,.hero-description,[data-sgs-portrait])[data-guide-id="12"]) { --crop:100%; }
+  & :global(:is(.hero-surface,.hero-description,[data-sgs-portrait]):is([data-guide-id="13"],[data-guide-id="18"],[data-guide-id="20"],[data-guide-id="21"],[data-guide-id="23"])) { --image:url("../../assets/sgs/wu-qun.webp"); --strip:500%; }
+  & :global(:is(.hero-surface,.hero-description,[data-sgs-portrait])[data-guide-id="18"]) { --crop:25%; }
+  & :global(:is(.hero-surface,.hero-description,[data-sgs-portrait])[data-guide-id="20"]) { --crop:50%; }
+  & :global(:is(.hero-surface,.hero-description,[data-sgs-portrait])[data-guide-id="21"]) { --crop:75%; }
+  & :global(:is(.hero-surface,.hero-description,[data-sgs-portrait])[data-guide-id="23"]) { --crop:100%; }
+  & :global(:is(.sgs-card-container,.card-description,[data-empty],[data-travel])) {
+    --cx: 0%; --cy: 100%;
+  }
+  & :global([data-card-type="0"]), & :global([data-card-type="1"]), & :global([data-card-type="2"]) { --cy: 0%; }
+  & :global([data-card-type="3"]) { --cx: 33.333%; --cy: 0%; }
+  & :global([data-card-type="4"]) { --cx: 66.667%; --cy: 0%; }
+  & :global([data-card-type="5"]) { --cx: 100%; --cy: 0%; }
+  & :global(:is([data-card-type="36"],[data-card-type="37"])) { --cx: 33.333%; }
+
+  & :global(:is([data-card-type^="2"]:not([data-card-type="2"],[data-card-type="20"]),[data-card-type^="3"]:not([data-card-type="3"],[data-card-type="36"],[data-card-type="37"]))) { --cx: 66.667%; }
+  /* Standard deck indexes from terms.ts. The four columns share their x offsets. */
+  & :global(:is([data-card-type="6"],[data-card-type="7"],[data-card-type="8"],[data-card-type="9"],[data-card-type="11"],[data-card-type="12"],[data-card-type="15"],[data-card-type="16"])) {
+    --print: url("./sgs-art/tricks.webp");
+  }
+  & :global(:is([data-card-type="6"],[data-card-type="7"],[data-card-type="8"],[data-card-type="9"])) { --cy: 0%; }
+  & :global(:is([data-card-type="7"],[data-card-type="11"])) { --cx: 33.333%; }
+  & :global(:is([data-card-type="8"],[data-card-type="15"])) { --cx: 66.667%; }
+  & :global(:is([data-card-type="9"],[data-card-type="16"])) { --cx: 100%; }
+  & :global(:is([data-card-type="10"],[data-card-type="13"],[data-card-type="14"],[data-card-type="17"],[data-card-type="18"],[data-card-type="19"],[data-card-type="20"])) {
+    --print: url("./sgs-art/events.webp");
+  }
+  & :global(:is([data-card-type="13"],[data-card-type="14"],[data-card-type="17"],[data-card-type="18"])) { --cy: 0%; }
+  & :global(:is([data-card-type="17"],[data-card-type="10"])) { --cx: 33.333%; }
+  & :global(:is([data-card-type="14"],[data-card-type="20"])) { --cx: 66.667%; }
+  & :global(:is([data-card-type="18"],[data-card-type="19"])) { --cx: 100%; }
+}
+
+/* Face-up plays occupy the middle, with a readable source on each card. */
+.ink :global(.original-game[data-game="sgs"]) {
+  & :global(.sgs-public-panel > .sgs-play-history.flex-grow) {
+    overflow: visible;
+    pointer-events: none;
+    container-type: size; position:relative; z-index:4;
+  }
+  & :global(.sgs-play-history > .relative) {
+    --face: clamp(57px,min(12dvh,calc((100cqh - 40px)*.71)),106px);
+    display:flex; align-items:center; justify-content:center;
+    min-width:100%; padding:0 6px; gap:clamp(4px,1.2vw,18px);
+  }
+  & :global(.sgs-play-history [data-motion-zone="sgs.public-card"]) {
+    position: static; flex:0 1 var(--face); min-width:0;
+    display:flex; align-items:center; flex-direction:column;
+    z-index:3; pointer-events:none;
+  }
+  & :global(.sgs-public-panel > .sgs-play-history [data-motion-zone] .sgs-card) {
+    zoom:1;
+    width:var(--face); height:calc(var(--face)*1.39);
+  }
+  & :global(.sgs-play-history [data-motion-zone][data-transfer]) {display:none;}
+  & :global(.sgs-play-history .sgs-card-container[data-card-type] .sgs-card:has(.ml-auto > div:not(:empty)) > div:nth-child(2)) {
+    top:29%;left:0;right:0;line-height:1.25;font-size:clamp(12px, calc(var(--face)*.19),17px);
+    background:linear-gradient(90deg,transparent,rgb(255 241 207) 18% 82%,transparent);
+  }
+  & :global(.sgs-play-history .sgs-card-container[data-card-type] .sgs-card:has(.ml-auto > div:not(:empty)))::after {
+    width:60%;left:20%;bottom:12%;
+  }
+  & :global(.sgs-play-history [data-motion-zone] .sgs-card .card-detail-button) { display:none; }
+  & :global(.sgs-play-history .sgs-card-container[data-card-type] .sgs-card > .text-xl:nth-child(2)) {
+    white-space:nowrap; font-size:clamp(12px, calc(var(--face)*.19),17px);
+  }
+  & :global(.sgs-play-history [data-source])::after {
+    content:attr(data-caption); white-space:nowrap;
+    margin-top:7px; padding:4px 15px;
+    background:linear-gradient(90deg,transparent,rgb(42 20 11 / 93%) 12% 88%,transparent);
+    color:var(--silk); font:bold clamp(15px,2.3dvh,21px)/1.15 var(--brush);
+    text-shadow:0 1px 3px black;
+  }
+  & :global(.sgs-play-history [data-source]:last-child)::after {color:rgb(255 222 152);}
+  & :global(.sgs-play-history .relative:has(> :nth-child(4))) {
+    --face:clamp(48px,min(17cqw,10dvh),88px);gap:4px;
+  }
+  & :global(.sgs-play-history .relative:has(> :nth-child(4)) [data-source])::after { font-size:13px; padding-inline:4px; }
+  & :global(.sgs-public-panel > .sgs-choice-area) {position:relative;}
+  &:has(.piles) > :global(.flex.items-center.justify-center) {display:none;}
+  & :global(.sgs-public-panel .sgs-hand-panel) {
+    box-shadow:inset 0 3px 0 rgb(14 7 5 / 86%), inset 0 4px 0 rgb(207 158 80 / 45%),0 -7px 24px rgb(35 17 4 / 32%);
+  }
+}
+:global(body):has(.ink) :global([id="sgs-svg"]) {
+  display:none;
+}
+
+.piles {
+  pointer-events:none; position:absolute; top:14px; left:18px; color:var(--silk);
+  display:grid; grid-template-columns:auto auto; gap:9px 14px; text-align:center;
+  font:500 13px/1.25 var(--reading); text-shadow:0 1px 3px black;
+}
+.piles > span:first-child {grid-column:span 2;}
+.stack {
+  position:relative; display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:4px;
+}
+.stack b { font:bold 17px/1 var(--figures); color:rgb(255 229 172); }
+.stack::before {
+  content:""; margin:0 calc(50% - 21px) 4px; flex:none; width:42px; height:56px;
+  border:2px solid rgb(46 25 17); border-radius:4px;
+  background:linear-gradient(rgb(95 16 9 / 56%),rgb(63 13 9 / 66%)),url("./sgs-art/table.webp") center / auto 100%;
+  box-shadow:inset 0 0 0 1px var(--gilt),inset 0 0 0 4px rgb(63 22 13),inset 0 0 0 5px var(--brass),
+    0 2px rgb(194 157 106),0 3px rgb(56 32 20),0 5px rgb(186 156 114),0 6px rgb(43 27 16),0 7px 9px rgb(33 14 5 / 76%);
+}
+.stack:last-child::before {
+  rotate:7deg;
+  background:rgb(248 226 187);
+  box-shadow:inset 0 0 0 2px rgb(230 191 137),0 2px rgb(144 101 61),0 3px rgb(62 35 18),0 5px 9px rgb(33 14 5 / 66%);
+}
+.stack[data-card-type]::after {
+  content:""; position:absolute;top:7px;width:42px;height:42px;rotate:7deg;mix-blend-mode:multiply;
+  background:var(--print,url("./sgs-art/cards.webp")) var(--cx) var(--cy) / 400% 200%;
+  mask-image:radial-gradient(ellipse,black 51%,transparent 73%);
+}
+.stack:nth-child(2)::after {
+  content:""; position:absolute;top:19px;width:17px;height:17px;rotate:45deg;
+  border:1px solid var(--brass);box-shadow:inset 0 0 0 3px rgb(81 21 13),inset 0 0 0 4px var(--brass);
+}
+.stack[data-empty="true"]::before {
+  background:rgb(38 19 9 / 18%);border:1px solid var(--brass);rotate:none;
+  box-shadow:inset 0 1px 5px rgb(41 16 8 / 60%);
+}
+@media (max-width:900px),(max-height:700px) {
+  .piles {font-size:12px;gap:3px 10px; left:9px;top:6px;}
+  .stack::before,.piles .stack::after {display:none;}
+  .stack b {font-size:15px;}
+}
+@media (max-width:900px) and (orientation:portrait) {
+  .ink[data-seats="5"] .piles {
+    position:static;order:-1;display:flex;justify-content:center;align-items:center;
+    padding:7px 0 2px;
+  }
+}
+@media (max-height:600px) and (orientation:landscape) {
+  .piles {right:7px;left:auto;}
+  .ink[data-seats="5"] .piles {top:4px;left:50%;right:auto;translate:-50% 0;}
+  .ink[data-seats="5"] .piles > span:first-child {display:none;}
+  .ink :global(.original-game[data-game="sgs"] .sgs-play-history > .relative) {
+    --face:clamp(54px,min(17dvh,calc((100cqh - 36px)*.71)),84px);
+  }
+  .ink :global(.original-game[data-game="sgs"] .sgs-play-history .relative:has(> :nth-child(4))) {
+    --face:clamp(50px,min(21cqw,16dvh),70px);
+  }
+  .ink :global(.original-game[data-game="sgs"] .sgs-play-history .relative:has(> :nth-child(4)) .sgs-card > .mt-auto) {
+    display:none;
+  }
+  .ink :global(.original-game[data-game="sgs"] .sgs-play-history [data-source])::after {margin-top:4px; padding:3px 10px;}
+  .ink :global(.original-game[data-game="sgs"]:has(.sgs-choice-area)) .piles {display:none;}
+}
+
+/* Hover and tap use the same paper and artwork. Radix renders both outside
+   the practice root, so only opt in while this table is mounted. */
+:global(body):has(.ink) :global(.ui-tooltip:has(> :is(.card-description,.hero-description))) {
+  --ink:rgb(54 33 20);
+  --seal:rgb(126 43 27);
+  --rule:rgb(144 82 39 / 35%);
+  width:min(408px,calc(100vw - 26px));
+  max-width:none; max-height:calc(100dvh - 28px);
+  border-radius:5px; border:2px solid rgb(59 32 18);
+  padding:16px 21px 18px;
+  background:linear-gradient(106deg,rgb(255 241 210 / 94%),rgb(254 238 207 / 97%) 62%,rgb(246 219 173 / 92%)),
+    url("./sgs-art/table.webp") center / cover;
+  box-shadow:inset 0 0 0 2px rgb(212 160 91),inset 0 0 0 4px rgb(95 54 29),inset 0 0 24px rgb(142 77 27 / 26%),0 12px 34px rgb(21 10 4 / 58%);
+  font:14px/1.52 var(--reading); color:var(--ink); scrollbar-color:var(--rule) transparent;
+  text-shadow:none; overscroll-behavior:contain;
+
+  &[data-side="bottom"] { translate:0 min(0px, calc(var(--radix-popper-available-height) - 100%)); }
+  &[data-side="top"] { translate:0 max(0px, calc(100% - var(--radix-popper-available-height))); }
+  & > :global(.icon-button) {
+    position:sticky; top:0; z-index:1; float:right; width:34px;height:34px;
+    margin:0 -5px 0 0; padding:9px; color:var(--seal); border:1px solid var(--rule);
+    border-radius:3px; background:rgb(254 235 199); box-shadow:none;
+  }
+  & :global(h3) {
+    display:flex; align-items:center; gap:10px; color:var(--ink);
+    font:bold 26px/1.2 var(--brush); padding:0; margin:0 0 10px;
+  }
+  & :global(h3)::before {
+    content:""; flex:none; width:54px; height:54px;
+    background:var(--print) var(--cx) var(--cy) / 400% 200%;
+    mask-image:radial-gradient(ellipse,black 50%,transparent 74%); mix-blend-mode:multiply;
+  }
+  & :global(.hero-description h3)::before {
+    background:var(--image) var(--crop,0%) 12% / var(--strip,400%) auto;
+    mask-image:none; mix-blend-mode:normal; border-radius:2px; box-shadow:0 0 0 1px var(--rule);
+  }
+  & :global(dl) {display:flex;flex-direction:column;margin:0;gap:7px;}
+  & :global(dl > div) {display:grid;grid-template-columns:4.2rem 1fr;gap:6px; margin:0;}
+  & :global(dl > div:nth-child(3)) {
+    order:-1;display:block;padding:8px 0;margin-bottom:3px;border-block:1px solid var(--rule);
+    font-size:15px;font-weight:600;
+  }
+  & :global(dl > div:nth-child(3) dt) {display:none;}
+  & :global(dt),& :global(section strong) {font:bold 15px/1.45 var(--brush); white-space:nowrap; color:var(--seal);}
+  & :global(dd) {margin:0;line-height:1.55;}
+  & :global(.muted),& :global(small) {font:13px/1.5 var(--reading);color:rgb(104 70 46);}
+  & :global(.card-description .muted) {border-top:1px solid var(--rule);padding-top:8px; margin:10px 0 0;}
+  & :global(.hero-description section) {border-top:1px solid var(--rule);padding-top:9px;margin:8px 0 0;}
+  & :global(.hero-description section strong) {font-size:20px;}
+  & :global(.hero-description section small) {display:inline;margin-left:10px;}
+  & :global(.hero-description p) {margin:4px 0 0;}
+}
+@media (max-height:520px) and (orientation:landscape) {
+  :global(body):has(.ink) :global(.ui-tooltip:has(> :is(.card-description,.hero-description))) {
+    width:min(436px,68vw); font-size:13px;padding:12px 17px;
+    & :global(h3) {font-size:21px;margin-bottom:5px;}
+    & :global(h3)::before {width:37px;height:37px;}
+    & :global(dl) {gap:4px;}
+    & :global(dl > div:nth-child(3)) {font-size:14px;padding:5px 0;}
+    & :global(dt) {font-size:14px;}
+    & :global(dl > div) {grid-template-columns:59px 1fr;}
+  }
+}
+
+/* The preview arc belongs to the selection. A committed play uses the brush layer. Neither layer participates in hit testing. */
+.aim, .travel, .impact {
+  position:absolute; inset:0; width:100%; height:100%; overflow:hidden;
+  pointer-events:none; z-index:8;
+}
+.aim {color:rgb(255 224 151);filter:drop-shadow(0 1px 2px rgb(66 19 5));}
+.aim > path {
+  fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round;
+  stroke-dasharray:6 6;
+}
+.travel > span {
+  position:absolute; translate:-50% -50%; display:grid; place-items:center;
+  width:clamp(44px,8dvh,68px); aspect-ratio:.72;
+  border-radius:4px; border:2px solid rgb(55 23 15);
+  box-shadow:0 12px 17px rgb(28 11 4 / 46%), inset 0 0 0 1px var(--gilt),inset 0 0 0 4px rgb(73 22 11),inset 0 0 0 5px var(--brass);
+  background:linear-gradient(rgb(95 16 9 / 58%),rgb(63 13 9 / 68%)),url("./sgs-art/table.webp") center / auto 100%;
+}
+.travel [data-travel="receive"]::before {
+  content:""; width:36%;aspect-ratio:1;rotate:45deg;
+  border:1px solid var(--gilt);box-shadow:inset 0 0 0 4px rgb(81 21 13),inset 0 0 0 5px var(--brass);
+}
+.travel [data-travel="judge"], .travel [data-travel="equip"], .travel [data-travel="collect"] {
+  background:radial-gradient(ellipse,rgb(255 246 220),rgb(229 192 139)); color:rgb(51 25 16);
+  font:bold clamp(13px,2dvh,17px)/1.12 var(--brush);
+  writing-mode:vertical-rl; overflow-wrap:anywhere;
+}
+.travel [data-travel="collect"]::before {
+  content:"";width:85%;aspect-ratio:1;mix-blend-mode:multiply;
+  background:var(--print,url("./sgs-art/cards.webp")) var(--cx) var(--cy) / 400% 200%;
+}
+.ink :global(.original-game[data-game="sgs"]) {
+  & :global(.sgs-hero-equip:not(:empty)) {
+    border-block:1px solid var(--brass);
+    background:linear-gradient(95deg,rgb(29 17 13 / 98%),rgb(57 33 17 / 93%));
+  }
+  & :global(.sgs-hero-equip > div) {
+    padding:1px 3px; gap:2px; color:var(--silk);
+    font:bold clamp(12px,calc(var(--portrait)*.118),16px)/1.23 var(--brush);
+    text-shadow:0 1px 2px rgb(27 13 8);
+  }
+  & :global(.sgs-hero-equip > div + div) {border-top:1px solid rgb(203 146 76 / 36%);}
+  & :global(.sgs-hero-equip > div > div:first-child) {font-family:var(--figures);}
+  & :global([data-arrival="judge"]),
+  & :global(.sgs-hero-equip > div[data-arrival="equip"]),
+  & :global(.sgs-hero .mt-auto > .border[data-arrival="receive"]) {
+    background:linear-gradient(90deg,rgb(252 207 126),rgb(255 237 181),rgb(222 150 65));
+    color:rgb(60 27 12); text-shadow:none; box-shadow:0 0 12px rgb(246 175 73 / 78%);
+  }
+  & :global(.sgs-hand-card[data-arrival="receive"]:not(.sgs-hand-card-selected) .sgs-card) {
+    box-shadow:inset 0 0 0 3px var(--gilt),0 0 11px 2px rgb(248 173 61 / 87%);
+  }
+  & :global(.sgs-hand-card[data-arrival="receive"]:not(.sgs-hand-card-selected))::after {
+    content:"新"; position:absolute; top:-12px;right:5px;
+    font:bold 14px/20px var(--brush); color:var(--silk); width:20px;text-align:center;
+    background:rgb(135 31 14); box-shadow:0 0 0 1px var(--brass),0 2px 4px rgb(60 20 7 / 50%);
+    pointer-events:none;
+  }
+  & :global(.sgs-hand-card-selected .sgs-card) {
+    box-shadow: inset 0 0 0 2px var(--gilt),0 8px 9px rgb(15 7 2 / 80%);
+  }
+  & :global(.hero-surface.sgs-select .sgs-hero) {
+    outline:2px solid rgb(255 231 151);outline-offset:1px;
+  }
+  & :global(.sgs-hand-panel > .flex-grow > div > button.h-6.inline-block:not(.sgs-select)) {
+    font-size:clamp(12px,1.86dvh,16px);
+  }
+}
+.stack[data-arrival="collect"] b {color:white;text-shadow:0 0 7px var(--gilt);}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .ink :global(.sgs-card-list > .sgs-hand-card:not(.sgs-hand-card-selected):not([style*="grayscale"]):hover) {
+    translate:0 -5px;
+  }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .ink :global(.sgs-hero-equip > div[data-arrival="equip"]) {animation:fasten .48s ease-out;}
+  .stack[data-arrival="collect"]::before {animation:settle .28s .21s ease-out;}
+  .aim > path {animation:trace .19s ease-out;}
+}
+@keyframes trace {from {stroke-dashoffset:12;opacity:.35;}}
+@keyframes fasten {from {transform:scaleX(.86);filter:brightness(1.6);}to {transform:scaleX(1);}}
+@keyframes settle {50% {transform:translateY(2px) rotate(-5deg);}}
+
+/* Keep a normal opening hand in view. Longer hands still scroll instead of
+   reducing the hit area or covering the suit and rank with the next card. */
+@media (max-width: 640px) and (orientation:portrait), (max-width:760px) and (orientation:landscape) {
+  .ink :global(.original-game[data-game="sgs"]) {
+    & :global(.sgs-public-panel .sgs-hand-panel > .flex-grow > .sgs-card-list:has(> :nth-child(5))) {
+      gap:3px; padding-inline:2px;
+    }
+    & :global(.sgs-public-panel .sgs-card-list:has(> :nth-child(5)) > .sgs-hand-card) {
+      flex:0 1 var(--card); min-width:54px; container-type:inline-size;
+    }
+    & :global(.sgs-card-list:has(> :nth-child(5)) .sgs-hand-card > .sgs-card) {
+      width:100%;
+    }
+    & :global(.sgs-hand-card[data-arrival="receive"]:not(.sgs-hand-card-selected))::after {
+      top:-8px;right:2px;font-size:12px;line-height:16px;width:16px;
+    }
+  }
+}
+@container (width < 70px) {
+  .ink :global(.original-game[data-game="sgs"] .sgs-card-container.sgs-hand-card[data-card-type] .sgs-card > div:nth-child(2).text-xl) {
+    white-space:nowrap; font-size:12px;top:29%;line-height:1.35;
+  }
+  .ink :global(.original-game[data-game="sgs"] .sgs-hand-card .sgs-card:has(.card-detail-button) > .mt-auto) {visibility:hidden;}
+  .ink :global(.original-game[data-game="sgs"] .sgs-hand-card .sgs-card:has(.text-xl:nth-child(2)))::after {bottom:20%;}
+}
+
+.story {
+  position:absolute;top:2%;left:50%;translate:-50% 0;
+  white-space:nowrap;padding:5px 40px;
+  font:600 clamp(15px,2dvh,20px)/1.45 var(--reading);color:var(--silk);
+  text-shadow:0 2px 3px rgb(40 14 4);
+  background:linear-gradient(90deg,transparent,rgb(54 24 10 / 83%) 14% 86%,transparent);
+}
+@container (height >= 202px) and (height < 248px) and (width >= 430px) {
+  .story {top:1px;padding-block:2px;font-size:14px;}
+  .ink :global(.original-game[data-game="sgs"] .sgs-play-history > .relative) {translate:0 10px;}
+}
+@container (height >= 270px) and (width < 430px) {
+  .story {font-size:14px;padding-inline:16px;}
+  .story:has(~ [data-moment]), [data-moment] ~ .story {display:none;}
+}
+@container (height < 202px) or ((width < 430px) and (height < 270px)) {
+  .story {display:none;}
+}
+.impact {
+  color:rgb(229 70 22);filter:drop-shadow(0 2px 3px rgb(58 16 4 / 75%));
+  &[data-stroke="guard"] {color:rgb(105 255 245);}
+  &[data-stroke="trick"] {color:rgb(255 193 60);}
+  &[data-stroke="thunder"] {color:rgb(151 145 255);}
+  &[data-stroke="flame"] {color:rgb(255 41 4);}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .slash {animation:cleave 640ms both;}
+  .burst {animation:flare 435ms 244ms both;}
+  .sparks {animation:scatter 520ms 245ms both;}
+  [data-stroke="guard"] .burst {animation:turnAside 710ms both;}
+  [data-stroke="guard"] .sparks {animation-delay:115ms;}
+}
+@keyframes cleave {
+  0%,14% {opacity:0;transform:scale(.01,.28);}
+  19% {opacity:1;transform:scale(.13,.48);animation-timing-function:cubic-bezier(.6,0,.85,.46);}
+  40%,48% {opacity:1;transform:scale(1);}
+  72% {opacity:.66;transform:translateX(226px) scale(.63,.45);}
+  to {opacity:0;transform:translateX(550px) scale(.09,.06);}
+}
+@keyframes flare {
+  from {opacity:0;transform:scale(.05);}
+  12%,23% {opacity:1;transform:scale(1.2);}
+  to {opacity:0;transform:scale(.6) rotate(14deg);}
+}
+@keyframes scatter {
+  0% {opacity:0;transform:scale(.16);}
+  18% {opacity:1;transform:scale(.8);}
+  to {opacity:0;transform:scale(1.78) translateY(7px);}
+}
+@keyframes turnAside {
+  from {opacity:0;transform:rotate(-120deg) scale(.45);}
+  28% {opacity:1;transform:rotate(18deg) scale(1.15);}
+  62% {opacity:1;transform:rotate(70deg) scale(1);}
+  to {opacity:0;transform:rotate(110deg) scale(1.28);}
+}
+.ink :global(.original-game[data-game="sgs"] .sgs-hand-panel > .flex-grow > .text-center[data-prompt]) {
+  font-size:0;
+  &::before {content:attr(data-prompt);font:500 clamp(13px,2dvh,16px)/1.4 var(--reading);}
+}
+@media (min-width:900px) and (min-height:640px) {
+  .ink :global(.original-game[data-game="sgs"] .sgs-hand-panel > .flex-grow > .h-10) {min-height:38px;}
+}
+
+.ink .hint[data-response-copy] {
+  & > span {display:inline-block;text-wrap:balance;}
+  color:var(--silk);
+  font:500 clamp(13px,2dvh,16px)/1.4 var(--reading);
+}
+.ink :global(.original-game[data-game="sgs"] .sgs-hand-panel > .flex-grow > .h-10 > button.inline-block[data-reply-action]) {
+  font-size:0;
+  width:auto;
+  padding-inline:10px;
+  &::before {content:attr(data-reply-action);font:bold clamp(15px,2.1dvh,17px)/1 var(--brush);}
+}
+.impact[data-stroke="riposte"] {color:rgb(255 203 91);}
+@media (prefers-reduced-motion:no-preference) {
+  .cross {animation:crosscut 560ms 75ms both;}
+  [data-stroke="riposte"] .slash {animation-duration:480ms;}
+  [data-stroke="riposte"] .cross {animation-duration:420ms;animation-delay:0ms;}
+  [data-stroke="riposte"] :is(.burst,.sparks) {animation-delay:180ms;}
+  .bolt {animation:lightning 460ms 125ms both;}
+}
+@keyframes crosscut {
+  0%,15% {opacity:0;transform:scale(.08,.4);}
+  23% {opacity:1;transform:scale(.24,.62);animation-timing-function:cubic-bezier(.64,0,.88,.5);}
+  39%,52% {opacity:1;transform:scale(1);}
+  to {opacity:0;transform:translateX(460px) scale(.23,.28);}
+}
+@keyframes lightning {
+  from {opacity:0;transform:scale(.05,.1);}
+  22%,42% {opacity:1;transform:scale(1);}
+  53% {opacity:.46;transform:scale(1,.56);}
+  60% {opacity:.85;transform:scale(1,.88);}
+  to {opacity:0;transform:scale(1,.22);}
+}
+
+/* Upstream supplies one to three separate groups. Flow all of their actual
+   seats into the same grid without moving click targets out of the renderer. */
+.battle[data-seats="3"] {--opponents:2;--left:1;--right:1;}
+.battle[data-seats="4"] {--opponents:3;--left:1;--right:2;}
+.battle[data-seats="6"] {--opponents:5;--left:2;--right:3;}
+.battle[data-seats="7"] {--opponents:6;--left:3;--right:3;}
+.battle[data-seats="8"] {--opponents:7;--left:3;--right:4;}
+.battle:not([data-seats="5"],[data-seats="2"]) :global(.original-game[data-game="sgs"]) {
+  & :global(.sgs-public-panel) {
+    --columns:var(--opponents);
+    --centre:2;
+    --size:min(var(--portrait),calc(74vw / var(--columns) - 8px));
+    display:grid;
+    grid-template-columns:repeat(var(--columns), minmax(0,1fr));
+    grid-template-rows:auto minmax(118px,1fr) auto;
+    align-items:center;
+  }
+  & :global(.sgs-public-panel > .flex.flex-wrap.items-start) {display:contents;}
+  & :global(.sgs-public-panel > .flex.flex-wrap.items-start > .m-1) {
+    --portrait:var(--size);
+    position:relative; background:none; box-shadow:none; zoom:1; margin:9px 0 0;
+    width:var(--portrait); padding:0; justify-self:center;
+  }
+  & :global(.sgs-public-panel > .flex.flex-wrap > .m-1 > .flex) {
+    position:relative; flex-direction:column; gap:0; width:var(--portrait);
+  }
+  & :global(.sgs-public-panel > .flex.flex-wrap > .m-1 .flex.flex-col.items-center:has(> .m-2)) {
+    position:static; padding:0; order:1;
+  }
+  & :global(.sgs-public-panel > .flex.flex-wrap .m-2) {margin:3px 0 0;}
+  & :global(.sgs-public-panel > .flex.flex-wrap .game-avatar) {
+    width:var(--portrait); padding:0 2px; min-height:0; height:24px; background:rgb(40 23 14 / 92%); justify-content:center;
+  }
+  & :global(.sgs-public-panel > .flex.flex-wrap .game-avatar-name) {font-size:13px;}
+  & :global(.sgs-public-panel > .sgs-play-history.flex-grow),
+  & :global(.sgs-public-panel > .sgs-choice-area) {
+    grid-column:1/-1; grid-row:var(--centre); align-self:stretch; min-height:0; margin:0;
+  }
+  & :global(.sgs-public-panel:has(> .sgs-choice-area) > .sgs-play-history) {visibility:hidden;}
+  & :global(.sgs-public-panel > .sgs-choice-area) {overflow:auto; z-index:2;}
+  & :global(.sgs-public-panel > .sgs-hand-panel) {grid-column:1/-1;grid-row:-2;}
+
+}
+@media (min-height:601px) {
+  .battle:not([data-seats="5"],[data-seats="2"]) .piles {
+    position:static; display:flex;justify-content:center;gap:20px; order:-1; padding-top:6px;
+  }
+}
+@media (max-width:900px) and (orientation:portrait) {
+  .battle:is([data-seats="6"],[data-seats="7"],[data-seats="8"]) :global(.original-game[data-game="sgs"] .sgs-public-panel) {
+    --columns:4; --size:min(20vw,105px); --centre:3;
+    grid-template-rows:auto auto minmax(105px,1fr) auto;
+  }
+  .battle:is([data-seats="6"],[data-seats="7"]) :global(.original-game[data-game="sgs"] .sgs-public-panel) { --columns:3; }
+}
+@media (max-height:600px) and (orientation:landscape) {
+  .battle:not([data-seats="5"],[data-seats="2"]) :global(.original-game[data-game="sgs"]) {
+    & :global(.sgs-public-panel) {
+      --size:min(var(--portrait),calc(65vw / var(--opponents) - 6px),max(58px,calc((100dvh - 175px - var(--card)*1.39)/1.38)));
+      grid-template-columns:repeat(var(--left),minmax(0,1fr)) minmax(180px,32vw) repeat(var(--right),minmax(0,1fr));
+      grid-template-rows:minmax(145px,1fr) auto;
+    }
+    & :global(.sgs-public-panel > .sgs-play-history.flex-grow),
+    & :global(.sgs-public-panel > .sgs-choice-area) {grid-row:1; grid-column:calc(var(--left) + 1);margin-top:21px;}
+    & :global(.sgs-public-panel > .flex.flex-wrap.items-start > .m-1) {margin:0;}
+  }
+  .battle:not([data-seats="2"]) .piles {top:3px;left:50%;right:auto;translate:-50% 0;display:flex;}
+  .battle:not([data-seats="2"]) .piles > span:first-child {display:none;}
+  .battle[data-viewer="watch"] :global(.original-game[data-game="sgs"] .sgs-public-panel) {grid-template-rows:minmax(130px,1fr) auto;}
+  .battle[data-viewer="watch"] :global(.original-game[data-game="sgs"] .sgs-public-panel > .flex.flex-wrap.items-start > .m-1) {--portrait:min(9vw,20dvh);}
+}

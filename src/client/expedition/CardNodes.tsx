@@ -1,3 +1,4 @@
+import { CampMark } from "./DesktopJourney";
 import { expeditionItemArt } from "./item-art";
 import {
   cardServices,
@@ -22,12 +23,14 @@ import { ExpeditionCard } from "./ExpeditionCard";
 
 export function RestSite({
   hero,
+  ink = false,
   moves,
   send,
   recovery = false,
   recoveryMultiplier = 1,
 }: {
   hero: Hero;
+  ink?: boolean;
   moves: ExpeditionMove[];
   send: (move: ExpeditionMove) => void;
   recovery?: boolean;
@@ -43,19 +46,27 @@ export function RestSite({
     : mode;
   return (
     <section className="exp-rest-site" data-guide-target="expedition.choices">
-      <header>
-        <span aria-hidden="true">♨︎</span>
-        <h2>{recovery ? "整理行装" : "围炉休整"}</h2>
-      </header>
+      {!ink && (
+        <header>
+          <span aria-hidden="true">♨︎</span>
+          <h2>{recovery ? "整理行装" : "围炉休整"}</h2>
+        </header>
+      )}
       {!recovery && (
         <div className="exp-rest-options">
           <button
             disabled={!moves.some((move) => move.type === "rest")}
             onClick={() => send({ type: "rest" })}
           >
+            {ink && <CampMark kind="rest" />}
             <strong>休息</strong>
             <span>
-              恢复 {Math.ceil(campRecovery(hero) * recoveryMultiplier)} 生命
+              恢复{" "}
+              {Math.min(
+                ink ? hero.maxHp - hero.hp : Infinity,
+                Math.ceil(campRecovery(hero) * recoveryMultiplier),
+              )}{" "}
+              生命
             </span>
             <small>
               当前 {hero.hp}/{hero.maxHp}
@@ -66,6 +77,7 @@ export function RestSite({
             disabled={!moves.some((move) => move.type === "upgrade")}
             onClick={() => setMode("upgrade")}
           >
+            {ink && <CampMark kind="forge" />}
             <strong>锻造</strong>
             <span>升级一张牌</span>
             <small>查看升级前后变化</small>
@@ -75,6 +87,7 @@ export function RestSite({
             disabled={!moves.some((move) => move.type === "remove")}
             onClick={() => setMode("remove")}
           >
+            {ink && <CampMark kind="remove" />}
             <strong>精简</strong>
             <span>移除一张牌</span>
             <small>保留更需要的牌</small>
@@ -83,6 +96,7 @@ export function RestSite({
       )}
       {active && (
         <CardService
+          ink={ink}
           key={active}
           mode={active}
           hero={hero}
@@ -102,6 +116,7 @@ export function RestSite({
 
 export function Shop({
   hero,
+  ink = false,
   items,
   moves,
   send,
@@ -111,6 +126,7 @@ export function Shop({
   progress,
 }: {
   hero: Hero;
+  ink?: boolean;
   items: ShopItem[];
   moves: ExpeditionMove[];
   send: (move: ExpeditionMove) => void;
@@ -125,10 +141,12 @@ export function Shop({
   );
   return (
     <section className="exp-shop-scene" data-guide-target="expedition.shop">
-      <header>
-        <h2>旅途商店</h2>
-        <strong>{hero.gold} 金币</strong>
-      </header>
+      {!ink && (
+        <header>
+          <h2>旅途商店</h2>
+          <strong>{hero.gold} 金币</strong>
+        </header>
+      )}
       {shopRaidFailed && (
         <p className="exp-shop-failed" role="status">
           老板带着商品逃走了。本店已经关门，但后续商店仍会出现。
@@ -138,7 +156,8 @@ export function Shop({
         <button className="exp-shop-raid" onClick={onRaid}>
           抢走商店
           <small>
-            {shopRaidBalance.roundLimit} 回合内击败老板；胜利后本店免费但本局不再出现商店，超时老板会带走全部商品
+            {shopRaidBalance.roundLimit}{" "}
+            回合内击败老板；胜利后本店免费但本局不再出现商店，超时老板会带走全部商品
           </small>
         </button>
       )}
@@ -181,6 +200,7 @@ export function Shop({
             <article key={item.id} data-sold={item.sold || undefined}>
               {item.kind === "card" ? (
                 <ExpeditionCard
+                  ink={ink}
                   instance={{ id: item.id, card: item.card, upgradeLevel: 0 }}
                 />
               ) : (
@@ -224,6 +244,7 @@ export function Shop({
       ) : tab === "remove" ? (
         <div id="exp-shop-remove" role="tabpanel" aria-label="移除服务">
           <CardService
+            ink={ink}
             mode="remove"
             hero={hero}
             moves={moves}

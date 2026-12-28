@@ -102,12 +102,16 @@
   color: var(--muted);
 }
 .pool-hud {
-  justify-content: space-between;
-  flex-wrap: wrap;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 .pool-pockets {
   flex-wrap: wrap;
   min-height: 26px;
+}
+.pool-pockets:empty {
+  display: none;
 }
 .pool-pockets span {
   display: grid;
@@ -121,65 +125,188 @@
   font-weight: 700;
 }
 .pool-controls {
+  display: grid;
   flex: 1;
-  justify-content: end;
+  grid-template-columns: minmax(170px, 1fr) auto auto;
+  align-items: center;
+  gap: 8px 14px;
+  min-width: 0;
+  padding: 7px 10px 7px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+}
+.pool-control-shot {
+  display: grid;
+  gap: 3px;
+  align-content: center;
+  min-width: 0;
+}
+.pool-control-view,
+.pool-control-cue {
+  display: flex;
   flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.pool-control-view,
+.pool-control-cue {
+  padding-left: 12px;
+  border-left: 1px solid var(--line);
+}
+.pool-control-view > button {
+  min-height: 32px;
+  padding: 4px 11px;
+  font-size: 12.5px;
 }
 .pool-power {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  min-width: 132px;
+  min-width: 0;
   color: var(--text);
   font-size: 12px;
   font-weight: 650;
 }
 .pool-power-track {
-  width: 64px;
-  height: 6px;
+  flex: 1 1 120px;
+  max-width: 210px;
+  height: 7px;
   overflow: hidden;
   border-radius: var(--radius-pill);
-  background: var(--field);
+  background: color-mix(in srgb, var(--text) 16%, transparent);
 }
 .pool-power-track > span {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: var(--accent);
+  background: linear-gradient(
+    90deg,
+    var(--accent),
+    color-mix(in srgb, var(--accent) 72%, white)
+  );
 }
-.pool-hint {
+.pool-power-value {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.pool-power-prompt {
   color: var(--muted);
   font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.pool-touch-shot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.pool-touch-power {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.pool-touch-power .ui-slider {
+  min-width: 0;
+}
+.pool-touch-power-label {
+  min-width: 6em;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-align: right;
+}
+.pool-touch-power-label[data-active="true"] {
+  color: var(--accent);
+  font-weight: 700;
+}
+.pool-touch-shot button[data-button-variant]:disabled {
+  background: var(--disabled, color-mix(in srgb, var(--text) 8%, var(--surface)));
+  color: var(--disabled-text, var(--muted));
+  box-shadow: none;
+}
+.pool-hint {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.45;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .pool-spin,
 .pool-elevation {
   flex-wrap: wrap;
-  gap: 4px;
+  gap: 3px;
+}
+.pool-spin {
+  flex-wrap: nowrap;
+  padding: 2px;
+  border-radius: calc(var(--radius-control) + 2px);
+  background: color-mix(in srgb, var(--field) 52%, transparent);
 }
 .pool-spin button {
-  min-height: 30px;
-  padding: 4px 9px;
+  min-height: 28px;
+  padding: 3px 9px;
   font-size: 12px;
 }
 .pool-elevation {
   align-items: center;
+  flex: 1 1 168px;
   min-width: 150px;
+  max-width: 220px;
 }
 .pool-elevation .ui-slider {
   flex: 1;
-  min-width: 90px;
+  min-width: 76px;
 }
 .pool-elevation-label {
-  white-space: nowrap;
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 1px 5px;
   color: var(--muted);
   font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.pool-elevation-warn {
+  color: var(--accent);
+  font-weight: 650;
+}
+@media (max-width: 1100px) {
+  .pool-controls {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .pool-control-shot {
+    grid-column: 1 / -1;
+  }
+  .pool-control-cue {
+    padding-left: 0;
+    border-left: 0;
+  }
 }
 @media (max-width: 640px) {
+  .pool-hud {
+    flex-direction: column;
+    align-items: stretch;
+  }
   .pool-controls {
-    justify-content: stretch;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pool-control-view,
+  .pool-control-cue {
+    padding-left: 0;
+    border-left: 0;
   }
   .pool-hint {
-    flex-basis: 100%;
+    white-space: normal;
   }
 }
 
@@ -322,4 +449,238 @@
   border: 1px solid var(--border);
   border-radius: 50%;
   vertical-align: -1px;
+}
+
+.pool-table-immersive {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: var(--radius-panel);
+}
+
+.pool-table-immersive .pool-canvas-3d {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-panel);
+}
+
+.pool-table-immersive .pool-heading {
+  position: absolute;
+  z-index: 3;
+  top: 8px;
+  left: 10px;
+  right: 10px;
+  padding: 0;
+  pointer-events: none;
+}
+
+.pool-table-immersive .pool-heading small,
+.pool-table-immersive .pool-message {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--canvas) 82%, transparent);
+  color: var(--text);
+  font-size: 11px;
+}
+
+.pool-table-immersive .pool-party-status {
+  position: absolute;
+  z-index: 3;
+  top: 38px;
+  left: 10px;
+  right: 10px;
+  pointer-events: none;
+}
+
+.pool-table-immersive .pool-hud {
+  position: absolute;
+  z-index: 3;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: block;
+  padding: 30px 10px calc(8px + env(safe-area-inset-bottom));
+  background: linear-gradient(
+    to top,
+    var(--canvas) 0,
+    color-mix(in srgb, var(--canvas) 84%, transparent) 58%,
+    transparent
+  );
+}
+
+.pool-table-immersive .pool-pockets,
+.pool-table-immersive .pool-power,
+.pool-table-immersive .pool-hint {
+  display: none;
+}
+
+.pool-table-immersive .pool-touch-shot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.pool-table-immersive .pool-hud .pool-touch-shot {
+  width: auto;
+  min-width: 0;
+  pointer-events: auto;
+}
+
+.pool-table-immersive .pool-hud .pool-touch-power {
+  min-width: 0;
+  pointer-events: auto;
+}
+
+.pool-table-immersive .pool-hud .pool-touch-shot button {
+  min-height: 40px;
+  min-width: 80px;
+  padding: 6px 14px;
+}
+
+.pool-table-immersive .pool-elevation {
+  flex: 1 1 100%;
+  gap: 6px;
+}
+
+.pool-table-immersive .pool-elevation-label {
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.pool-table-immersive .pool-spin {
+  flex: 1 1 100%;
+  gap: 4px;
+}
+
+.pool-table-immersive .pool-spin > button {
+  min-height: 36px;
+  padding: 4px 10px;
+  font-size: 12px;
+}
+
+.pool-table-immersive .pool-3d-status {
+  background: color-mix(in srgb, var(--canvas) 72%, transparent);
+}
+
+.pool-table-immersive .pool-hud-compact {
+  padding: 14px 10px calc(6px + env(safe-area-inset-bottom));
+}
+
+.pool-compact-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.pool-secondary-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pool-secondary-actions > button {
+  min-height: 36px;
+  padding: 4px 10px;
+  font-size: 12px;
+}
+
+.pool-advanced {
+  position: relative;
+}
+
+.pool-advanced summary {
+  display: inline-flex;
+  min-height: 28px;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  font-size: 12px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.pool-advanced summary::-webkit-details-marker {
+  display: none;
+}
+
+.pool-advanced-panel {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  z-index: 6;
+  display: grid;
+  gap: 8px;
+  width: min(420px, calc(100vw - 28px));
+  padding: 10px;
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.pool-table-immersive .pool-advanced {
+  position: static;
+  justify-self: end;
+}
+
+.pool-table-immersive .pool-advanced summary {
+  min-height: 40px;
+  padding: 4px 12px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface) 86%, transparent);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.pool-table-immersive .pool-advanced-panel {
+  right: 10px;
+  left: 10px;
+  bottom: calc(100% + 6px);
+  width: auto;
+  max-height: 58vh;
+  overflow: auto;
+  pointer-events: auto;
+}
+
+.pool-table-immersive .pool-hud {
+  pointer-events: none;
+}
+
+.pool-table-immersive .pool-hud .pool-compact-bar {
+  pointer-events: auto;
+}
+
+@media (orientation: landscape) and (max-height: 600px) {
+  .mobile-shell
+    .original-game[data-game="pool"]
+    .pool-table.pool-table-immersive {
+    display: block;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-areas: none;
+    gap: 0;
+  }
+
+  .mobile-shell
+    .original-game[data-game="pool"]
+    .pool-table.pool-table-immersive
+    .pool-canvas-3d,
+  .mobile-shell
+    .original-game[data-game="pool"]
+    .pool-table.pool-table-immersive
+    .pool-hud,
+  .mobile-shell
+    .original-game[data-game="pool"]
+    .pool-table.pool-table-immersive
+    .pool-heading,
+  .mobile-shell
+    .original-game[data-game="pool"]
+    .pool-table.pool-table-immersive
+    .pool-party-status {
+    grid-area: unset;
+  }
 }

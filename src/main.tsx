@@ -1,7 +1,10 @@
 import type { ReplayRecord } from "./domain/replay";
 import { ArcadeProgress, ArcadeTable } from "./client/arcade/ArcadeTable";
 import { PartyQueue } from "./client/PartyQueue";
+import { RoomSetup } from "./client/RoomSetup";
+import { RoomReplies } from "./client/RoomReplies";
 import { RoundContinuation } from "./client/RoundContinuation";
+import { MahjongRoundResult } from "./client/mahjong/MahjongRoundResult";
 import { FontAssets } from "./client/fonts";
 import { useUsageContext } from "./client/usage/context";
 import "./client/ui/art-experience.css";
@@ -16,6 +19,13 @@ import { SceneSurface } from "./client/SceneSurface";
 import { sceneKey } from "./client/scene-transition";
 import { usePreferences } from "./client/use-preferences";
 import { FocusControls } from "./client/FocusControls";
+import {
+  CollapseIcon,
+  FullscreenIcon,
+  InfoIcon,
+  RecordsIcon,
+  SettingsIcon,
+} from "./client/ui/icons";
 import {
   focusPresentation,
   useTableFocus,
@@ -33,11 +43,12 @@ import { VoiceProvider, useVoiceActions } from "./client/voice/VoiceProvider";
 import { VoiceToolbar } from "./client/voice/VoiceControls";
 import { useMobileViewport } from "./client/use-mobile-viewport";
 import type { Attachment } from "./domain/attachments";
-import {
-  type CompanionConfig,
-} from "./domain/companion";
+import { type CompanionConfig } from "./domain/companion";
 import { migrateAiCredentials, type AiConfig } from "./client/ai-config";
-import { AiProviderSession, type AiHostContext } from "./client/ai/provider-session";
+import {
+  AiProviderSession,
+  type AiHostContext,
+} from "./client/ai/provider-session";
 import { isLoopbackEndpoint } from "./domain/ai-connection";
 import type { AiProviderSettings } from "./domain/companion";
 import { BannerLayer } from "./client/social/BannerLayer";
@@ -45,7 +56,7 @@ import { useGameFeedback } from "./client/use-game-feedback";
 import { cuePlayer } from "./client/sound";
 import { RoomToolbar } from "./client/RoomToolbar";
 import { roomReadiness } from "./client/room-readiness";
-import { invitationLink, parseInvitation } from "./client/invitation";
+import { invitationLink, parseInvitation, roomIdentityKey, withoutClosedInvitation } from "./client/invitation";
 import { AuxiliaryRoot } from "./client/native/AuxiliaryRoot";
 import { auxiliaryView } from "./client/native/contract";
 import { nativeMain, useNativeWindow } from "./client/native/windows";
@@ -57,8 +68,7 @@ import { Notices } from "./client/Notices";
 import { MotionProvider } from "./client/motion";
 import { drawWordStart, loadDrawWordLibrary } from "./client/drawguess/library";
 import { llmUiEnabled } from "./client/llm-ui";
-import { HeroDescription } from "./client/HeroSurface";
-import { HeroGuides } from "./domain/hero-guide";
+import { SgsDictionary } from "./client/SgsDictionary";
 import { useWindowWidth, useMobile } from "./client/use-mobile";
 import { capabilities } from "./client/platform";
 import { MobileJoin } from "./client/MobileJoin";
@@ -78,7 +88,8 @@ import { Button, Panel } from "./client/ui/Controls";
 import { ErrorBoundary } from "./client/ui/ErrorBoundary";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { About } from "./client/About";
-import { TableChrome } from "./client/TableChrome";
+import { FinishBanner, TableStatusChip } from "./client/TableChrome";
+import { UnoResultHeading } from "./client/uno/UnoResultHeading";
 import {
   connectionPhase,
   connectionPhaseLabels,
@@ -123,18 +134,19 @@ import {
   NetworkConnection,
   type Connection,
 } from "./client/connection";
-import { OriginalGameLazy, prefetchGameSurface } from "./client/OriginalGameLazy";
+import {
+  OriginalGameLazy,
+  prefetchGameSurface,
+} from "./client/OriginalGameLazy";
 import { Audit } from "./client/Audit";
 import type { Action } from "./domain/types";
 import type { Response, RoomConfig, Snapshot } from "./domain/protocol";
-import { UpstreamRuntime } from "./upstream/runtime";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { Lobby } from "./client/Lobby";
 import { PregamePanel } from "./client/PregamePanel";
 import { toGameSnapshot } from "./client/game-snapshot";
 import { gameCatalogue, type GameKind } from "./domain/catalogue";
-import { cardNames, skillNames } from "./domain/terms";
 import "./client/ui/layers.css";
 import "./styles.css";
 import "./client/ui/experience.css";
@@ -145,6 +157,7 @@ import "./client/ui/mobile-usability.css";
 import "./client/ui/mobile-home.css";
 import "./client/ui/native-table.css";
 import "./client/ui/mobile-foundation.css";
+import "./client/ui/table-skins.css";
 
 const emptyInteractions: InteractionEvent[] = [];
 const invited = new URLSearchParams(location.search);
@@ -162,6 +175,15 @@ const nativeConfirm =
 if (nativeShell) document.documentElement.dataset.nativeShell = "true";
 const DevPhoneRoom = import.meta.env.DEV
   ? React.lazy(() => import("./client/dev/PhoneRoom"))
+  : null;
+const DevUnoPractice = import.meta.env.DEV && invited.get("dev") === "uno-table"
+  ? React.lazy(() => import("./client/dev/UnoPractice"))
+  : null;
+const DevMahjongPractice = import.meta.env.DEV && invited.get("dev") === "mahjong-table"
+  ? React.lazy(() => import("./client/dev/MahjongPractice"))
+  : null;
+const DevSgsDraft = import.meta.env.DEV && invited.get("dev") === "sgs-draft"
+  ? React.lazy(() => import("./client/dev/SgsDraft"))
   : null;
 const DevNativeShell = import.meta.env.DEV
   ? React.lazy(() => import("./client/dev/NativeShellPreview"))
@@ -242,6 +264,40 @@ const initialService =
     ? location.origin
     : "http://127.0.0.1:8787");
 
+function savedGameName(kind: unknown) {
+  if (kind === "arcade") return "多游戏远征";
+  return typeof kind === "string" && kind in gameCatalogue
+    ? gameCatalogue[kind as GameKind].name
+    : undefined;
+}
+function readHostedRoom(): {
+  room: string;
+  token: string;
+  lan?: boolean;
+  kind?: string;
+} | null {
+  try {
+    const saved = localStorage.getItem("onlinebg.hosted-room");
+    if (!saved) return null;
+    const parsed = JSON.parse(saved) as {
+      room?: unknown;
+      token?: unknown;
+      lan?: unknown;
+      kind?: unknown;
+    };
+    return typeof parsed.room === "string" && typeof parsed.token === "string"
+      ? {
+          room: parsed.room,
+          token: parsed.token,
+          lan: !!parsed.lan,
+          kind: typeof parsed.kind === "string" ? parsed.kind : undefined,
+        }
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 function App() {
   const voice = useVoiceActions();
   const [voiceActive, setVoiceActive] = useState(false);
@@ -299,8 +355,12 @@ function App() {
   );
   const [unread, setUnread] = useState(0);
   const [sidebarTab, setSidebarTab] = useState<"chat" | "guide" | null>(null);
-  useEffect(() => { if (mobile && inviteOpen) setSidebarTab(null); }, [mobile, inviteOpen]);
-  useEffect(() => { if (mobile && sidebarTab) setInviteOpen(false); }, [mobile, sidebarTab]);
+  useEffect(() => {
+    if (mobile && inviteOpen) setSidebarTab(null);
+  }, [mobile, inviteOpen]);
+  useEffect(() => {
+    if (mobile && sidebarTab) setInviteOpen(false);
+  }, [mobile, sidebarTab]);
   const [guideDock, setGuideDock] = useState<HTMLDivElement | null>(null);
   const [guideLocated, setGuideLocated] = useState(false);
   const [guideStep, setGuideStep] = useState(0);
@@ -327,6 +387,7 @@ function App() {
   const quitting = useRef(false);
   const [closeIntent, setCloseIntent] = useState<"close" | "quit" | null>(null);
   const [service, setService] = useState(initialService);
+  const [invitedRoom, setInvitedRoom] = useState(() => invited.get("room")?.trim() || "");
   const invitationEndpoint = useRef("");
   const lanHosting = useRef(false);
   useEffect(() => {
@@ -337,8 +398,7 @@ function App() {
   }, [notice]);
   const [tokens, setTokens] = useState<string[]>([]);
   const [tab, setTab] = useState<"game" | "audit" | "rules">("game");
-  const [heroGuides] = useState(() => new HeroGuides().all());
-  const [dictionary] = useState(() => new UpstreamRuntime());
+  const [mahjongTools, setMahjongTools] = useState<HTMLDivElement | null>(null);
   const [preferences, setPreferences] = usePreferences((saved) => {
     const value = { ...saved, chatVisible: false };
     return mobile
@@ -346,7 +406,9 @@ function App() {
       : value;
   });
   const [focused, setFocused] = useTableFocus(
-    snapshot?.playing ? snapshot.arcade?.id ?? snapshot.playId ?? snapshot.room : null,
+    snapshot?.playing
+      ? (snapshot.arcade?.id ?? snapshot.playId ?? snapshot.room)
+      : null,
     preferences.fullscreenTable,
   );
   useEffect(() => {
@@ -397,6 +459,9 @@ function App() {
     !!preferences.beginnerGuides[snapshot.kind];
   useGameFeedback(snapshot, preferences);
   const guideShown = guideEnabled && sidebarTab === "guide";
+  useEffect(() => {
+    if (!guideEnabled) setGuideStep(0);
+  }, [guideEnabled]);
   const sidebarOpen =
     guideShown || (sidebarTab === "chat" && preferences.chatVisible);
   const detachedSidebar = capabilities.auxiliaryWindows && narrowLayout;
@@ -553,7 +618,7 @@ function App() {
     mode === "local" || status === "已连接",
     recordsOpen,
   );
-  const [hasLocalSave, setHasLocalSave] = useState(false);
+  const [localSaveGame, setLocalSaveGame] = useState<string | null>(null);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const registry = useRef(new CommandRegistry()).current;
@@ -685,24 +750,57 @@ function App() {
         config,
       });
   }, []);
-  const aiContext = useRef<AiHostContext>({ connection: null, session: null, canManage: false, trusted: false });
-  const [aiProvider] = useState(() => new AiProviderSession(() => aiContext.current));
-  const aiConnectionAvailable = connection.current instanceof NetworkConnection && isLoopbackEndpoint(connection.current.endpoint) && (hosting.current || import.meta.env.DEV);
-  useLayoutEffect(() => {
-    aiContext.current = { connection: connection.current, session: session.current ? { ...session.current } : null, canManage: !!snapshot?.canManage, trusted: aiConnectionAvailable };
+  const aiContext = useRef<AiHostContext>({
+    connection: null,
+    session: null,
+    canManage: false,
+    trusted: false,
   });
-  const saveAiProvider = useCallback((config: AiConfig) => aiProvider.save(config), [aiProvider]);
-  const testAiProvider = useCallback((config: AiConfig) => aiProvider.test(config), [aiProvider]);
-  const clearAiProvider = useCallback((provider: AiProviderSettings) => aiProvider.clear(provider), [aiProvider]);
+  const [aiProvider] = useState(
+    () => new AiProviderSession(() => aiContext.current),
+  );
+  const aiConnectionAvailable =
+    connection.current instanceof NetworkConnection &&
+    isLoopbackEndpoint(connection.current.endpoint) &&
+    (hosting.current || import.meta.env.DEV);
+  useLayoutEffect(() => {
+    aiContext.current = {
+      connection: connection.current,
+      session: session.current ? { ...session.current } : null,
+      canManage: !!snapshot?.canManage,
+      trusted: aiConnectionAvailable,
+    };
+  });
+  const saveAiProvider = useCallback(
+    (config: AiConfig) => aiProvider.save(config),
+    [aiProvider],
+  );
+  const testAiProvider = useCallback(
+    (config: AiConfig) => aiProvider.test(config),
+    [aiProvider],
+  );
+  const clearAiProvider = useCallback(
+    (provider: AiProviderSettings) => aiProvider.clear(provider),
+    [aiProvider],
+  );
   useEffect(() => {
     if (!llmUiEnabled) return;
-    void migrateAiCredentials().catch((error) => setNotice(error instanceof Error ? error.message : String(error)));
+    void migrateAiCredentials().catch((error) =>
+      setNotice(error instanceof Error ? error.message : String(error)),
+    );
     return () => aiProvider.reset();
   }, [aiProvider]);
   useEffect(() => {
     if (!llmUiEnabled) return;
-    if (status !== "已连接") { aiProvider.reset(); return; }
-    void aiProvider.sync().catch((error) => setNotice(error instanceof Error ? error.message : String(error)));
+    if (status !== "已连接") {
+      aiProvider.reset();
+      return;
+    }
+    void aiProvider
+      .sync()
+      .catch((error) =>
+        setNotice(error instanceof Error ? error.message : String(error)),
+      );
   }, [aiProvider, status, snapshot?.room, snapshot?.canManage]);
   const receive = async (response: Response) => {
     if (llmUiEnabled && aiProvider.receive(response)) return;
@@ -724,6 +822,17 @@ function App() {
       return;
     }
     if (response.type === "left" || response.type === "closed") {
+      if (session.current) {
+        const clean = withoutClosedInvitation(location.href, session.current.room);
+        if (clean) {
+          setInvitedRoom("");
+          try {
+            history.replaceState(history.state, "", clean.href);
+          } catch {
+            // Some embedded views restrict history updates. Still release the room.
+          }
+        }
+      }
       if (response.type === "closed" && response.replay)
         await store
           .archiveRecords([response.replay])
@@ -736,6 +845,7 @@ function App() {
       setActionPending(false);
       setStatus("本地");
       localStorage.removeItem("onlinebg.last-room");
+      localStorage.removeItem("onlinebg.last-room-kind");
       if (hosting.current) localStorage.removeItem("onlinebg.hosted-room");
       if (hosting.current) {
         hosting.current = false;
@@ -745,7 +855,15 @@ function App() {
           })
           .catch((error) => setNotice(String(error)));
       } else if (quitting.current) void invoke("quit_app");
-      void store.local().then((saved) => setHasLocalSave(!!saved));
+      void store.local().then((saved) =>
+        setLocalSaveGame(
+          saved
+            ? saved.room.arcade
+              ? "多游戏远征"
+              : savedGameName(saved.room.config.kind) ?? "本地对局"
+            : null,
+        ),
+      );
       return;
     }
     if (response.type === "interaction" && preferencesRef.current.interactions)
@@ -773,7 +891,9 @@ function App() {
         connection.current?.send({
           type: "start",
           token: response.token,
-          ...(nativeTableKind === "drawguess" ? drawWordStart(loadDrawWordLibrary()) : {}),
+          ...(nativeTableKind === "drawguess"
+            ? drawWordStart(loadDrawWordLibrary())
+            : {}),
         });
       }
     }
@@ -828,6 +948,23 @@ function App() {
             invitationEndpoint.current || connection.current.endpoint,
           ),
         );
+        localStorage.setItem(
+          "onlinebg.last-room-kind",
+          response.snapshot.arcade ? "arcade" : response.snapshot.kind,
+        );
+        if (hosting.current) {
+          const hosted = readHostedRoom();
+          if (hosted?.room === response.snapshot.room)
+            localStorage.setItem(
+              "onlinebg.hosted-room",
+              JSON.stringify({
+                ...hosted,
+                kind: response.snapshot.arcade
+                  ? "arcade"
+                  : response.snapshot.kind,
+              }),
+            );
+        }
       }
     }
   };
@@ -999,18 +1136,20 @@ function App() {
   useEffect(() => {
     let active = true;
     queueMicrotask(() => {
-    if (!active || !nativeTableKind || nativeTableStarted.current) return;
-    nativeTableStarted.current = true;
-    void connectRef.current(
-      localRoomConfigFromParams(nativeTableKind, invited),
-      localStorage.getItem("player-name") || "我",
-      "local",
-      "",
-      false,
-      false,
-    );
+      if (!active || !nativeTableKind || nativeTableStarted.current) return;
+      nativeTableStarted.current = true;
+      void connectRef.current(
+        localRoomConfigFromParams(nativeTableKind, invited),
+        localStorage.getItem("player-name") || "我",
+        "local",
+        "",
+        false,
+        false,
+      );
     });
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, [nativeTableKind]);
   useEffect(() => {
     if (!nativeRuns) return;
@@ -1051,7 +1190,15 @@ function App() {
   };
   const autoJoined = useRef(false);
   useEffect(() => {
-    if (autoJoined.current || !invited.has("room") || snapshot) return;
+    if (autoJoined.current || !invitedRoom || snapshot) return;
+    // A web invitation is a preview until the player confirms their identity.
+    // The native join sheet has already collected that confirmation.
+    try {
+      const key = roomIdentityKey(initialService, invitedRoom);
+      if (!nativeRoomMode && !localStorage.getItem(key)) return;
+    } catch {
+      return;
+    }
     let active = true;
     queueMicrotask(() => {
       if (!active || autoJoined.current) return;
@@ -1060,12 +1207,14 @@ function App() {
         invited.get("name")?.trim() ||
           localStorage.getItem("player-name") ||
           "我",
-        invitationLink(invited.get("room") || "", initialService),
+        invitationLink(invitedRoom, initialService),
         nativeSpectator,
       );
     });
-    return () => { active = false; };
-  }, [snapshot, invited, initialService, join]);
+    return () => {
+      active = false;
+    };
+  }, [snapshot, invitedRoom, initialService, join]);
   const leave = async () => {
     if (!session.current || !snapshot) return;
     if (snapshot.canManage) {
@@ -1073,6 +1222,7 @@ function App() {
         !(await confirmation.request(
           "关闭房间后所有玩家将离开，当前对局会保存为记录。确认关闭？",
           "关闭房间",
+          "danger",
         ))
       )
         return;
@@ -1225,7 +1375,15 @@ function App() {
     if (!snapshot)
       void store
         .local()
-        .then((saved) => setHasLocalSave(!!saved))
+        .then((saved) =>
+          setLocalSaveGame(
+            saved
+              ? saved.room.arcade
+                ? "多游戏远征"
+                : savedGameName(saved.room.config.kind) ?? "本地对局"
+              : null,
+          ),
+        )
         .catch((error) => setNotice(String(error)));
   }, [snapshot, store]);
   const act = useCallback(
@@ -1289,6 +1447,10 @@ function App() {
     const timer = setTimeout(() => setInviteCopied(false), 2500);
     return () => clearTimeout(timer);
   }, [inviteCopied]);
+  useEffect(() => {
+    setInviteOpen(false);
+    setInviteCopied(false);
+  }, [snapshot?.room]);
   const invitationUrl = () =>
     snapshot
       ? invitationLink(snapshot.room, invitationEndpoint.current || service)
@@ -1299,7 +1461,7 @@ function App() {
       await navigator.clipboard.writeText(url.href);
       setInviteCopied(true);
     } catch {
-      setNotice(`邀请链接：${url.href}`);
+      setInviteOpen(true);
     }
   };
 
@@ -1334,12 +1496,18 @@ function App() {
             voice.send({ type: "push", pressed: true });
         },
       },
-      ...(capabilities.desktop ? [{
-        id: "view.borderless",
-        title: borderless ? "退出无边框全屏" : "无边框全屏",
-        binding: borderlessToggleBinding,
-        run: () => { void toggleBorderless(); },
-      }] : []),
+      ...(capabilities.desktop
+        ? [
+            {
+              id: "view.borderless",
+              title: borderless ? "退出无边框全屏" : "无边框全屏",
+              binding: borderlessToggleBinding,
+              run: () => {
+                void toggleBorderless();
+              },
+            },
+          ]
+        : []),
       {
         id: "app.shortcuts",
         title: "查看快捷键",
@@ -1421,12 +1589,21 @@ function App() {
       stop.forEach((dispose) => dispose());
       window.removeEventListener("keydown", handle);
     };
-  }, [registry, snapshot, mode, preferences.bindings, settingsOpen, mobile, borderless, toggleBorderless]);
+  }, [
+    registry,
+    snapshot,
+    mode,
+    preferences.bindings,
+    settingsOpen,
+    mobile,
+    borderless,
+    toggleBorderless,
+  ]);
   useEffect(() => {
     const commands = [
       {
         id: "app.about",
-        title: "关于 OnlineBGClient",
+        title: "关于桌游伙伴",
         enabled: () => true,
         run: () => setAboutOpen(true),
       },
@@ -1712,6 +1889,146 @@ function App() {
     if (next.avatar !== preferences.avatar) sendAvatar(next.avatar);
     setPreferences(next);
   };
+  const inlineRoomNavigation =
+    mobile ||
+    (!!snapshot?.state && (snapshot.kind === "sgs" || snapshot.kind === "scmj"));
+  const mobileMahjongResult =
+    mobile &&
+    snapshot?.state?.kind === "scmj" &&
+    snapshot.state.view.phase === "finished" &&
+    (snapshot.playing || snapshot.finished) &&
+    !snapshot.arcade
+      ? snapshot.state.view
+      : null;
+  const mahjongMatchContinues = !!mobileMahjongResult?.match && !mobileMahjongResult.match.over;
+  const replyToRoom = mode === "network" && preferences.interactions ? sendChat : undefined;
+  const changeGameControl = snapshot?.canManage && snapshot.finished && !snapshot.arcade ? (
+    <RoomSetup
+      snapshot={snapshot}
+      showLlm={llmUiEnabled}
+      onError={setNotice}
+      onApply={(setup) => {
+        if (session.current)
+          connection.current?.send({ type: "game", token: session.current.token, setup });
+      }}
+    />
+  ) : null;
+  const roundControls = (compact: boolean) => snapshot?.finished ? (
+    <RoundContinuation
+      desktop={!mobile}
+      snapshot={snapshot}
+      pending={!!pendingOperation}
+      series={snapshot.series}
+      compact={compact}
+      replies={replyToRoom && <RoomReplies desktop={!mobile} snapshot={snapshot} onText={replyToRoom} />}
+      setup={compact && snapshot.kind === "sgs" ? null : changeGameControl}
+      onStart={restart}
+      onReady={(ready) => {
+        if (session.current)
+          connection.current?.send({
+            type: "ready",
+            token: session.current.token,
+            ready,
+          });
+      }}
+    />
+  ) : null;
+  const roomNavigation = snapshot ? (
+    <div className="room-navigation">
+      {tokens.length > 1 && (
+        <Select
+          aria-label="当前本地玩家"
+          value={session.current?.token || ""}
+          onValueChange={selectLocalPlayer}
+        >
+          {tokens.map((token, index) => (
+            <option value={token} key={token}>
+              玩家 {index + 1}
+            </option>
+          ))}
+        </Select>
+      )}
+      <BeginnerGuide
+        showToggle={false}
+        key={snapshot.kind}
+        snapshot={snapshot}
+        dock={guideDock}
+        visible={guideShown && !tableFocused}
+        stepIndex={guideStep}
+        onStepChange={setGuideStep}
+        targetsOnly={detachedSidebar}
+        locateRequest={guideLocation}
+        onLocate={setGuideLocated}
+        kind={snapshot.kind}
+        onPractice={
+          gameCatalogue[snapshot.kind].ai
+            ? () =>
+                setPractice({
+                  kind: snapshot.kind,
+                  config: snapshot.config,
+                })
+            : undefined
+        }
+        enabled={guideShown}
+        onChange={(enabled) => {
+          setFocused(false);
+          setGuideLocated(false);
+          setSidebarTab(enabled ? "guide" : null);
+          setPreferences({
+            ...preferences,
+            chatVisible: false,
+            beginnerGuides: {
+              ...preferences.beginnerGuides,
+              [snapshot.kind]: enabled,
+            },
+          });
+        }}
+      />
+      {snapshot.actor >= 0 &&
+        (snapshot.kind === "sgs" ||
+          (!mobile &&
+            preferences.auditVisible &&
+            gameCatalogue[snapshot.kind].ai)) &&
+        (mobile ? (
+            <Button onClick={() => setTab(tab === "rules" ? "game" : "rules")}>
+              {tab === "rules" ? "返回对局" : "术语与技能"}
+            </Button>
+          ) : (
+            <nav className="segmented" aria-label="房间导航">
+              <button
+                className={tab === "game" ? "active" : ""}
+                onClick={() => setTab("game")}
+              >
+                对局
+              </button>
+              {preferences.auditVisible && gameCatalogue[snapshot.kind].ai && (
+                <button
+                  className={tab === "audit" ? "active" : ""}
+                  onClick={() => setTab("audit")}
+                >
+                  策略审核
+                </button>
+              )}
+              {snapshot.kind === "sgs" && (
+                <button
+                  className={tab === "rules" ? "active" : ""}
+                  onClick={() => setTab("rules")}
+                >
+                  术语与技能
+                </button>
+              )}
+            </nav>
+          ))}
+      {mobile && snapshot.state?.kind === "scmj" && !mobileMahjongResult && (
+        <div className="scmj-toolbar-tools" ref={setMahjongTools} />
+      )}
+    </div>
+  ) : null;
+  const hostedRoom = isTauri() ? readHostedRoom() : null;
+  const lastRoomLink = localStorage.getItem("onlinebg.last-room");
+  const lastRoomGameName = savedGameName(
+    localStorage.getItem("onlinebg.last-room-kind"),
+  );
   return (
     <GameSizeProvider profiles={preferences.gameSizes}>
       <MotionProvider preferences={preferences}>
@@ -1743,7 +2060,7 @@ function App() {
           <FpsMeter visible={preferences.showFps} />
           <AchievementToasts
             items={
-              snapshot
+              snapshot || invitedRoom
                 ? achievementToasts.filter(
                     (item) =>
                       achievementById.get(item.achievementId)?.game !== "app",
@@ -1834,31 +2151,37 @@ function App() {
             onBind={bind}
             onTestAchievement={showAchievementPreview}
           />
-          <header className="app-toolbar" hidden={tableFocused}>
-            <div>
-              <span className="app-mark">OnlineBGClient</span>
-              <span className="connection-status">{status}</span>
-              {(busy || /连接中|重连中|连接中断/.test(status)) && (
-                <Button
-                  onClick={() =>
-                    void cancelConnect().catch((error) =>
-                      setNotice(String(error)),
-                    )
-                  }
-                >
-                  {busy ? "取消开房" : "取消连接"}
-                </Button>
-              )}
-            </div>
-            <div>
-              {!snapshot && (
+          {!snapshot && (
+            <header className="app-toolbar">
+              <div>
+                <span className="app-mark">
+                  <img src="/art/lobby-mark.svg" alt="" width="39" height="39" />
+                  桌游伙伴
+                </span>
+                {status !== "本地" && (
+                  <span className="connection-status">{status}</span>
+                )}
+                {(busy || /连接中|重连中|连接中断/.test(status)) && (
+                  <Button
+                    onClick={() =>
+                      void cancelConnect().catch((error) =>
+                        setNotice(String(error)),
+                      )
+                    }
+                  >
+                    {busy ? "取消开房" : "取消连接"}
+                  </Button>
+                )}
+              </div>
+              <div className="app-nav">
                 <ResumeDrawer
                   busy={busy}
-                  hosted={
-                    isTauri() && !!localStorage.getItem("onlinebg.hosted-room")
-                  }
-                  localSave={hasLocalSave}
-                  lastRoom={localStorage.getItem("onlinebg.last-room")}
+                  hosted={!!hostedRoom}
+                  hostedGame={savedGameName(hostedRoom?.kind)}
+                  localSave={localSaveGame !== null}
+                  localGame={localSaveGame ?? undefined}
+                  lastRoom={lastRoomLink}
+                  lastGame={lastRoomGameName}
                   onRestoreHosted={() => void restoreHosted()}
                   onRestoreLocal={restoreLocal}
                   onRestoreNetwork={(room) =>
@@ -1867,60 +2190,71 @@ function App() {
                   onRestoreRun={(link) => void restoreRun(link)}
                   onAbandonRun={abandonRun}
                 />
-              )}
-              {capabilities.desktop && (
-                <Button onClick={() => void toggleBorderless()} aria-pressed={borderless}>
-                  {borderless ? "退出全屏" : "全屏"} <Shortcut binding={preferences.bindings["view.borderless"] ?? borderlessToggleBinding} />
-                </Button>
-              )}
-              {!mobile && (
-                <Button onClick={() => setAboutOpen(true)}>关于</Button>
-              )}
-              {!mobile && (
-                <Button onClick={() => setRecordsOpen(true)}>对局记录</Button>
-              )}
-              {snapshot && (
-                <VoiceToolbar
-                  muteBinding={
-                    preferences.bindings["voice.mute"] ??
-                    `${platformModifier()}+Shift+M`
-                  }
-                  onOpen={() => {
-                    setFocused(false);
-                    setSidebarTab("chat");
-                    setPreferences((value) => ({
-                      ...value,
-                      chatVisible: true,
-                    }));
-                  }}
-                />
-              )}
-              {(!mobile || capabilities.runtime === "ios") && (
-                <Button
-                  onClick={() => {
-                    setSettingsSection("外观");
-                    setSettingsOpen(true);
-                  }}
-                  aria-label="打开设置"
-                >
-                  设置{" "}
-                  {capabilities.keyboardShortcuts && (
+                {capabilities.desktop && (
+                  <Button
+                    className="app-nav-icon"
+                    onClick={() => void toggleBorderless()}
+                    aria-label={borderless ? "退出全屏" : "全屏"}
+                    title={borderless ? "退出全屏" : "全屏"}
+                    aria-pressed={borderless}
+                  >
+                    {borderless ? (
+                      <CollapseIcon size={17} />
+                    ) : (
+                      <FullscreenIcon size={17} />
+                    )}
                     <Shortcut
                       binding={
-                        preferences.bindings["app.settings"] ??
-                        `${platformModifier()}+,`
+                        preferences.bindings["view.borderless"] ??
+                        borderlessToggleBinding
                       }
                     />
-                  )}
-                </Button>
-              )}
-              {snapshot && (
-                <Button variant="danger" onClick={leave}>
-                  {snapshot.canManage ? "关闭房间" : "离开房间"}
-                </Button>
-              )}
-            </div>
-          </header>
+                  </Button>
+                )}
+                {!mobile && (
+                  <Button
+                    className="toolbar-optional app-nav-icon"
+                    onClick={() => setAboutOpen(true)}
+                    aria-label="关于"
+                    title="关于"
+                  >
+                    <InfoIcon size={18} />
+                  </Button>
+                )}
+                {!mobile && (
+                  <Button
+                    className="toolbar-optional app-nav-icon"
+                    onClick={() => setRecordsOpen(true)}
+                    aria-label="对局记录"
+                    title="对局记录"
+                  >
+                    <RecordsIcon size={18} />
+                  </Button>
+                )}
+                {(!mobile || capabilities.runtime === "ios") && (
+                  <Button
+                    className="app-nav-icon"
+                    onClick={() => {
+                      setSettingsSection("外观");
+                      setSettingsOpen(true);
+                    }}
+                    aria-label="打开设置"
+                    title="设置"
+                  >
+                    <SettingsIcon size={18} />
+                    {capabilities.keyboardShortcuts && (
+                      <Shortcut
+                        binding={
+                          preferences.bindings["app.settings"] ??
+                          `${platformModifier()}+,`
+                        }
+                      />
+                    )}
+                  </Button>
+                )}
+              </div>
+            </header>
+          )}
           <Notices
             notice={notice}
             progress={
@@ -1934,7 +2268,28 @@ function App() {
             }
           />
           <SceneSurface scene={snapshot?.room ?? "lobby"}>
-            {!snapshot && mobile ? (
+            {!snapshot && invitedRoom && !nativeShell ? (
+              <MobileJoin
+                preferences={preferences}
+                onPreferencesChange={changePreferences}
+                room={invitedRoom}
+                service={initialService}
+                initialName={invited.get("name")?.trim()}
+                initialSpectator={nativeSpectator}
+                busy={busy || connectionPhase(status) !== "online"}
+                onJoin={join}
+                onBack={() => {
+                  const clean = withoutClosedInvitation(location.href, invitedRoom);
+                  try {
+                    if (clean) history.replaceState(history.state, "", clean.href);
+                  } catch {
+                    // Embedded views can restrict URL changes.
+                  }
+                  setInvitedRoom("");
+                  void cancelConnect().catch((error) => setNotice(String(error)));
+                }}
+              />
+            ) : !snapshot && mobile ? (
               nativeRuns ? (
                 <main className="native-runs-page">
                   <p className="native-runs-lead">
@@ -1956,7 +2311,7 @@ function App() {
                 <MobileHome
                   preferences={preferences}
                   onPreferencesChange={changePreferences}
-                  room={invited.get("room") || ""}
+                  room={invitedRoom}
                   service={service}
                   busy={busy}
                   name={localStorage.getItem("player-name") || "我"}
@@ -1976,7 +2331,7 @@ function App() {
                 <MobileJoin
                   preferences={preferences}
                   onPreferencesChange={changePreferences}
-                  room={invited.get("room") || ""}
+                  room={invitedRoom}
                   service={service}
                   busy={busy}
                   onJoin={join}
@@ -1986,18 +2341,29 @@ function App() {
               <>
                 <Lobby
                   service={service}
-                  initialRoom={invited.get("room") || ""}
+                  initialRoom={invitedRoom}
                   busy={busy || pendingOperation?.kind === "create"}
                   onCreate={connect}
                   onJoin={join}
+                  onOpenWordLibrary={() => {
+                    setSettingsSection("数据");
+                    setSettingsOpen(true);
+                  }}
                   preferences={preferences}
                   onPreferencesChange={changePreferences}
                 />
               </>
             ) : (
               <main
-                className={`room-layout ${sidebarVisible ? "sidebar-open" : "chat-hidden"} ${snapshot.state && tab === "game" ? "playing-room" : ""} ${tableFocused ? "focused-room" : ""} ${guideLocated ? "guide-located" : ""}`}
-                data-table-workspace={snapshot.playing && (snapshot.config.arcade || ["miner", "sgs", "uno"].includes(snapshot.kind)) ? "shared" : undefined}
+                className={`room-layout ${sidebarVisible ? "sidebar-open" : "chat-hidden"} ${snapshot.state && (tab === "game" || (snapshot.kind === "sgs" && tab === "rules")) ? "playing-room" : ""} ${tableFocused ? "focused-room" : ""} ${guideLocated ? "guide-located" : ""}`}
+                data-room-game={snapshot.kind}
+                data-table-workspace={
+                  snapshot.playing &&
+                  (snapshot.config.arcade ||
+                    ["miner", "sgs", "uno"].includes(snapshot.kind))
+                    ? "shared"
+                    : undefined
+                }
                 style={
                   {
                     "--chat-width": `${sidebarWidth}px`,
@@ -2008,6 +2374,9 @@ function App() {
                   <RoomToolbar
                     snapshot={snapshot}
                     mobile={mobile}
+                    navigation={
+                      inlineRoomNavigation ? roomNavigation : undefined
+                    }
                     focused={tableFocused}
                     onChat={toggleChat}
                     chatOpen={sidebarOpen && sidebarTab === "chat"}
@@ -2047,6 +2416,57 @@ function App() {
                             })
                         : undefined
                     }
+                    onOpenSettings={
+                      !mobile || capabilities.runtime === "ios"
+                        ? () => {
+                            setSettingsSection("外观");
+                            setSettingsOpen(true);
+                          }
+                        : undefined
+                    }
+                    onOpenAbout={!mobile ? () => setAboutOpen(true) : undefined}
+                    onOpenRecords={
+                      !mobile ? () => setRecordsOpen(true) : undefined
+                    }
+                    onToggleBorderless={
+                      capabilities.desktop
+                        ? () => void toggleBorderless()
+                        : undefined
+                    }
+                    borderless={borderless}
+                    keyboardShortcuts={capabilities.keyboardShortcuts}
+                    voiceControls={(closeMenu) => (
+                      <VoiceToolbar
+                        muteBinding={
+                          preferences.bindings["voice.mute"] ??
+                          `${platformModifier()}+Shift+M`
+                        }
+                        onOpen={() => {
+                          closeMenu();
+                          setFocused(false);
+                          setSidebarTab("chat");
+                          setPreferences((value) => ({
+                            ...value,
+                            chatVisible: true,
+                          }));
+                        }}
+                      />
+                    )}
+                    computeStatus={
+                      <ComputeStatus
+                        details={preferences.computeDetails}
+                        benchmarkVisible={preferences.benchmarkVisible}
+                        snapshot={snapshot}
+                        control={(enabled) =>
+                          connection.current!.send({
+                            type: "ai-run",
+                            token: session.current!.token,
+                            enabled,
+                          })
+                        }
+                      />
+                    }
+                    onLeave={leave}
                     onGuide={() => {
                       setFocused(false);
                       setGuideLocated(false);
@@ -2077,124 +2497,76 @@ function App() {
                         : undefined
                     }
                   />
-                  <div className="room-navigation">
-                    {tokens.length > 1 && (
-                      <Select
-                        aria-label="当前本地玩家"
-                        value={session.current?.token || ""}
-                        onValueChange={selectLocalPlayer}
-                      >
-                        {tokens.map((token, index) => (
-                          <option value={token} key={token}>
-                            玩家 {index + 1}
-                          </option>
-                        ))}
-                      </Select>
-                    )}
-                    <BeginnerGuide
-                      showToggle={false}
-                      key={snapshot.kind}
-                      snapshot={snapshot}
-                      dock={guideDock}
-                      visible={guideShown && !tableFocused}
-                      stepIndex={guideStep}
-                      onStepChange={setGuideStep}
-                      targetsOnly={detachedSidebar}
-                      locateRequest={guideLocation}
-                      onLocate={setGuideLocated}
-                      kind={snapshot.kind}
-                      onPractice={
-                        gameCatalogue[snapshot.kind].ai
-                          ? () =>
-                              setPractice({
-                                kind: snapshot.kind,
-                                config: snapshot.config,
-                              })
-                          : undefined
-                      }
-                      enabled={guideShown}
-                      onChange={(enabled) => {
-                        setFocused(false);
-                        setGuideLocated(false);
-                        setSidebarTab(enabled ? "guide" : null);
-                        setPreferences({
-                          ...preferences,
-                          chatVisible: false,
-                          beginnerGuides: {
-                            ...preferences.beginnerGuides,
-                            [snapshot.kind]: enabled,
-                          },
-                        });
-                      }}
-                    />
-                    {snapshot.actor >= 0 &&
-                      (snapshot.kind === "sgs" ||
-                        (!mobile &&
-                          preferences.auditVisible &&
-                          gameCatalogue[snapshot.kind].ai)) && (
-                        <nav className="segmented">
-                          <button
-                            className={tab === "game" ? "active" : ""}
-                            onClick={() => setTab("game")}
-                          >
-                            对局
-                          </button>
-                          {!mobile &&
-                            preferences.auditVisible &&
-                            gameCatalogue[snapshot.kind].ai && (
-                              <button
-                                className={tab === "audit" ? "active" : ""}
-                                onClick={() => setTab("audit")}
-                              >
-                                策略审核
-                              </button>
-                            )}
-                          {snapshot.kind === "sgs" && (
-                            <button
-                              className={tab === "rules" ? "active" : ""}
-                              onClick={() => setTab("rules")}
-                            >
-                              术语与技能
-                            </button>
-                          )}
-                        </nav>
-                      )}
-                  </div>
+                  {inlineRoomNavigation ? null : roomNavigation}
                   {tab === "game" && snapshot.arcade && (
                     <ArcadeProgress
                       arcade={snapshot.arcade}
                       serverTime={snapshot.serverTime}
                       paused={snapshot.paused}
-                      onRetreat={snapshot.arcade.phase === "playing" && snapshot.canManage && !snapshot.paused && snapshot.arcade.settings?.countdown === false ? () => {
-                        const run = snapshot.arcade!;
-                        const current = session.current;
-                        if (!current) return;
-                        void confirmation.request("撤离会按本节失败结算。", "提前撤离").then((confirmed) => {
-                          if (confirmed && session.current === current)
-                            connection.current?.send({ type: "arcade", token: current.token, action: { type: "retreat", run: run.id, stage: run.stage } });
-                        });
-                      } : undefined}
+                      onRetreat={
+                        snapshot.arcade.phase === "playing" &&
+                        snapshot.canManage &&
+                        !snapshot.paused &&
+                        snapshot.arcade.settings?.countdown === false
+                          ? () => {
+                              const run = snapshot.arcade!;
+                              const current = session.current;
+                              if (!current) return;
+                              void confirmation
+                                .request("撤离会按本节失败结算。", "提前撤离")
+                                .then((confirmed) => {
+                                  if (confirmed && session.current === current)
+                                    connection.current?.send({
+                                      type: "arcade",
+                                      token: current.token,
+                                      action: {
+                                        type: "retreat",
+                                        run: run.id,
+                                        stage: run.stage,
+                                      },
+                                    });
+                                });
+                            }
+                          : undefined
+                      }
                     />
                   )}
                   {tab === "game" && (
-                    <SceneSurface scene={sceneKey(snapshot)} className="room-game-scene">
-                      {snapshot.arcade && snapshot.arcade.phase !== "playing" ? (
+                    <SceneSurface
+                      scene={sceneKey(snapshot)}
+                      className="room-game-scene"
+                    >
+                      {snapshot.arcade &&
+                      snapshot.arcade.phase !== "playing" ? (
                         <>
-                          {snapshot.paused && <TableChrome snapshot={snapshot} pending={false} showTurn={false} />}
                           <div className="game-stage">
                             <ArcadeTable
-                              snapshot={{ ...snapshot, arcade: snapshot.arcade }}
+                              snapshot={{
+                                ...snapshot,
+                                arcade: snapshot.arcade,
+                              }}
                               act={(action) => {
                                 if (session.current)
-                                  connection.current?.send({ type: "arcade", token: session.current.token, action });
+                                  connection.current?.send({
+                                    type: "arcade",
+                                    token: session.current.token,
+                                    action,
+                                  });
                               }}
-                              onReplay={mobile ? undefined : (playId) => {
-                                const replay = snapshot.records.find((record) => recordKey(record) === playId);
-                                if (replay) {
-                                  setInitialReplay(replay);
-                                  setRecordsOpen(true);
-                                }
-                              }}
+                              onReplay={
+                                mobile
+                                  ? undefined
+                                  : (playId) => {
+                                      const replay = snapshot.records.find(
+                                        (record) =>
+                                          recordKey(record) === playId,
+                                      );
+                                      if (replay) {
+                                        setInitialReplay(replay);
+                                        setRecordsOpen(true);
+                                      }
+                                    }
+                              }
                               onStart={restart}
                             />
                           </div>
@@ -2202,6 +2574,13 @@ function App() {
                       ) : !snapshot.state ? (
                         <div className="lobby">
                           <PregamePanel
+                            desktop={!mobile}
+                            local={mode === "local"}
+                            onInvite={mode === "network" ? () => setInviteOpen(true) : undefined}
+                            onCopyInvite={mode === "network" ? invite : undefined}
+                            inviteCopied={inviteCopied}
+                            onReply={replyToRoom}
+                            setup={changeGameControl}
                             snapshot={snapshot}
                             showLlm={llmUiEnabled}
                             starting={pendingOperation?.kind === "start"}
@@ -2248,73 +2627,55 @@ function App() {
                         </div>
                       ) : (
                         <>
-                          <TableChrome
-                            snapshot={snapshot}
-                            pending={actionPending}
-                            showTurn={
-                              gameCatalogue[snapshot.kind].presentation
-                                .kind === "upstream"
-                            }
-                            secondary={
-                              <ComputeStatus
-                                details={preferences.computeDetails}
-                                benchmarkVisible={preferences.benchmarkVisible}
-                                snapshot={snapshot}
-                                control={(enabled) =>
-                                  connection.current!.send({
-                                    type: "ai-run",
-                                    token: session.current!.token,
-                                    enabled,
-                                  })
-                                }
-                              />
-                            }
-                            finishedActions={
-                              <>
-                                {!mobile &&
-                                  preferences.auditVisible &&
-                                  gameCatalogue[snapshot.kind].ai && (
-                                    <button onClick={() => setTab("audit")}>
-                                      审核 AI 决策
-                                    </button>
-                                  )}
-                                {!mobile && (
-                                  <button onClick={() => setRecordsOpen(true)}>
-                                    查看回放
+                          {(snapshot.finished || mobileMahjongResult) && (
+                            <FinishBanner
+                              className={mobileMahjongResult ? "scmj-mobile-result" : snapshot.kind === "uno" ? "uno-result" : undefined}
+                              title={mobileMahjongResult ? (
+                                <MahjongRoundResult snapshot={snapshot} view={mobileMahjongResult} />
+                              ) : snapshot.kind === "uno" ? <UnoResultHeading snapshot={snapshot} /> : !mobile && snapshot.state?.kind === "ddz" && snapshot.state.view.isFinish ? (
+                                <strong>{snapshot.actor === snapshot.state.view.winner - 1 ? "你" : snapshot.seats[snapshot.state.view.winner - 1]?.name || "玩家"}率先出完手牌</strong>
+                              ) : undefined}
+                            >
+                              {!mobile &&
+                                preferences.auditVisible &&
+                                gameCatalogue[snapshot.kind].ai && (
+                                  <button onClick={() => setTab("audit")}>
+                                    审核 AI 决策
                                   </button>
                                 )}
-                                {!!snapshot.partyQueue?.entries.length && (
-                                  <PartyQueue
-                                    compact
-                                    snapshot={snapshot}
-                                    onError={setNotice}
-                                    send={(command) => {
-                                      if (session.current)
-                                        connection.current?.send({
-                                          ...command,
-                                          token: session.current.token,
-                                        });
-                                    }}
-                                  />
-                                )}
-                                <RoundContinuation
+                              {!mobile && (
+                                <button onClick={() => setRecordsOpen(true)}>
+                                  查看回放
+                                </button>
+                              )}
+                              {!mahjongMatchContinues && !!snapshot.partyQueue?.entries.length && (
+                                <PartyQueue
+                                  compact
                                   snapshot={snapshot}
-                                  pending={!!pendingOperation}
-                                  series={snapshot.series}
-                                  onStart={restart}
-                                  onReady={(ready) => {
+                                  onError={setNotice}
+                                  send={(command) => {
                                     if (session.current)
                                       connection.current?.send({
-                                        type: "ready",
+                                        ...command,
                                         token: session.current.token,
-                                        ready,
                                       });
                                   }}
                                 />
-                              </>
-                            }
-                          />
-                          <div
+                              )}
+                              {mahjongMatchContinues ? (
+                                snapshot.actor >= 0 && (
+                                  <Button
+                                    variant="primary"
+                                    disabled={actionPending}
+                                    onClick={() => act({ type: "scmj-action", move: { type: "next" } })}
+                                  >
+                                    开始下一局
+                                  </Button>
+                                )
+                              ) : roundControls(!!mobileMahjongResult)}
+                            </FinishBanner>
+                          )}
+                          {!mobileMahjongResult && <div
                             className="game-stage"
                             data-game={snapshot.kind}
                             aria-busy={actionPending}
@@ -2330,12 +2691,14 @@ function App() {
                               bindings={preferences.bindings}
                             >
                               <OriginalGameLazy
+                                mahjongTools={mobile ? mahjongTools : null}
                                 onMinerPause={(paused) => {
-                                  if (session.current) connection.current?.send({
-                                    type: "miner-pause",
-                                    token: session.current.token,
-                                    paused,
-                                  });
+                                  if (session.current)
+                                    connection.current?.send({
+                                      type: "miner-pause",
+                                      token: session.current.token,
+                                      paused,
+                                    });
                                 }}
                                 pending={actionPending}
                                 onAutoplay={(enabled, index) =>
@@ -2355,6 +2718,7 @@ function App() {
                                 }
                                 sound={preferences.interactionSound}
                                 poolRenderer={preferences.poolRenderer}
+                                tableSound={preferences.tableSound && !practice}
                                 poolSound={preferences.poolSound}
                                 golfRenderer={preferences.golfRenderer}
                                 golfEnvironment={preferences.golfEnvironment}
@@ -2375,6 +2739,7 @@ function App() {
                                 }
                                 onInteractionEnd={finishInteraction}
                                 restart={snapshot.arcade ? undefined : restart}
+                                sgsResultActions={snapshot.kind === "sgs" ? roundControls(true) : undefined}
                                 snapshot={gameSnapshot!}
                                 motionPreferences={preferences}
                                 onMotion={(motion) =>
@@ -2397,7 +2762,7 @@ function App() {
                                 }
                               />
                             </GameCommandProvider>
-                          </div>
+                          </div>}
                         </>
                       )}
                     </SceneSurface>
@@ -2406,37 +2771,50 @@ function App() {
                     <Audit snapshot={snapshot} />
                   )}
                   {tab === "rules" && snapshot.kind === "sgs" && (
-                    <section className="dictionary">
-                      <h2>三国杀术语</h2>
-                      <details open>
-                        <summary>武将</summary>
-                        <div className="terms-grid">
-                          {heroGuides.map((hero) => (
-                            <HeroDescription key={hero.id} hero={hero} />
-                          ))}
-                        </div>
-                      </details>
-                      <details>
-                        <summary>技能</summary>
-                        {skillNames.map((name, id) => (
-                          <p key={name}>
-                            <strong>{name}</strong> ·{" "}
-                            {dictionary.load(1983).H[id][1]}
-                          </p>
-                        ))}
-                      </details>
-                      <details>
-                        <summary>卡牌</summary>
-                        {cardNames.map((name, id) => (
-                          <p key={name}>
-                            <strong>{name}</strong> ·{" "}
-                            {dictionary.load(8280).zd(id)}
-                          </p>
-                        ))}
-                      </details>
-                    </section>
+                    <SgsDictionary />
+                  )}
+                  {tableFocused && (
+                    <FocusControls
+                      status={
+                        snapshot && (
+                          <TableStatusChip
+                            snapshot={snapshot}
+                            pending={actionPending}
+                            showTurn={
+                              gameCatalogue[snapshot.kind].presentation.kind ===
+                              "upstream"
+                            }
+                          />
+                        )
+                      }
+                      players={tokens.map((id, index) => ({
+                        id,
+                        name: `玩家 ${index + 1}`,
+                      }))}
+                      selected={session.current?.token}
+                      onPlayer={selectLocalPlayer}
+                      unread={unread}
+                      chatOpen={sidebarVisible}
+                      onExit={() => setFocused(false)}
+                      onChat={toggleChat}
+                      onEnd={
+                        snapshot?.canManage && snapshot.playing && !snapshot.finished
+                          ? end
+                          : undefined
+                      }
+                    />
                   )}
                 </section>
+                {mobile && sidebarVisible && sidebarTab === "chat" && (
+                  <button
+                    type="button"
+                    className="room-chat-dismiss"
+                    data-control="custom"
+                    aria-label="收起聊天"
+                    tabIndex={-1}
+                    onClick={toggleChat}
+                  />
+                )}
                 <AnimatedSidebar
                   open={sidebarVisible}
                   animated={preferences.motion}
@@ -2540,29 +2918,12 @@ function App() {
           {practice && (
             <React.Suspense fallback={null}>
               <Practice
+                tableSound={preferences.tableSound}
+                soundVolume={preferences.soundVolume}
                 source={practice.config}
                 onClose={() => setPractice(null)}
               />
             </React.Suspense>
-          )}
-          {tableFocused && (
-            <FocusControls
-              players={tokens.map((id, index) => ({
-                id,
-                name: `玩家 ${index + 1}`,
-              }))}
-              selected={session.current?.token}
-              onPlayer={selectLocalPlayer}
-              unread={unread}
-              chatOpen={sidebarVisible}
-              onExit={() => setFocused(false)}
-              onChat={toggleChat}
-              onEnd={
-                snapshot?.canManage && snapshot.playing && !snapshot.finished
-                  ? end
-                  : undefined
-              }
-            />
           )}
         </div>
       </MotionProvider>
@@ -2580,6 +2941,18 @@ createRoot(document.getElementById("root")!).render(
       <VoiceProvider>
         {auxiliaryView ? (
           <AuxiliaryRoot />
+        ) : DevUnoPractice ? (
+          <React.Suspense fallback={null}>
+            <DevUnoPractice />
+          </React.Suspense>
+        ) : DevMahjongPractice ? (
+          <React.Suspense fallback={null}>
+            <DevMahjongPractice />
+          </React.Suspense>
+        ) : DevSgsDraft ? (
+          <React.Suspense fallback={null}>
+            <DevSgsDraft />
+          </React.Suspense>
         ) : devNativeShell && DevNativeShell ? (
           <React.Suspense fallback={null}>
             <DevNativeShell />

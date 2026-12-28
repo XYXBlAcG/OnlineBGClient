@@ -994,6 +994,55 @@ it("矿工 AI 只在摆动范围内瞄准真实目标，不会盲目空挥", () 
     expect(drops(swept, difficulty)).toHaveLength(0);
 });
 
+it("矿洞调度等待可命中的目标，并让其他能下钩的 AI 先行动", () => {
+  const room = new Room("miner-live-ai", {
+    kind: "miner",
+    humans: 1,
+    ai: [{ difficulty: "normal" }, { difficulty: "normal" }],
+    team: false,
+    training: false,
+  });
+  const token = room.claim("甲");
+  room.start(token);
+  const state = enterMine(room.engine, 3);
+  room.state = state;
+  const { node, players } = state.view;
+  const ore = node!.objects[0]!;
+  node!.objects = [];
+  players[1].hook.angle = -60;
+  players[2].hook.angle = 0;
+
+  expect(room.engine.candidates(state, 1)).not.toHaveLength(0);
+  expect(room.aiRequest()).toBeNull();
+
+  node!.objects = [{
+    ...ore,
+    kind: "goldLarge",
+    value: 250,
+    weight: 3,
+    x: players[2].hook.pivotX,
+    y: 0.45,
+    radius: 0.035,
+    hookedBy: null,
+    frozen: false,
+    removed: false,
+  }];
+  const request = room.aiRequest();
+  expect(request?.actor).toBe(2);
+  const decision = new MinerStrategy().decide(
+    request!.observation,
+    request!.actor,
+    request!.difficulty,
+    request!.seed,
+  );
+  expect(decision.chosen).toMatchObject({
+    type: "miner-action",
+    move: { type: "drop" },
+  });
+  expect(room.acceptDecision(decision, request!.version)).toBe(true);
+  expect(room.paused).toBe(false);
+});
+
 it("矿工 AI 在实时矿区持续摆动钩子并得分", () => {
   const engine = new GameEngine();
   const strategy = new MinerStrategy();

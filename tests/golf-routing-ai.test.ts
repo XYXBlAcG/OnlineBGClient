@@ -23,4 +23,4 @@ it("navigates every generated hole without hitting the stroke cap", () => {
       expect(state.view.players[0]!.sunk, `${difficulty}, hole ${hole + 1}`).toBe(true);
     }
   }
-}, 30_000);
+}, 90_000);

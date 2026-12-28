@@ -24,7 +24,7 @@ export function usePoolPlayback(view: PoolView, actor = -1): PoolPlayback {
     if (view.shotNumber === current.current) return;
     current.current = view.shotNumber;
     const shot = view.lastShot,
-      leadIn = shot && shot.actor !== actor ? POOL_OPPONENT_LEAD_IN : 0;
+      leadIn = shot?.frames.length ? POOL_OPPONENT_LEAD_IN : 0;
     setPlayback({
       shot,
       shotNumber: view.shotNumber,

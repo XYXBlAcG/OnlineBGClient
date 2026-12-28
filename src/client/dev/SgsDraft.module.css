@@ -1,0 +1,782 @@
+html:has(.stage:not([data-sgs-draft])) {
+  scrollbar-gutter: auto;
+}
+
+.stage {
+  --gold: rgb(245 210 149);
+  --silk: rgb(255 241 212);
+  --rule: rgb(222 183 114 / 42%);
+  position: fixed;
+  inset: 0;
+  overflow: auto;
+  color: var(--silk);
+  isolation: isolate;
+  font: 16px/1.5 var(--reading);
+  background: rgb(26 20 16);
+}
+
+.stage::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(
+      rgb(21 14 11 / 46%),
+      transparent 25%,
+      rgb(14 11 10 / 10%) 57%,
+      rgb(15 13 12 / 95%)
+    ),
+    url("./sgs-art/scene.webp") center / cover;
+}
+
+.stage :is(button, span, div, header, section, article) {
+  box-sizing: border-box;
+}
+
+:is(.bar, .draft) button {
+  cursor: pointer;
+  color: inherit;
+  border: none;
+  padding: 0;
+  background: transparent;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.stage :is(button, summary):focus-visible {
+  outline: 3px solid white;
+  outline-offset: 4px;
+}
+
+.bar {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  left: max(3vw, env(safe-area-inset-left));
+  right: max(3vw, env(safe-area-inset-right));
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+  gap: 24px;
+  text-shadow: 0 1px 4px black;
+}
+
+.bar button {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  text-shadow: inherit;
+}
+
+.bar > button:last-child {
+  margin-left: auto;
+  padding-inline: 16px;
+  background: rgb(24 17 13 / 58%);
+  border: 1px solid var(--rule);
+  border-radius: 5px;
+}
+
+.bar button:hover,
+.skills summary:hover {
+  color: white;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+
+.modes {
+  display: flex;
+  background: rgb(24 17 13 / 56%);
+  border: 1px solid var(--rule);
+  border-radius: 5px;
+  overflow: hidden;
+}
+.bar .modes button { padding-inline: 14px; min-height: 40px; }
+.bar .modes button[aria-pressed="true"] {
+  background: rgb(239 201 135);
+  color: rgb(51 28 13);
+  text-shadow: none;
+  font-weight: 600;
+}
+.bar .modes button:focus-visible {outline-offset:-3px}
+.stage[data-seats="5"] .lineup { grid-template-columns:repeat(5,minmax(0,1fr)); }
+.stage[data-seats="5"] .lineup .card { aspect-ratio:.51; }
+
+
+.draft {
+  --deck: min(86vw, 1160px, 126dvh);
+  min-height: 100dvh;
+  padding: max(54px, env(safe-area-inset-top)) 0
+    max(22px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(24px, 4.4dvh, 50px);
+}
+
+.draft h1 {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  font: bold clamp(34px, 5.4dvh, 60px)/1.2 var(--brush);
+  text-shadow: 0 2px 9px rgb(25 12 7 / 95%);
+  letter-spacing: 0.14em;
+  text-indent: 0.14em;
+}
+
+.draft h1::before,
+.draft h1::after {
+  content: "";
+  width: 3.2em;
+  height: 9px;
+  background:
+    linear-gradient(90deg, transparent, var(--gold)) left center /
+      calc(100% - 10px) 1px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) right center / 9px 9px no-repeat;
+  clip-path: polygon(
+    0 42%,
+    calc(100% - 10px) 42%,
+    calc(100% - 5px) 0,
+    100% 50%,
+    calc(100% - 5px) 100%,
+    calc(100% - 10px) 58%,
+    0 58%
+  );
+}
+.draft h1::after {
+  transform: scaleX(-1);
+}
+
+.lineup {
+  width: var(--deck);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(14px, 1.7vw, 32px);
+}
+
+.lineup .card {
+  position: relative;
+  aspect-ratio: 0.55;
+  overflow: hidden;
+  border: 2px solid rgb(130 98 61);
+  border-radius: 7px;
+  background: rgb(36 26 20);
+  box-shadow:
+    0 0 0 2px rgb(28 18 12),
+    0 14px 23px rgb(0 0 0 / 48%);
+  transition:
+    transform 0.24s ease,
+    box-shadow 0.24s ease,
+    border-color 0.24s ease;
+}
+
+.art,
+.card::before,
+.card::after {
+  position: absolute;
+  inset: 0;
+}
+.art {
+  background: url("./sgs-art/portraits.webp") 0% 16% / 400% auto no-repeat;
+  filter: brightness(0.9) saturate(0.84);
+  transition:
+    filter 0.2s ease,
+    transform 0.35s ease;
+}
+.card[data-hero="2"] .art {
+  background-position-x: calc(100% / 3);
+}
+.card[data-hero="1"] .art {
+  background-position-x: calc(200% / 3);
+}
+.card[data-hero="22"] .art {
+  background-position-x: 100%;
+}
+
+.card::before {
+  content: "";
+  z-index: 1;
+  background: linear-gradient(
+    transparent 49%,
+    rgb(19 12 6 / 13%) 61%,
+    rgb(14 10 8 / 92%) 94%
+  );
+  box-shadow: inset 0 0 24px rgb(39 21 7 / 45%);
+}
+
+.card::after {
+  content: "";
+  z-index: 2;
+  inset: 5px;
+  border: 1px solid rgb(252 222 158 / 52%);
+  pointer-events: none;
+}
+
+.lineup .card[aria-pressed="true"] {
+  transform: translateY(-10px);
+  border-color: rgb(255 234 173);
+  box-shadow:
+    0 0 0 2px rgb(124 77 26),
+    0 0 0 4px rgb(251 207 113),
+    0 0 32px rgb(255 191 76 / 48%),
+    0 18px 28px rgb(0 0 0 / 60%);
+}
+.card[aria-pressed="true"] .art {
+  filter: none;
+  transform: scale(1.035);
+}
+@media (hover: hover) {
+  .card[aria-pressed="false"]:hover {
+    transform: translateY(-5px);
+    border-color: var(--gold);
+  }
+  .card:hover .art {
+    filter: none;
+  }
+}
+.faction {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  left: 7%;
+  color: var(--silk);
+  font: bold clamp(18px, 2vw, 30px)/1 var(--brush);
+  padding: 0.42em 0.26em 0.78em;
+  background:
+    linear-gradient(
+      100deg,
+      rgb(0 0 0 / 30%),
+      transparent 40%,
+      rgb(0 0 0 / 25%)
+    ),
+    rgb(130 39 28);
+  border-inline: 1px solid var(--gold);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);
+}
+.faction[data-faction="魏"] {
+  background-color: rgb(35 63 100);
+}
+.faction[data-faction="群"] {
+  background-color: rgb(89 64 38);
+}
+
+.caption {
+  position: absolute;
+  z-index: 2;
+  bottom: 7%;
+  inset-inline: 0;
+  display: grid;
+  justify-items: center;
+  gap: clamp(8px, 1.6dvh, 16px);
+}
+.caption strong {
+  font: bold clamp(26px, min(3.2vw, 5.4dvh), 52px)/1.1 var(--brush);
+  letter-spacing: 0.09em;
+  text-indent: 0.09em;
+  text-shadow: 0 2px 5px black;
+}
+.life {
+  display: flex;
+  gap: 0.54em;
+  font-size: clamp(10px, 1.3vw, 18px);
+}
+.life i {
+  width: 0.65em;
+  height: 0.65em;
+  border: 1px solid rgb(255 213 162);
+  background: linear-gradient(135deg, rgb(255 135 88), rgb(172 33 21) 68%);
+  transform: rotate(45deg);
+}
+
+.panel {
+  width: min(90vw, 1200px, 137dvh);
+  display: flex;
+  gap: clamp(16px, 3vw, 50px);
+  align-items: center;
+  border-top: 1px solid var(--rule);
+  padding: clamp(14px, 2.3dvh, 32px) 0 0;
+  min-height: 150px;
+}
+.skills {
+  flex: 1;
+  align-self: start;
+}
+.skills section {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  gap: clamp(16px, 2.4vw, 40px);
+}
+.skills article + article {
+  border-left: 1px solid var(--rule);
+  padding-left: clamp(16px, 2.4vw, 40px);
+}
+.skills h3 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.3em 0.65em;
+  font: bold clamp(22px, 2vw, 30px)/1.2 var(--brush);
+  margin: 0;
+  color: var(--gold);
+}
+.skills h3 span {
+  font: 14px/1.45 var(--reading);
+  color: rgb(222 203 177);
+}
+.skills p {
+  margin: 0.45em 0 0;
+  max-width: 42em;
+  font-size: clamp(15px, 1.22vw, 18px);
+  line-height: 1.6;
+}
+.skills summary {
+  width: fit-content;
+  padding: 6px 12px 6px 0;
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--gold);
+}
+.skills details p {
+  color: rgb(223 207 181);
+  margin-top: 0;
+}
+
+.panel .play {
+  min-width: clamp(150px, 16vw, 218px);
+  border-radius: 5px;
+  border: 1px solid rgb(255 230 160);
+  box-shadow:
+    inset 0 0 0 3px rgb(172 109 40),
+    inset 0 0 0 4px rgb(255 227 158),
+    0 4px 12px rgb(0 0 0 / 35%);
+  padding: 0.58em 0.84em;
+  font: bold clamp(21px, 1.9vw, 28px)/1.3 var(--brush);
+  color: rgb(66 33 16);
+  background: linear-gradient(175deg, rgb(255 229 162), rgb(225 168 80));
+  transition:
+    filter 0.18s ease,
+    transform 0.18s ease;
+}
+.panel .play:hover {
+  filter: brightness(1.1);
+}
+.panel .play:active {
+  transform: translateY(2px);
+}
+.stage [role="alert"] {
+  position: relative;
+  top: 60px;
+  text-align: center;
+}
+.stage .old {
+  position: absolute;
+  inset: 70px 1vw 1vw;
+  min-height: 0;
+  height: auto;
+  width: auto;
+  display: flex;
+  flex-direction: column;
+}
+.old > :global(.original-game) {
+  flex: 1;
+  min-height: 0;
+}
+.practice {
+  font: var(--font-size-body)/1.5 var(--font-ui);
+}
+
+@media (max-width: 900px) and (orientation: portrait) {
+  .draft {
+    --deck: min(90vw, 60dvh);
+    justify-content: flex-start;
+    gap: 16px;
+    padding-top: max(66px, calc(50px + env(safe-area-inset-top)));
+  }
+  .lineup {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .lineup .card {
+    aspect-ratio: 0.87;
+  }
+  .lineup .card[aria-pressed="true"] {
+    transform: translateY(-3px);
+  }
+  .art {
+    background-position-y: 19%;
+  }
+  .caption strong {
+    font-size: 26px;
+  }
+  .caption {
+    gap: 8px;
+  }
+  .panel {
+    width: var(--deck);
+    padding-top: 12px;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 0;
+  }
+  .skills {
+    width: 100%;
+  }
+  .skills section {
+    grid-auto-flow: row;
+    gap: 8px;
+  }
+  .skills article + article {
+    border: 0;
+    padding: 0;
+  }
+  .panel .play {
+    width: 100%;
+  }
+  .bar {
+    gap: 10px;
+  }
+  .bar .modes button, .bar > button:last-child {padding-inline:8px;}
+  .stage[data-seats="5"] .lineup { grid-template-columns:repeat(6,minmax(0,1fr));gap:9px;}
+  .stage[data-seats="5"] .lineup .card {grid-column:span 2; aspect-ratio:.68;}
+  .stage[data-seats="5"] .lineup .card:nth-child(4) {grid-column:2 / span 2;}
+  .stage[data-seats="5"] .caption strong {font-size:clamp(18px,5.2vw,26px)}
+  .stage[data-seats="5"] .faction {font-size:15px}
+  .stage[data-seats="5"] .draft {gap:16px}
+  .draft h1 {
+    font-size: 28px;
+  }
+}
+@media (orientation: landscape) and (max-height: 600px) {
+  .draft {
+    --deck: min(59vw, 136dvh);
+    flex-direction: row;
+    gap: 3vw;
+    padding: 56px max(18px, env(safe-area-inset-right)) 12px
+      max(18px, env(safe-area-inset-left));
+  }
+  .stage::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+    background: linear-gradient(90deg, transparent 45%, rgb(16 10 7 / 76%) 72%);
+  }
+  .bar {
+    gap: 10px;
+    top: 4px;
+  }
+
+  .bar .modes button {padding-inline:9px;}
+  .draft h1 {
+    position: absolute;
+    top: 12px;
+    font-size: 24px;
+    pointer-events: none;
+  }
+  .draft h1::before,
+  .draft h1::after {
+    display: none;
+  }
+  .lineup {
+    gap: 10px;
+  }
+  .lineup .card {
+    aspect-ratio: 0.57;
+  }
+  .lineup .card[aria-pressed="true"] {
+    transform: translateY(-4px);
+  }
+  .caption {
+    gap: 7px;
+    bottom: 10%;
+  }
+  .caption strong {
+    font-size: clamp(17px, 2.45vw, 25px);
+  }
+  .faction {
+    font-size: 16px;
+  }
+  .panel {
+    width: 31vw;
+    height: calc(100dvh - 74px);
+    min-height: 0;
+    flex-direction: column;
+    gap: 8px;
+    padding: 0;
+    border: none;
+  }
+  .skills {
+    width: 100%;
+    min-height: 0;
+    overflow: auto;
+  }
+  .skills section {
+    grid-auto-flow: row;
+    gap: 6px;
+  }
+  .skills article + article {
+    border: 0;
+    padding: 0;
+  }
+  .skills h3 {
+    font-size: 21px;
+  }
+  .skills h3 span,
+  .skills summary {
+    font-size: 13px;
+  }
+  .skills p {
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  .panel .play {
+    font-size: 19px;
+    min-height: 44px;
+    padding: 6px;
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage :is(button, .art) {
+    transition: none;
+  }
+}
+
+@media (max-width: 900px) and (orientation: portrait),
+  (max-height: 600px) and (orientation: landscape) {
+  .skills article {
+    position: relative;
+  }
+  .skills h3 {
+    padding-right: 48px;
+    min-height: 32px;
+  }
+  .skills summary {
+    position: absolute;
+    top: -6px;
+    right: 0;
+    min-height: 44px;
+    padding: 12px 0 10px 5px;
+  }
+  .skills p {
+    margin-top: 0;
+  }
+  .skills details p {
+    margin-top: 6px;
+  }
+}
+@media (max-height: 600px) and (orientation: landscape) {
+  .practice :global(.practice-heading) {
+    padding: 3px 10px;
+  }
+  .practice :global(.practice-heading) small {
+    display: none;
+  }
+  .practice :global(.practice-layout) {
+    padding: 0;
+  }
+  .practice :global(.practice-game-area) {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+/* Each column has its own painted portrait. The four-column strips are
+   shared with the preview battle scene. */
+.card:is([data-hero="5"],[data-hero="6"],[data-hero="16"],[data-hero="19"]) .art {background-image:url("./sgs-art/opponents.webp");}
+.card[data-hero="6"] .art {background-position-x:calc(100% / 3);}
+.card[data-hero="16"] .art {background-position-x:calc(200% / 3);}
+.card[data-hero="19"] .art {background-position-x:100%;}
+.card:is([data-hero="14"],[data-hero="7"],[data-hero="9"],[data-hero="15"],[data-hero="17"]) .art {
+  background-image:url("./sgs-art/five.webp");
+  background-size:500% auto;
+}
+.card:is([data-hero="3"],[data-hero="4"],[data-hero="10"],[data-hero="11"],[data-hero="12"]) .art {
+  background-image:url("../../assets/sgs/wei-shu.webp");
+  background-size:500% auto;
+}
+.card:is([data-hero="13"],[data-hero="18"],[data-hero="20"],[data-hero="21"],[data-hero="23"]) .art {
+  background-image:url("../../assets/sgs/wu-qun.webp");
+  background-size:500% auto;
+}
+.card:is([data-hero="7"],[data-hero="4"],[data-hero="18"]) .art {background-position-x:25%;}
+.card:is([data-hero="9"],[data-hero="10"],[data-hero="20"]) .art {background-position-x:50%;}
+.card:is([data-hero="15"],[data-hero="11"],[data-hero="21"]) .art {background-position-x:75%;}
+.card:is([data-hero="17"],[data-hero="12"],[data-hero="23"]) .art {background-position-x:100%;}
+.faction[data-faction="吴"] {background-color:rgb(27 87 78);}
+
+:global(.original-game)[data-game="sgs"]:has(.stage[data-sgs-draft]) {
+  margin:0;
+  padding:0;
+  background:none;
+  overflow:hidden;
+}
+.stage[data-sgs-draft] {
+  position:relative;
+  inset:auto;
+  flex:1;
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+  container: draft / size;
+  border:1px solid var(--rule);
+  --columns:4;
+  --rows:1;
+  &::before, &::after {position:absolute;}
+  &[data-count="3"] {--columns:3;}
+  &[data-count="5"] {--columns:5;}
+  &[data-count="6"] {--columns:3;--rows:2;}
+  &:is([data-count="7"],[data-count="8"]) {--rows:2;}
+  &:is([data-count="9"],[data-count="10"]) {--columns:5;--rows:2;}
+  & .draft {
+    display:grid;
+    flex:1;
+    min-height:0;
+    padding:0 4cqw 2cqh;
+    grid-template-rows:auto minmax(0,1fr) minmax(108px,21cqh);
+    grid-template-columns:minmax(0,1fr);
+    gap:clamp(12px,2.8cqh,28px);
+    justify-items:center;
+  }
+  & .heading {position:relative;display:flex;align-items:center;flex-direction:column;gap:4px;}
+  & .heading h1 {position:static;font-size:clamp(24px,5cqh,46px);color:var(--silk);}
+  & .heading > span {font-size:clamp(14px,2cqh,18px);color:var(--gold);}
+  & .lineup {
+    display:grid;
+    grid-template:repeat(var(--rows),minmax(0,1fr)) / repeat(var(--columns),minmax(0,1fr));
+    place-items:center;
+    max-width:calc(var(--columns) * (34cqh / var(--rows) + 1cqw));
+    height:100%;
+    min-height:0;
+    width:100%;
+    --space:clamp(12px,1.5cqw,24px);
+    gap:var(--space);
+    container: lineup / size;
+  }
+  & .lineup .card {
+    flex:none;
+    min-width:0;
+    min-height:0;
+    padding:0;
+    width:100%;
+    height:100%;
+    max-height:calc((100cqw / var(--columns) - var(--space)) * 1.94);
+    aspect-ratio:auto;
+    container-type:inline-size;
+  }
+  & .lineup .card[aria-pressed="true"] {transform:translateY(-4px);}
+  & .caption strong {font-size:clamp(15px,17cqw,45px);}
+  & .life {font-size:clamp(8px,8cqw,17px);}
+  & .faction {font-size:clamp(13px,12cqw,27px);}
+  & .panel {
+    height:100%;width:min(100%,1260px);min-height:0;
+    align-items:center;gap:20px;padding-top:12px;
+  }
+  & .skills {position:relative;min-width:0;max-height:100%;overflow:auto;}
+  & .skills section {gap:14px;}
+  & .skills h3 {font-size:clamp(19px,3.2cqh,27px);}
+  & .skills h3 span {font-size:14px;}
+  & .skills p {font-size:clamp(14px,2cqh,18px);line-height:1.45;}
+  & .detail {position:absolute;left:100%;bottom:0;}
+  & .detail :global(.hero-detail-button)::after {content:none;}
+  & .detail :global(.hero-detail-button) {
+    position:static;width:36px;height:36px;min-height:0;margin:0;padding:0;transform:none;
+    color:var(--gold);z-index:3;font-size:19px;opacity:1;background:none;
+  }
+  & .play:disabled {opacity:.6;cursor:default;}
+  & .locked {
+    width:min(92%,900px);height:100%;grid-row:2/4;
+    display:flex;align-items:center;justify-content:center;gap:4cqw;
+    --columns:1;
+  }
+  & .locked .lineup {width:min(38%,34cqh);height:78%;}
+  & .locked .skills {align-self:center;max-width:470px;padding:0;}
+  & .locked .skills section {display:flex;flex-direction:column;}
+  & .locked .skills article {padding:0;border:0;}
+  & .seal {
+    grid-row:2/4;align-self:center;font:700 min(18cqw,22cqh)/1 var(--brush);color:var(--gold);
+    opacity:.72;border:4px double;border-radius:12%;padding:.15em;transform:rotate(-6deg);
+    box-shadow:inset 0 0 42px rgb(142 39 14 / 70%);background:rgb(88 23 9 / 55%);
+  }
+}
+.seats {
+  display:flex;flex:none;align-items:center;justify-content:center;gap:clamp(5px,1.4cqw,18px);
+  padding:clamp(4px,1cqh,12px) 6px;
+}
+.stage .seats :global(.game-avatar) {
+  display:flex;flex-direction:row;align-items:center;gap:5px;
+  width:auto;min-width:0;max-width:140px;min-height:36px;
+  margin:0;padding:3px 9px;border-radius:20px;
+  background:rgb(24 15 10 / 68%);box-shadow:inset 0 0 0 1px var(--rule);
+  color:var(--silk);font:14px var(--reading);opacity:1;
+  &.self {box-shadow:inset 0 0 0 2px var(--gold);color:var(--gold);}
+  &.ally {background:rgb(35 66 71 / 88%);}
+  & b {font-family:var(--brush);color:var(--gold);}
+  & > span:first-child {font-size:18px;}
+  & > span[title] {white-space:nowrap;text-overflow:ellipsis;overflow:hidden;}
+  & small {color:var(--gold);font-weight:bold;}
+}
+@container draft (width < 650px) and (height >= 460px) {
+  .stage[data-sgs-draft] {
+    & .draft {gap:14px;padding:0 4cqw 10px;grid-template-rows:auto 1fr clamp(152px,27cqh,235px);}
+    & .heading h1 {font-size:25px;}
+    & .heading {max-width:calc(100% - 68px);}
+    & .heading > span {text-align:center;}
+    & .heading h1::before, & .heading h1::after {width:1.7em;}
+    & .lineup {--columns:2;--rows:2;--space:12px;}
+    &:is([data-count="5"],[data-count="6"]) .lineup {--columns:3;}
+    &:is([data-count="7"],[data-count="8"],[data-count="9"]) .lineup {--columns:3;--rows:3;}
+    &[data-count="10"] .lineup {--rows:3;}
+    & .lineup {max-width:100%;}
+    & .lineup .card {max-height:100%;}
+    & .panel {flex-direction:column;gap:5px;padding-top:7px;}
+    & .skills {width:100%;padding-right:0;min-height:0;}
+    & .skills section {display:flex;flex-direction:column;gap:8px;}
+    & .skills article {padding:0;border:0;}
+    & .skills h3 {padding-right:0;min-height:26px;}
+    & .skills summary {position:static;padding:4px 0;min-height:28px;}
+    & .panel .play {width:100%;min-height:46px;font-size:20px;padding:6px;}
+    & .locked {flex-direction:column;gap:16px;}
+    & .locked .lineup {width:min(65%,32cqh);height:56%;--columns:1;--rows:1;}
+    & .locked .skills {flex:0 1 auto;}
+    & .seats:has(> :nth-child(5)) :global(.game-avatar) {
+      position:relative;flex-direction:column;gap:1px;padding:3px;min-height:46px;
+      border-radius:9px;width:clamp(31px,10cqw,56px);
+    }
+    & .seats:has(> :nth-child(5)) span[title] {max-width:100%;font-size:12px;}
+    &[data-count="5"] .lineup, &[data-count="7"] .lineup {--columns:6;}
+    &[data-count="10"] .lineup {--columns:8;}
+    &:is([data-count="5"],[data-count="7"],[data-count="10"]) .lineup .card {grid-column:span 2;}
+    &[data-count="5"] .lineup .card:nth-child(4) {grid-column:2/span 2;}
+    &[data-count="7"] .lineup .card:nth-child(7),
+    &[data-count="10"] .lineup .card:nth-child(9) {grid-column:3/span 2;}
+    & .seats:has(> :nth-child(5)) :is(b,small) {position:absolute;right:-3px;top:0;font-size:12px;background:rgb(71 29 10);border-radius:4px;}
+    & .seats:has(> :nth-child(5)) small {top:auto;bottom:0;}
+  }
+}
+@container draft (height < 460px) {
+  .stage[data-sgs-draft] {
+    & .draft {padding:0 2cqw 8px;grid-template: auto 1fr / minmax(0,1fr) minmax(210px,32cqw);gap:10px 2cqw;}
+    & .heading {grid-column:1/-1;flex-direction:row;justify-content:center;gap:14px;}
+    & .heading h1 {font-size:20px;}
+    & .detail {bottom:50%;transform:translateY(50%);}
+    & .panel {flex-direction:column;border:0;gap:5px;padding:0;}
+    & .skills {padding-right:0;min-height:0;width:100%;}
+    & .skills section {display:flex;flex-direction:column;gap:6px;}
+    & .skills article {border:0;padding:0;}
+    & .skills h3 {padding-right:0;min-height:24px;}
+    & .skills summary {position:static;padding:3px 0;min-height:28px;}
+    & .panel .play {width:100%;min-height:42px;font-size:18px;padding:5px;}
+    & .locked, & .seal {grid-row:2;grid-column:1/-1;}
+    & .locked .lineup {width:25%;height:96%;}
+    & .seats {padding:2px 6px;}
+    & .seats :global(.game-avatar) {min-height:30px;font-size:12px;}
+    & .lineup {--space:10px;max-width:100%;}
+    & .caption {bottom:6%;gap:5px;}
+    & .caption strong {font-size:clamp(13px,16cqw,23px);}
+  }
+}

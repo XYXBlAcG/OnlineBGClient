@@ -23,7 +23,7 @@ export const achievementToastDurations: Record<AchievementRarity, number> = {
   legendary: 11000,
   mythic: 14000,
 };
-const appMeta = { name: "OnlineBGClient", symbol: "◎" };
+const appMeta = { name: "桌游伙伴", symbol: "◎" };
 const metaFor = (game: AchievementGame) =>
   game === "app" ? appMeta : gameCatalogue[game];
 const time = (value: number) =>
@@ -94,6 +94,7 @@ export function AchievementToasts({
           <button
             type="button"
             className="achievement-toast"
+            data-game={definition.game}
             data-rarity={definition.rarity}
             aria-label={`${definition.title} · ${definition.description} · ${metaFor(definition.game).name}`}
             key={`${item.achievementId}:${item.lastAt}:${index}`}
@@ -128,6 +129,7 @@ function AchievementCard({
     <button
       type="button"
       className="achievement-card"
+      data-game={definition.game}
       data-rarity={definition.rarity}
       data-unlocked={unlock ? "true" : "false"}
       data-selected={selected ? "true" : "false"}
@@ -347,7 +349,7 @@ export function AchievementGallery({
           const count = all.filter((item) => byAchievement.has(item.id)).length;
           const meta = metaFor(group.kind);
           return (
-            <section className="achievement-shelf" key={group.kind}>
+            <section className="achievement-shelf" data-game={group.kind} key={group.kind}>
               <header>
                 <span className="achievement-game-symbol" aria-hidden="true">
                   {meta.symbol}
@@ -383,6 +385,7 @@ export function AchievementGallery({
       {selectedDefinition && (
         <aside
           className="achievement-detail"
+          data-game={selectedDefinition.game}
           data-rarity={selectedDefinition.rarity}
           ref={detailRef}
         >

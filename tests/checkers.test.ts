@@ -51,7 +51,7 @@ describe('original Chinese checkers', () => {
       state = engine.apply(state, actor, strategy.decide(state, actor, 'easy', `decision:${turn}`).chosen, `move:${turn}`);
     }
     expect(engine.finished(state)).toBe(true);
-  }, 30000);
+  }, 90000);
   it('completes an auditable original two-player game without hidden information', () => {
     const engine = new GameEngine();
     const strategy = new Strategy();

@@ -13,6 +13,13 @@ import { phraseGroups } from "../../domain/phrases";
 import { PhraseMenu } from "../PhraseMenu";
 import type { Preferences } from "../preferences";
 import { Panel, Switch, Select } from "../ui/Controls";
+import {
+  EyeIcon,
+  ImageIcon,
+  QuickPhraseIcon,
+  SendIcon,
+  SlashCommandIcon,
+} from "../ui/icons";
 import { prepareImage, uploadImage, type MediaSession } from "./media";
 import {
   applyChatSuggestion,
@@ -28,6 +35,7 @@ export function ChatComposer({
   session,
   onBannerDisplay,
   onImageQuality,
+  onFocus,
 }: {
   snapshot?: Snapshot;
   preferences: Preferences;
@@ -36,6 +44,7 @@ export function ChatComposer({
   session?: MediaSession;
   onBannerDisplay?: (enabled: boolean) => void;
   onImageQuality?: (quality: ImageQuality) => void;
+  onFocus?: () => void;
 }) {
   const [text, setText] = useState(""),
     [help, setHelp] = useState(false),
@@ -199,6 +208,10 @@ export function ChatComposer({
     });
   };
   const handleComposerKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.nativeEvent?.isComposing || event.keyCode === 229) {
+      if (event.key === "Enter") event.preventDefault();
+      return;
+    }
     if (!suggestionsOpen) return;
     if (event.key === "ArrowDown") {
       event.preventDefault();
@@ -228,7 +241,14 @@ export function ChatComposer({
       <div className="chat-compose-tools">
         <Popover.Root>
           <Popover.Trigger asChild>
-            <button type="button">常用语</button>
+            <button
+              type="button"
+              className="chat-tool-button"
+              aria-label="常用语"
+              title="常用语"
+            >
+              <QuickPhraseIcon />
+            </button>
           </Popover.Trigger>
           <Popover.Portal>
             <Popover.Content
@@ -257,11 +277,32 @@ export function ChatComposer({
           <>
             <button
               type="button"
+              className="chat-tool-button"
+              aria-label="图片"
+              title="图片"
               disabled={phase !== "idle"}
               onClick={() => input.current?.click()}
             >
-              图片
+              <ImageIcon />
             </button>
+            <span className="chat-upload-quality">
+              <Select
+                aria-label="图片清晰度"
+                value={preferences.imageQuality}
+                disabled={phase !== "idle"}
+                onValueChange={(value) => {
+                  onImageQuality?.(value as ImageQuality);
+                  if (original.current)
+                    void choose(original.current, value as ImageQuality);
+                }}
+              >
+                {Object.entries(imageProfiles).map(([key, profile]) => (
+                  <option key={key} value={key}>
+                    {profile.label}
+                  </option>
+                ))}
+              </Select>
+            </span>
             <input
               ref={input}
               type="file"
@@ -276,15 +317,26 @@ export function ChatComposer({
           </>
         )}
         {snapshot && (
-          <button type="button" onClick={() => setHelp(true)}>
-            指令
+          <button
+            type="button"
+            className="chat-tool-button"
+            aria-label="指令"
+            title="指令"
+            onClick={() => setHelp(true)}
+          >
+            <SlashCommandIcon />
           </button>
         )}
         {onBannerDisplay && (
           <Popover.Root>
             <Popover.Trigger asChild>
-              <button type="button" aria-label="聊天显示设置">
-                显示
+              <button
+                type="button"
+                className="chat-tool-button"
+                aria-label="显示设置"
+                title="显示设置"
+              >
+                <EyeIcon />
               </button>
             </Popover.Trigger>
             <Popover.Portal>
@@ -299,27 +351,6 @@ export function ChatComposer({
           </Popover.Root>
         )}
       </div>
-      {session && onImage && (
-        <label className="chat-upload-quality">
-          图片
-          <Select
-            aria-label="图片清晰度"
-            value={preferences.imageQuality}
-            disabled={phase !== "idle"}
-            onValueChange={(value) => {
-              onImageQuality?.(value as ImageQuality);
-              if (original.current)
-                void choose(original.current, value as ImageQuality);
-            }}
-          >
-            {Object.entries(imageProfiles).map(([key, profile]) => (
-              <option key={key} value={key}>
-                {profile.label}
-              </option>
-            ))}
-          </Select>
-        </label>
-      )}
       {((phase !== "idle" && phase !== "send") || prepared) && (
         <div className="chat-upload-preview">
           {preview && <img src={preview} alt="待发送图片" />}
@@ -394,46 +425,68 @@ export function ChatComposer({
           void submit();
         }}
       >
-        <input
-          aria-label="消息"
-          aria-autocomplete="list"
-          aria-expanded={suggestionsOpen}
-          aria-controls={suggestionsOpen ? "chat-suggestions" : undefined}
-          aria-activedescendant={
-            suggestionsOpen ? `chat-suggestion-${activeSuggestion}` : undefined
-          }
-          placeholder="发消息，@ 提及玩家，/ 指令"
-          maxLength={500}
-          value={text}
-          disabled={!!prepared || phase !== "idle"}
-          onChange={(event) => {
-            const value = event.currentTarget.value;
-            setText(value);
-            setCaret(event.currentTarget.selectionStart ?? value.length);
-          }}
-          onClick={(event) =>
-            setCaret(event.currentTarget.selectionStart ?? text.length)
-          }
-          onSelect={(event) =>
-            setCaret(event.currentTarget.selectionStart ?? text.length)
-          }
-          onKeyDown={handleComposerKeyDown}
-          onPaste={(event) => {
-            const file = event.clipboardData.files[0];
-            if (file && session && onImage) {
-              event.preventDefault();
-              void choose(file);
+        <div className="chat-composer-field">
+          <input
+            aria-label="消息"
+            aria-autocomplete="list"
+            aria-expanded={suggestionsOpen}
+            aria-controls={suggestionsOpen ? "chat-suggestions" : undefined}
+            aria-activedescendant={
+              suggestionsOpen ? `chat-suggestion-${activeSuggestion}` : undefined
             }
-          }}
-        />
-        <button
-          type="submit"
-          disabled={phase !== "idle" || (!prepared && !text.trim())}
-        >
-          {phase === "send" ? "发送中…" : "发送"}
-        </button>
+            placeholder="发消息，@ 提及玩家，/ 指令"
+            maxLength={500}
+            onFocus={onFocus}
+            value={text}
+            disabled={!!prepared || phase !== "idle"}
+            onChange={(event) => {
+              const value = event.currentTarget.value;
+              setText(value);
+              setCaret(event.currentTarget.selectionStart ?? value.length);
+            }}
+            onClick={(event) =>
+              setCaret(event.currentTarget.selectionStart ?? text.length)
+            }
+            onSelect={(event) =>
+              setCaret(event.currentTarget.selectionStart ?? text.length)
+            }
+            onKeyDown={handleComposerKeyDown}
+            onPaste={(event) => {
+              const file = event.clipboardData.files[0];
+              if (file && session && onImage) {
+                event.preventDefault();
+                void choose(file);
+              }
+            }}
+          />
+          <button
+            type="submit"
+            aria-label={
+              phase === "send"
+                ? "发送中…"
+                : phase === "upload"
+                  ? "上传中…"
+                  : "发送"
+            }
+            title={
+              phase === "send"
+                ? "发送中…"
+                : phase === "upload"
+                  ? "上传中…"
+                  : "发送"
+            }
+            data-busy={phase === "send" || phase === "upload" ? "true" : undefined}
+            disabled={phase !== "idle" || (!prepared && !text.trim())}
+          >
+            {phase === "send" || phase === "upload" ? (
+              <span className="chat-send-spinner" aria-hidden="true" />
+            ) : (
+              <SendIcon size={16} />
+            )}
+          </button>
+        </div>
       </form>
-      <Panel open={help} onOpenChange={setHelp} title="聊天指令">
+      <Panel open={help} onOpenChange={setHelp} title="聊天指令" className="chat-command-panel">
         <div className="chat-command-help">
           {bannerCommands.map((item) => (
             <button

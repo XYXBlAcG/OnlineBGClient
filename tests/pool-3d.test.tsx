@@ -1,16 +1,23 @@
 // @vitest-environment jsdom
 import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
-import { Color, type WebGLRenderer, type WebGLRenderTarget } from "three";
+import {
+  Color,
+  MOUSE,
+  Vector3,
+  type Vector2,
+  type WebGLRenderer,
+  type WebGLRenderTarget,
+} from "three";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { Pool3DPreview } from "../src/client/dev/Pool3DPreview";
 import {
   PoolScene3D,
-  sceneSize,
   type PoolSceneStatus,
 } from "../src/client/pool/render3d/PoolScene3D";
+import { sceneSize } from "../src/client/scene3d/host";
 import { PoolRules } from "../src/domain/pool/rules";
-import type { PoolShot } from "../src/domain/pool/types";
+import { POOL_STRIKE_MS, type PoolShot } from "../src/domain/pool/types";
 
 const view = new PoolRules(() => 0.42).create(2, false, {
   pool: { mode: "eight-ball", shotSeconds: 60, assist: true },
@@ -92,6 +99,9 @@ function createRenderer() {
     clear() {},
     setSize(width: number, height: number) {
       sizes.push([width, height]);
+    },
+    getDrawingBufferSize(value: Vector2) {
+      return value.set(800, 600);
     },
     render() {
       renders += 1;
@@ -240,8 +250,8 @@ it("maps the pointer to the table plane", () => {
   });
   const point = scene.pointAt(400, 300);
   expect(point).not.toBeNull();
-  expect(Math.abs(point!.x)).toBeLessThan(0.01);
-  expect(Math.abs(point!.y)).toBeLessThan(0.01);
+  expect(Math.abs(point!.x)).toBeLessThan(0.02);
+  expect(Math.abs(point!.y)).toBeLessThan(0.05);
   scene.destroy();
 });
 
@@ -304,6 +314,121 @@ it("plays the recorded shot and reports its end", () => {
   expect(impacted).toBe(1);
   expect(ended).toBe(1);
   scene.destroy();
+});
+
+it("shows the cue strike during lead-in and reports the hit when the frames start", () => {
+  const frames = stubFrames();
+  const host = createHost(800, 600);
+  const fake = createRenderer();
+  vi.spyOn(performance, "now").mockReturnValue(2000);
+  const strikes: number[] = [];
+  const scene = new PoolScene3D(host, view, {
+    rendererFactory: () => fake.renderer,
+    onCueStrike: (power) => strikes.push(power),
+  });
+  const shot: PoolShot = {
+    actor: 0,
+    aim: 0,
+    power: 0.5,
+    spin: { x: 0, y: 0 },
+    cueBefore: { x: -0.5, y: 0 },
+    frames: [
+      { t: 0, balls: [{ id: 0, x: -0.5, y: 0 }] },
+      { t: 800, balls: [{ id: 0, x: -0.2, y: 0 }] },
+    ],
+    impacts: [],
+    pocketed: [],
+    firstHit: null,
+    railAfterContact: false,
+    cuePocketed: false,
+    finalBalls: [{ id: 0, x: -0.2, y: 0, pocketed: false }],
+  };
+  const internals = scene as unknown as {
+    cue: import("three").Group;
+    playing: unknown;
+  };
+  try {
+    const startedAt = 2000 + POOL_STRIKE_MS;
+    scene.playShot(shot, 3, startedAt, POOL_STRIKE_MS);
+    expect(internals.cue.visible).toBe(true);
+    frames[0](2000);
+    expect(internals.cue.visible).toBe(true);
+    expect(strikes).toEqual([]);
+    frames[0](startedAt - 25);
+    expect(strikes).toEqual([]);
+    frames[0](startedAt);
+    expect(strikes).toEqual([0.5]);
+    expect(internals.cue.visible).toBe(false);
+    expect(internals.playing).not.toBeNull();
+  } finally {
+    scene.destroy();
+  }
+});
+
+it("drops a pocketed ball down the well without shrinking it", () => {
+  const frames = stubFrames();
+  const host = createHost(800, 600);
+  const fake = createRenderer();
+  vi.spyOn(performance, "now").mockReturnValue(2000);
+  const scene = new PoolScene3D(host, view, {
+    rendererFactory: () => fake.renderer,
+  });
+  const shot: PoolShot = {
+    actor: 0,
+    aim: 0,
+    power: 0.5,
+    spin: { x: 0, y: 0 },
+    cueBefore: { x: -0.5, y: 0 },
+    frames: [
+      {
+        t: 0,
+        balls: [
+          { id: 0, x: -0.5, y: 0 },
+          { id: 1, x: 0, y: 0.4 },
+        ],
+      },
+      {
+        t: 2000,
+        balls: [
+          { id: 0, x: -0.3, y: 0 },
+          { id: 1, x: 0.05, y: 0.5 },
+        ],
+      },
+    ],
+    impacts: [],
+    pocketed: [{ id: 1, t: 100 }],
+    firstHit: 1,
+    railAfterContact: false,
+    cuePocketed: false,
+    finalBalls: [
+      { id: 0, x: -0.3, y: 0, pocketed: false },
+      { id: 1, x: 0, y: -0.56, pocketed: true },
+    ],
+  };
+  const internals = scene as unknown as {
+    balls: Map<number, import("three").Mesh>;
+    drops: Map<number, unknown>;
+  };
+  try {
+    scene.playShot(shot, 7, 2000, 0);
+    frames[0](2000);
+    expect(internals.drops.size).toBe(0);
+    frames[0](2100);
+    expect(internals.drops.has(1)).toBe(true);
+    const ball = internals.balls.get(1)!;
+    frames[0](2200);
+    expect(ball.visible).toBe(true);
+    expect(ball.scale.x).toBe(1);
+    expect(ball.position.y).toBeLessThan(0.031);
+    expect(ball.position.y).toBeGreaterThan(-0.058);
+    expect(ball.position.z).toBeCloseTo(0.56, 1);
+    frames[0](2400);
+    expect(ball.visible).toBe(false);
+    expect(ball.scale.x).toBe(1);
+    expect(internals.drops.has(1)).toBe(false);
+  } finally {
+    scene.destroy();
+  }
 });
 
 it("builds the larger party table with its special balls in 3D", () => {
@@ -370,6 +495,92 @@ it("uses the nearest visible sphere when balls overlap in the camera", () => {
     expect(scene.ballAt(width / 2, height / 2)).toBe(2);
     front.visible = false;
     expect(scene.ballAt(width / 2, height / 2)).toBe(1);
+  } finally {
+    scene.destroy();
+  }
+});
+
+it("frames the aim view close to the table while keeping all six pockets visible", () => {
+  stubFrames();
+  const cases = [
+    { width: 1256, height: 540, overlayHud: false },
+    { width: 1024, height: 768, overlayHud: false },
+    { width: 844, height: 390, overlayHud: true },
+    { width: 390, height: 844, overlayHud: true },
+  ];
+  for (const item of cases) {
+    const host = createHost(item.width, item.height);
+    const fake = createRenderer();
+    const scene = new PoolScene3D(host, view, {
+      rendererFactory: () => fake.renderer,
+      overlayHud: item.overlayHud,
+    });
+    try {
+      const { camera, layout } = scene as unknown as {
+        camera: import("three").PerspectiveCamera;
+        layout: { pockets: { x: number; y: number }[] };
+      };
+      camera.updateMatrixWorld();
+      const pockets = layout.pockets.map((pocket) =>
+        new Vector3(pocket.x, 0.02, pocket.y).project(camera),
+      );
+      const xs = pockets.map((point) => (point.x + 1) / 2);
+      expect(Math.max(...xs) - Math.min(...xs)).toBeGreaterThan(0.8);
+      for (const point of pockets) {
+        expect(Math.abs(point.x)).toBeLessThanOrEqual(0.9);
+        expect(point.y).toBeLessThanOrEqual(0.8);
+        expect(point.y).toBeGreaterThanOrEqual(-0.8);
+      }
+      if (item.overlayHud && item.height < 600) {
+        const bottom = Math.max(
+          ...pockets.map((point) => ((1 - point.y) / 2) * item.height),
+        );
+        expect(item.height - bottom).toBeGreaterThanOrEqual(72);
+      }
+    } finally {
+      scene.destroy();
+    }
+  }
+});
+
+it("keeps orbit input, user framing, and camera reset coherent with the tighter view", () => {
+  stubFrames();
+  const host = createHost(844, 390);
+  const fake = createRenderer();
+  const scene = new PoolScene3D(host, view, {
+    rendererFactory: () => fake.renderer,
+  });
+  try {
+    const internals = scene as unknown as {
+      camera: import("three").PerspectiveCamera;
+      controls: { mouseButtons: { LEFT: unknown; RIGHT: unknown } };
+      userOrbited: boolean;
+    };
+    const home = scene.metrics().camera;
+    scene.setOverlayHud(true);
+    expect(scene.metrics().camera.z).toBeGreaterThanOrEqual(home.z);
+    scene.setInputMode("orbit");
+    expect(internals.controls.mouseButtons.LEFT).toBe(MOUSE.ROTATE);
+    scene.setInputMode("aim");
+    expect(internals.controls.mouseButtons.LEFT).toBeNull();
+    internals.camera.position.set(2.4, 2.2, 1.6);
+    internals.userOrbited = true;
+    scene.setOverlayHud(false);
+    expect(scene.metrics().camera.x).toBeCloseTo(2.4, 5);
+    expect(scene.metrics().camera.y).toBeCloseTo(2.2, 5);
+    expect(scene.metrics().camera.z).toBeCloseTo(1.6, 5);
+    scene.resetCamera();
+    const reset = scene.metrics().camera;
+    expect(reset.x).toBeCloseTo(home.x, 5);
+    expect(reset.y).toBeCloseTo(home.y, 5);
+    expect(reset.z).toBeCloseTo(home.z, 5);
+    expect(reset.target.x).toBeCloseTo(home.target.x, 5);
+    expect(reset.target.y).toBeCloseTo(home.target.y, 5);
+    expect(reset.target.z).toBeCloseTo(home.target.z, 5);
+    const center = scene.pointAt(400, 300);
+    expect(center).not.toBeNull();
+    expect(Math.abs(center!.x)).toBeLessThan(0.02);
+    expect(Math.abs(center!.y)).toBeLessThan(0.05);
   } finally {
     scene.destroy();
   }

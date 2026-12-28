@@ -1,11 +1,29 @@
-import { useState } from "react";
+import { playerCount } from "./player-count";
+import { useEffect, useRef, useState } from "react";
 import {
   libraryCatalogue,
   libraryEntries,
   type LibraryEntry,
 } from "./library-entries";
-import { GameCover } from "./GameCover";
+import { LibraryArt } from "./LibraryArt";
 import { SearchField } from "../ui/Controls";
+import { useLayoutEffectSafe } from "../use-layout-effect";
+import { usePresentation } from "../motion";
+
+const aliases: Partial<Record<LibraryEntry, string>> = {
+  ddz: "ddz doudizhu",
+  scmj: "mj majiang 四川麻将 川麻",
+  sgs: "sgs sanguosha",
+  fxq: "fxq feixingqi",
+  tq: "tq tiaoqi",
+  pool: "taiqiu 桌球",
+  drawguess: "nhwc 画画 猜词",
+  expedition: "mtyz",
+  arcade: "多游 dyxyz",
+  miner: "黄金矿工 hjkg hjkm",
+  golf: "高尔夫",
+  graphwar: "函数战争",
+};
 export function GameLibrary({
   selected,
   favorites,
@@ -13,6 +31,7 @@ export function GameLibrary({
   onSelect,
   onFavorite,
   disabled = false,
+  animate = true,
 }: {
   selected: LibraryEntry;
   favorites: readonly string[];
@@ -20,19 +39,90 @@ export function GameLibrary({
   onSelect: (kind: LibraryEntry) => void;
   onFavorite: (kind: LibraryEntry) => void;
   disabled?: boolean;
+  animate?: boolean;
 }) {
   const [query, setQuery] = useState(""),
     [category, setCategory] = useState("全部");
+  const library = useRef<HTMLElement>(null);
+  const motion = usePresentation().ui && animate;
+  const term = query.trim().toLowerCase();
+  const picker = useRef<HTMLDivElement>(null);
+  const [outside, setOutside] = useState(false);
+  const previousCategory = useRef(category);
+  useLayoutEffectSafe(() => {
+    const changed = previousCategory.current !== category;
+    previousCategory.current = category;
+    if (!changed || !motion || !picker.current?.animate) return;
+    const animation = picker.current.animate(
+      [
+        { opacity: 0.72, translate: "0 4px" },
+        { opacity: 1, translate: "0 0" },
+      ],
+      { duration: 170, easing: "cubic-bezier(.2,.7,.2,1)" },
+    );
+    return () => animation.cancel();
+  }, [category, motion]);
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const focusSearch = (event: KeyboardEvent) => {
+      if (
+        event.key !== "/" ||
+        event.isComposing ||
+        event.ctrlKey ||
+        event.altKey ||
+        event.metaKey ||
+        event.defaultPrevented ||
+        disabled
+      )
+        return;
+      if (
+        event.target instanceof Element &&
+        event.target.closest(
+          "input, textarea, select, [contenteditable], [role=dialog], [role=menu]",
+        )
+      )
+        return;
+      const field =
+        library.current?.querySelector<HTMLInputElement>("input[type=search]");
+      if (
+        !field ||
+        field.closest('[inert], [aria-hidden="true"]') ||
+        document.querySelector("[role=dialog]")
+      )
+        return;
+      event.preventDefault();
+      field.focus();
+      field.select();
+    };
+    document.addEventListener("keydown", focusSearch);
+    return () => document.removeEventListener("keydown", focusSearch);
+  }, [disabled]);
   const kinds = libraryEntries.filter(
     (kind) =>
       (category === "全部" ||
         libraryCatalogue[kind].category === category ||
         (category === "收藏" && favorites.includes(kind)) ||
         (category === "常玩" && recent.includes(kind))) &&
-      libraryCatalogue[kind].name
-        .toLowerCase()
-        .includes(query.trim().toLowerCase()),
+      (libraryCatalogue[kind].name.toLowerCase().includes(term) ||
+        [kind, ...(aliases[kind]?.split(" ") ?? [])].some((alias) =>
+          alias.startsWith(term),
+        )),
   );
+  const shown = kinds.includes(selected);
+  useEffect(() => {
+    const card = picker.current?.querySelector(
+      ".game-card-main[aria-pressed=true]",
+    );
+    if (!card || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry) setOutside(entry.intersectionRatio < 0.65);
+      },
+      { threshold: [0, 0.65, 1] },
+    );
+    observer.observe(card);
+    return () => observer.disconnect();
+  }, [shown, selected]);
   kinds.sort((a, b) => {
     const ai = recent.indexOf(a),
       bi = recent.indexOf(b);
@@ -42,16 +132,55 @@ export function GameLibrary({
     return ai - bi;
   });
   return (
-    <section className="game-library" aria-disabled={disabled}>
+    <section ref={library} className="game-library" aria-disabled={disabled}>
       <div className="library-heading">
-        <div>
-          <h1>今天玩什么？</h1>
-        </div>
+        <h1>今天玩什么？</h1>
+        {!disabled && (!shown || outside) && (
+          <button
+            className="library-return"
+            aria-label={`定位${libraryCatalogue[selected].name}`}
+            title={`定位${libraryCatalogue[selected].name}`}
+            onClick={() => {
+              setCategory("全部");
+              setQuery("");
+              requestAnimationFrame(() => {
+                const card = picker.current?.querySelector<HTMLButtonElement>(
+                  ".game-card-main[aria-pressed=true]",
+                );
+                card?.focus({ preventScroll: true });
+                card?.scrollIntoView({
+                  block: "center",
+                  behavior: motion ? "smooth" : "instant",
+                });
+              });
+            }}
+          >
+            定位<span>{libraryCatalogue[selected].name}</span>
+          </button>
+        )}
         <SearchField
           label="搜索游戏"
           type="search"
           aria-label="搜索游戏"
           value={query}
+          onClear={() => setQuery("")}
+          title="按 / 搜索，回车选择，Esc 清空"
+          aria-keyshortcuts="/"
+          onKeyDown={(event) => {
+            if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+            if (event.key === "Escape" && query) {
+              event.preventDefault();
+              event.stopPropagation();
+              setQuery("");
+            }
+            if (event.key === "Enter" && term && kinds[0] && !disabled) {
+              event.preventDefault();
+              onSelect(kinds[0]);
+              picker.current
+                ?.querySelector<HTMLButtonElement>(".game-card-main")
+                ?.focus();
+            }
+          }}
           onChange={(event) => setQuery(event.target.value)}
         />
       </div>
@@ -74,7 +203,56 @@ export function GameLibrary({
           </button>
         ))}
       </nav>
-      <div className="game-picker">
+      <div
+        ref={picker}
+        className="game-picker"
+        onKeyDown={(event) => {
+          if (
+            disabled ||
+            event.altKey ||
+            event.metaKey ||
+            event.ctrlKey ||
+            event.nativeEvent.isComposing
+          )
+            return;
+          if (event.key === "Escape" && query) {
+            event.preventDefault();
+            setQuery("");
+            library.current?.querySelector("input")?.focus();
+            return;
+          }
+          if (
+            !(event.target instanceof HTMLButtonElement) ||
+            !event.target.matches(".game-card-main")
+          )
+            return;
+          if (
+            !["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(
+              event.key,
+            )
+          )
+            return;
+          const cards = Array.from(
+            event.currentTarget.querySelectorAll<HTMLButtonElement>(
+              ".game-card-main",
+            ),
+          );
+          const index = cards.indexOf(event.target);
+          const columns = getComputedStyle(
+            event.currentTarget,
+          ).gridTemplateColumns.split(" ").length;
+          const step =
+            event.key === "ArrowUp"
+              ? -columns
+              : event.key === "ArrowDown"
+                ? columns
+                : event.key === "ArrowLeft"
+                  ? -1
+                  : 1;
+          event.preventDefault();
+          cards[index + step]?.focus();
+        }}
+      >
         {kinds.map((kind) => (
           <article
             key={kind}
@@ -87,12 +265,14 @@ export function GameLibrary({
               disabled={disabled}
               onClick={() => onSelect(kind)}
             >
-              <GameCover kind={kind} />
+              <LibraryArt kind={kind} />
               <span className="club-card-copy">
                 <strong>{libraryCatalogue[kind].name}</strong>
                 <small>
-                  {libraryCatalogue[kind].minPlayers}–
-                  {libraryCatalogue[kind].maxPlayers} 人
+                  {playerCount(
+                    libraryCatalogue[kind].minPlayers,
+                    libraryCatalogue[kind].maxPlayers,
+                  )}
                 </small>
               </span>
             </button>
@@ -102,14 +282,33 @@ export function GameLibrary({
               aria-pressed={favorites.includes(kind)}
               onClick={() => onFavorite(kind)}
             >
-              {favorites.includes(kind) ? "★" : "☆"}
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                width="18"
+                height="18"
+              >
+                <path
+                  d="m12 2.7 3 6.15 6.82.99-4.93 4.8 1.17 6.78-6.06-3.2-6.06 3.2 1.17-6.78-4.93-4.8L9 8.85Z"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinejoin="round"
+                  fill={favorites.includes(kind) ? "currentColor" : "none"}
+                />
+              </svg>
             </button>
           </article>
         ))}
       </div>
       {!kinds.length && (
         <div className="club-empty" role="status">
-          <strong>没有找到游戏</strong>
+          <strong>
+            {!query.trim() && category === "收藏"
+              ? "还没有收藏游戏"
+              : !query.trim() && category === "常玩"
+                ? "还没有玩过游戏"
+                : "没有找到游戏"}
+          </strong>
           <button
             onClick={() => {
               setQuery("");

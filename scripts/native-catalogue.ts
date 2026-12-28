@@ -22,18 +22,30 @@ import {
   dominionModeChoices,
   flightModeChoices,
   drawModeChoices,
+  drawTimeChoices,
+  drawWordSourceChoices,
+  golfDifficultyChoices,
   mahjongDrawChoices,
   poolModeChoices,
   poolTimeChoices,
 } from "../src/domain/setup-choices";
+import { minerModes } from "../src/domain/miner/content";
 import type { RoomConfig } from "../src/domain/protocol";
 
 type OptionGroup =
-  "mahjong" | "pool" | "flight" | "checkers" | "expedition" | "dominion" | "drawguess";
+  | "mahjong"
+  | "pool"
+  | "flight"
+  | "checkers"
+  | "expedition"
+  | "dominion"
+  | "drawguess"
+  | "golf"
+  | "miner";
 type SetupField = {
   [G in OptionGroup]: {
     group: G;
-    key: keyof RoomConfig[G] & string;
+    key: keyof NonNullable<RoomConfig[G]> & string;
     title: string;
     format: "string" | "number" | "boolean" | "strings";
     choices: readonly { value: string; label: string; detail?: string }[];
@@ -42,7 +54,47 @@ type SetupField = {
   };
 }[OptionGroup];
 const fields: Partial<Record<GameKind, SetupField[]>> = {
-  drawguess: [{ group: "drawguess", key: "mode", title: "你画我猜玩法", format: "string", choices: drawModeChoices }],
+  drawguess: [
+    { group: "drawguess", key: "mode", title: "你画我猜玩法", format: "string", choices: drawModeChoices },
+    {
+      group: "drawguess",
+      key: "drawingSeconds",
+      title: "绘图用时",
+      format: "number",
+      choices: drawTimeChoices,
+      visibleWhen: { key: "mode", value: "classic" },
+    },
+    {
+      group: "drawguess",
+      key: "wordSource",
+      title: "题词来源",
+      format: "string",
+      choices: drawWordSourceChoices,
+      visibleWhen: { key: "mode", value: "classic" },
+    },
+  ],
+  golf: [
+    {
+      group: "golf",
+      key: "difficulty",
+      title: "球场难度",
+      format: "string",
+      choices: golfDifficultyChoices,
+    },
+  ],
+  miner: [
+    {
+      group: "miner",
+      key: "mode",
+      title: "黄金矿脉玩法",
+      format: "string",
+      choices: Object.entries(minerModes).map(([value, mode]) => ({
+        value,
+        label: mode.name,
+        detail: mode.description,
+      })),
+    },
+  ],
   scmj: [
     {
       group: "mahjong",
@@ -185,7 +237,7 @@ export const nativeCatalogue = gameKinds.map((id) => {
   const gameFields = fields[id] ?? [];
   const groups = [...new Set(gameFields.map((field) => field.group))];
   const defaults = Object.fromEntries(
-    groups.map((group) => [group, config[group]]),
+    groups.map((group) => [group, config[group] ?? {}]),
   );
   if (id === "dominion")
     defaults.dominion = { ...config.dominion, kingdom: [...firstKingdom] };

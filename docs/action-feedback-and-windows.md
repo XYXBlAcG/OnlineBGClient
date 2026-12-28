@@ -10,7 +10,7 @@ macOS 审核应用与打开方式见 [审核与提交](review-and-submit.md#本�
 | 场景入场与取消                       | [共享过渡](../src/client/scene-transition.ts)、[场景外壳](../src/client/SceneSurface.tsx)                                                    |
 | 大厅切换与组队选项         | [大厅](../src/client/Lobby.tsx)、[面板过渡](../src/client/SceneSurface.tsx)                                                    |
 | 高级联机参数                         | [偏好](../src/client/preferences.ts)、[设置](../src/client/Settings.tsx)                                                                     |
-| 独立回合状态行                       | [应用](../src/main.tsx)、[状态样式](../src/client/ui/social-experience.css)、[专注](../src/client/ui/focus.css)                              |
+| 牌桌状态芯片与房间头部               | [状态芯片](../src/client/TableChrome.tsx)、[房间头部](../src/client/RoomToolbar.tsx)、[专注](../src/client/ui/focus.css)                      |
 | 隐藏创建、就绪校验、窗口复用和超时   | [原生窗口](../src-tauri/src/windows.rs)、[就绪通知](../src/client/native/windows.ts)、[内容生命周期](../src/client/native/AuxiliaryRoot.tsx) |
 | 记录读取完成                         | [记录窗口](../src/client/Records.tsx)                                                                                                        |
 | 回归入口                             | [操作测试](../tests/room-operation.test.ts)、[就绪测试](../tests/window-ready.test.tsx)、[大厅测试](../tests/room-input.test.tsx)            |
@@ -19,7 +19,7 @@ macOS 审核应用与打开方式见 [审核与提交](review-and-submit.md#本�
 
 1. 本地和公网分别创建房间，观察按钮的进行中反馈与房间入场。连续点击只提交一次；失败或取消后可以重试。公网准备耗时较长时，取消后不再进入迟到的房间。
 2. 开始对局、再来一局和原生菜单开始操作，检查等待反馈与牌桌入场；关闭界面动画后仍立即执行命令。对局中出牌和 AI 状态更新不重播整页动画。
-3. 检查地图、玩家信息与手牌顶部均不被“轮到你了”覆盖。轮到他人时状态行保持紧凑，不反复挤动棋盘；专注、手机横屏和竖屏同样检查。
+3. 检查地图、玩家信息与手牌顶部均不被“轮到你了”覆盖。轮到他人时状态芯片保持紧凑，不反复挤动棋盘；专注、手机横屏和竖屏同样检查，房间头部只有一行且不换行。
 4. 大厅没有“更多设置”。组队游戏直接显示组队选项；在设置 → 联机修改入口方式或自定义服务地址，重新创建房间确认生效。当前房间不随输入设置切换服务。
 5. 在加入／创建与本地／跨网络之间连续切换，检查游戏库、昵称、头像和配置保留，页签与实际内容一致，没有额外横向溢出。开启「设置 → 外观 → 大厅切换动画」后，连续切换游戏时右侧立即显示最新选项，并短暂淡入。检查快速点选时没有过时的表单。
 6. 大厅右上角「继续对局」按钮打开右侧抽屉；默认不展开。检查秘塔远征存档、公网房间、本地对局和最近联机房间的恢复与放弃；没有存档时显示空状态。

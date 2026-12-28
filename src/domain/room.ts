@@ -10,6 +10,7 @@ import { ArcadeSession, type ArcadeArchive } from "./arcade/session";
 import { upgradeDrawRecord } from "./drawguess/legacy";
 import { drawModeOf, isFayuState } from "./drawguess/state";
 import { AiTempo } from "./ai-tempo";
+import { minerAiCandidates } from "./miner/strategy";
 import {
   arcadeOutcome,
   arcadeScenario,
@@ -691,6 +692,12 @@ export class Room {
         online: member.online,
       });
     }
+    // Scores belong to the original lineup, not the next occupant of a seat.
+    if (
+      this.series?.kind !== next.kind ||
+      seats.length !== this.seats.length ||
+      seats.some((seat, index) => seat.id !== this.seats[index].id)
+    ) this.series = null;
     this.seats.splice(0, this.seats.length, ...seats);
     this.bannerPolicy = {
       ...this.bannerPolicy,
@@ -1225,7 +1232,7 @@ export class Room {
     return { id, from, target, kind, time: now, ...(units ? { units } : {}) };
   }
 
-  aiRequest(): {
+  aiRequest({ checkMinerAim = true } = {}): {
     tradeEnabled: boolean;
     observation: GameState;
     actor: number;
@@ -1252,12 +1259,16 @@ export class Room {
         !(["scmj", "expedition"].includes(this.config.kind) && seat.autoplay)
       )
         continue;
-      if (
-        this.state.kind === "miner" &&
-        (!this.engine.candidates(this.state, actor).length ||
-          this.aiReadyAt(actor) > Date.now())
-      )
-        continue;
+      const difficulty = seat.difficulty ?? "normal";
+      if (this.state.kind === "miner") {
+        if (this.aiReadyAt(actor) > Date.now()) continue;
+        const legal = this.engine.candidates(this.state, actor);
+        // An in-flight shot was aimed on its own snapshot before the hook swung on.
+        const candidates = checkMinerAim
+          ? minerAiCandidates(this.state, actor, difficulty, legal)
+          : legal;
+        if (!candidates.length) continue;
+      }
       const observation = this.engine.project(this.state, actor);
       const driver = seat.driver ?? "search";
       return {
@@ -1266,7 +1277,7 @@ export class Room {
         choices: driver === "llm" && supportsLlmDecisions(this.config.kind),
         observation,
         actor,
-        difficulty: seat.difficulty ?? "normal",
+        difficulty,
         driver,
         seed: `decision:${this.id}:${this.version}:${actor}`,
         version: this.version,
@@ -1839,6 +1850,7 @@ export class Room {
       this.party.sync(this.partyContext());
       return;
     }
+    this.series = null;
     this.seats[actor] = {
       name: "",
       difficulty: null,
@@ -1876,6 +1888,7 @@ export class Room {
             online: true,
             ready: true,
           };
+    if (seat.difficulty && config.type === "human") this.series = null;
     if (wasBalance && config.type === "ai")
       balanceBySeat.set(this.seats[index], true);
     this.config.humans = this.seats.filter((seat) => !seat.difficulty).length;

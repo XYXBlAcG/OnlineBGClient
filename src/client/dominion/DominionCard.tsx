@@ -24,6 +24,13 @@ export function DominionCard({
     victory: "胜利",
     curse: "诅咒",
   }[info.type];
+  const effects = [
+    { key: "cards", label: "加牌", value: info.cards ?? 0 },
+    { key: "actions", label: "行动", value: info.actions ?? 0 },
+    { key: "buys", label: "购买", value: info.buys ?? 0 },
+    { key: "coins", label: "金币", value: info.coins ?? info.value ?? 0 },
+  ];
+  const extraEffect = Boolean(info.effect) && !info.attack && !info.reaction;
   return (
     <DetailSurface
       title={info.name}
@@ -37,6 +44,7 @@ export function DominionCard({
             {type}
             {info.attack ? " · 攻击" : ""}
             {info.reaction ? " · 反应" : ""}
+            {info.points !== undefined ? ` · 分值 ${info.points}` : ""}
           </p>
           <p>{info.text}</p>
         </>
@@ -56,6 +64,7 @@ export function DominionCard({
             disabled={disabled || !onClick}
             onClick={onClick}
             aria-label={label ?? info.name}
+            title={info.text}
           >
             <span className="dominion-card-heading">
               <b>{info.name}</b>
@@ -64,11 +73,32 @@ export function DominionCard({
             <span className="dominion-card-symbol" aria-hidden="true">
               {info.symbol}
             </span>
-            {!small && <span className="dominion-card-text">{info.text}</span>}
+            {!small && (
+              <span className="dominion-card-effects">
+                {effects.map((effect) => (
+                  <span
+                    key={effect.key}
+                    className={`dominion-card-effect${effect.value > 0 ? "" : " is-zero"}`}
+                    data-effect={effect.key}
+                  >
+                    <span className="dominion-card-effect-label">
+                      {effect.label}
+                    </span>{" "}
+                    <b className="dominion-card-effect-value">
+                      {effect.value > 0 ? `+${effect.value}` : effect.value}
+                    </b>
+                  </span>
+                ))}
+              </span>
+            )}
             <span className="dominion-card-footer">
-              {type}
-              {info.attack ? " · 攻击" : ""}
-              {info.reaction ? " · 反应" : ""}
+              <span className="dominion-card-kind">
+                {type}
+                {info.attack ? " · 攻击" : ""}
+                {info.reaction ? " · 反应" : ""}
+                {info.points !== undefined ? ` · 分值 ${info.points}` : ""}
+                {extraEffect ? " · 另有效果" : ""}
+              </span>
               {count !== undefined && (
                 <strong aria-label={`剩余 ${count} 张`}>×{count}</strong>
               )}

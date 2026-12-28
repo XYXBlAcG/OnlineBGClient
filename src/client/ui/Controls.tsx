@@ -32,10 +32,50 @@ export function Stepper({
   const clamp = (next: number) =>
     Math.min(max, Math.max(min, Number.isFinite(next) ? next : value));
   useEffect(() => setDraft(String(value)), [value]);
+  const repeat = useRef<number>();
+  const repeated = useRef(false);
+  const latest = useRef({ value, min, max, disabled, onValueChange });
+  latest.current = { value, min, max, disabled, onValueChange };
+  const stop = () => {
+    window.clearTimeout(repeat.current);
+    repeat.current = undefined;
+  };
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.addEventListener) return;
+    window.addEventListener("blur", stop);
+    return () => {
+      stop();
+      window.removeEventListener("blur", stop);
+    };
+  }, []);
+  const stepButton = (by: number) => ({
+    onPointerDown(event: React.PointerEvent<HTMLButtonElement>) {
+      if (event.button !== 0 || !event.isPrimary) return;
+      stop();
+      repeated.current = false;
+      const button = event.currentTarget;
+      const tick = () => {
+        const current = latest.current;
+        const next = current.value + by;
+        if (!button.matches(":active") || current.disabled || next < current.min || next > current.max) return;
+        repeated.current = true;
+        current.onValueChange(next);
+        repeat.current = window.setTimeout(tick, 115);
+      };
+      repeat.current = window.setTimeout(tick, 380);
+    },
+    onPointerUp: stop,
+    onPointerCancel: stop,
+    onPointerLeave: stop,
+    onClick(event: React.MouseEvent<HTMLButtonElement>) {
+      if (!repeated.current || !event.detail) onValueChange(clamp(value + by));
+      repeated.current = false;
+    },
+  });
   const commit = (raw: string) => {
-    const parsed = Number.parseInt(raw, 10);
+    const parsed = /^\d+$/.test(raw.trim()) ? Number(raw) : value;
     const next = clamp(parsed);
-    onValueChange(next);
+    if (next !== value) onValueChange(next);
     setDraft(String(next));
   };
   return (
@@ -44,27 +84,36 @@ export function Stepper({
         type="button"
         aria-label={`减少${label}`}
         disabled={disabled || value <= min}
-        onClick={() => onValueChange(clamp(value - 1))}
+        {...stepButton(-1)}
       >
         −
       </button>
       <input
         aria-label={label}
         inputMode="numeric"
+        onFocus={event => event.currentTarget.select()}
         value={draft}
         disabled={disabled}
         onChange={(event) => setDraft(event.target.value)}
         onBlur={() => commit(draft)}
         onKeyDown={(event) => {
-          if (event.key === "Enter") commit(draft);
+          if (event.nativeEvent.isComposing) return;
+          if (!["ArrowUp","ArrowDown","Enter","Escape"].includes(event.key)) return;
+          event.stopPropagation();
+          event.preventDefault();
           if (event.key === "Escape") setDraft(String(value));
+          else if (event.key === "Enter") commit(draft);
+          else {
+            const base = /^\d+$/.test(draft) ? Number(draft) : value;
+            commit(String(clamp(base + (event.key === "ArrowUp" ? 1 : -1))));
+          }
         }}
       />
       <button
         type="button"
         aria-label={`增加${label}`}
         disabled={disabled || value >= max}
-        onClick={() => onValueChange(clamp(value + 1))}
+        {...stepButton(1)}
       >
         ＋
       </button>
@@ -107,7 +156,18 @@ export function Select({
             )?.props.children
           }
         </SelectPrimitive.Value>
-        <SelectPrimitive.Icon className="ui-chevron">⌄</SelectPrimitive.Icon>
+        <SelectPrimitive.Icon className="ui-chevron">
+          <svg viewBox="0 0 12 12" aria-hidden="true">
+            <path
+              d="M3 4.5l3 3 3-3"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </SelectPrimitive.Icon>
       </SelectPrimitive.Trigger>
       <SelectPrimitive.Portal>
         <SelectPrimitive.Content
@@ -137,7 +197,16 @@ export function Select({
                   {option.props.children}
                 </SelectPrimitive.ItemText>
                 <SelectPrimitive.ItemIndicator className="ui-select-indicator">
-                  ✓
+                  <svg viewBox="0 0 12 12" aria-hidden="true">
+                    <path
+                      d="M2.5 6.3l2.2 2.2 4.8-5.2"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
                 </SelectPrimitive.ItemIndicator>
               </SelectPrimitive.Item>
             ))}
@@ -156,6 +225,8 @@ export function Slider({
   min,
   max,
   step,
+  origin,
+  valueText,
   "aria-label": label,
   disabled = false,
 }: {
@@ -165,8 +236,15 @@ export function Slider({
   min: number;
   max: number;
   step: number;
+  origin?: number;
+  valueText?: string;
   "aria-label": string;
 }) {
+  const span = max - min || 1;
+  const percent = (input: number) =>
+    Math.max(0, Math.min(100, ((input - min) / span) * 100));
+  const valuePct = percent(value);
+  const originPct = origin === undefined ? null : percent(origin);
   return (
     <SliderPrimitive.Root
       className="ui-slider"
@@ -177,10 +255,34 @@ export function Slider({
       max={max}
       step={step}
     >
-      <SliderPrimitive.Track className="ui-slider-track">
+      <SliderPrimitive.Track
+        className="ui-slider-track"
+        data-origin={originPct === null ? undefined : "true"}
+      >
+        {originPct !== null && (
+          <>
+            <span
+              className="ui-slider-origin-fill"
+              style={{
+                left: `${Math.min(originPct, valuePct)}%`,
+                width: `${Math.abs(valuePct - originPct)}%`,
+              }}
+              aria-hidden="true"
+            />
+            <span
+              className="ui-slider-origin-mark"
+              style={{ left: `${originPct}%` }}
+              aria-hidden="true"
+            />
+          </>
+        )}
         <SliderPrimitive.Range className="ui-slider-range" />
       </SliderPrimitive.Track>
-      <SliderPrimitive.Thumb className="ui-slider-thumb" aria-label={label} />
+      <SliderPrimitive.Thumb
+        className="ui-slider-thumb"
+        aria-label={label}
+        aria-valuetext={valueText}
+      />
     </SliderPrimitive.Root>
   );
 }
@@ -260,33 +362,53 @@ export function SearchField({
   label,
   className = "",
   value,
+  onClear,
   ...props
 }: Omit<React.InputHTMLAttributes<HTMLInputElement>, "placeholder"> & {
   label: string;
+  onClear?: () => void;
 }) {
   const id = React.useId();
-  return (
-    <label className={`ui-search-field ${className}`.trim()} htmlFor={id}>
+  const input = useRef<HTMLInputElement>(null);
+  const fieldClass = `ui-search-field ${className}`.trim();
+  const control = (
       <input
         {...props}
+        ref={input}
         id={id}
         type={props.type ?? "search"}
         value={value}
         placeholder={label}
         aria-label={props["aria-label"] ?? label}
       />
-    </label>
+  );
+  if (!onClear) return <label className={fieldClass} htmlFor={id}>{control}</label>;
+  return (
+    <div className={fieldClass}>
+      {control}
+      {value && !props.disabled ? (
+        <button className="ui-search-clear" type="button"
+          aria-label={`清空${label}`}
+          onClick={() => { onClear(); input.current?.focus(); }}>
+          <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+            <path d="m2 2 8 8M2 10l8-8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/>
+          </svg>
+        </button>
+      ) : props["aria-keyshortcuts"] && <kbd aria-hidden="true">{props["aria-keyshortcuts"]}</kbd>}
+    </div>
   );
 }
 export function TextField({
   label,
   hint,
+  spacedSummary = false,
   className = "",
   value,
   ...props
 }: Omit<React.InputHTMLAttributes<HTMLInputElement>, "placeholder"> & {
   label: string;
   hint?: string;
+  spacedSummary?: boolean;
 }) {
   const id = React.useId();
   const field = useRef<HTMLLabelElement>(null);
@@ -322,6 +444,7 @@ export function TextField({
       ref={field}
       className={`ui-field ${className}`.trim()}
       data-filled={filled}
+      data-summary-spaced={spacedSummary || undefined}
       htmlFor={id}
     >
       <span ref={caption} className="ui-field-label">
@@ -329,7 +452,11 @@ export function TextField({
       </span>
       <span className="ui-field-summary" aria-hidden="true">
         <span className="ui-field-summary-label">{label}</span>
-        {filled && <span className="ui-field-summary-value"> · {summary}</span>}
+        {filled && (
+          <span className="ui-field-summary-value">
+            {spacedSummary ? summary : " · " + summary}
+          </span>
+        )}
       </span>
       <input
         {...props}
@@ -402,7 +529,15 @@ export function Panel({
           <div className="ui-panel-heading">
             <DialogPrimitive.Title>{title}</DialogPrimitive.Title>
             <DialogPrimitive.Close className="icon-button" aria-label="关闭">
-              ×
+              <svg viewBox="0 0 12 12" aria-hidden="true">
+                <path
+                  d="M2.5 2.5l7 7M9.5 2.5l-7 7"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.4"
+                  strokeLinecap="round"
+                />
+              </svg>
             </DialogPrimitive.Close>
           </div>
           {children}

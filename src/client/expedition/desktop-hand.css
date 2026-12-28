@@ -1,0 +1,497 @@
+[data-desktop-expedition] {
+  --digits:
+    "Nunito", "Arial Rounded MT Bold", ui-rounded, "Segoe UI", system-ui,
+    sans-serif;
+  --title:
+    "Nunito", "Yuanti SC", "Hiragino Maru Gothic ProN", "PingFang SC",
+    "Microsoft YaHei", sans-serif;
+  font-family: var(--title);
+}
+[data-desktop-expedition] :is(h1, h2, h3, button, strong) {
+  font-family: var(--title);
+}
+.expedition-table[data-ink-battle]:has(.exp-battle) {
+  --bronze: rgb(194 146 82);
+  --cream: rgb(255 237 201);
+  --wood: rgb(47 34 37);
+
+  --wing: clamp(115px, 12vw, 194px);
+  --exp-card-height: clamp(181px, 26vh, 228px);
+  grid-template-columns: var(--wing) minmax(0, 1fr) var(--wing);
+  grid-template-areas: "status status status" "intents intents intents" "scene scene scene" "preview preview preview" "allies allies allies" "controls controls controls" "energy hand turn";
+  grid-template-rows: auto auto minmax(min-content, 1fr) auto auto auto auto;
+  background:
+    radial-gradient(ellipse at 50% 105%, rgb(104 68 52), transparent 57%),
+    var(--wood);
+  padding: 0;
+  gap: 0;
+  color: var(--cream);
+  position: relative;
+  border-radius: 12px;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.expedition-table[data-ink-battle]
+  > :not(.exp-table-hand, .exp-turn, .exp-energy) {
+  grid-column: 1/-1;
+}
+.expedition-table[data-ink-stage] .exp-table-status {
+  padding: 8px 18px;
+  border-radius: 12px 12px 0 0;
+  background: linear-gradient(rgb(70 50 50), var(--wood));
+  border-bottom: 2px solid var(--bronze);
+}
+.expedition-table[data-ink-stage]
+  :is(.exp-table-status, .exp-ally-bar, .exp-table-controls) {
+  --text: var(--cream);
+  --muted: rgb(229 207 175);
+  --field: rgb(88 65 58);
+  --accent: rgb(147 226 204);
+  --canvas: rgb(72 52 48);
+}
+.expedition-table[data-ink-stage]
+  :is(.exp-table-status, .exp-ally-bar, .exp-table-controls)
+  button:not(.game-avatar, .primary) {
+  color: var(--cream);
+  background: rgb(255 228 163 / 9%);
+  border-radius: 7px;
+}
+.expedition-table[data-ink-stage]
+  :is(.exp-table-status, .exp-ally-bar, .exp-table-controls)
+  button:not(.game-avatar, .primary):hover {
+  background: rgb(255 228 163 / 20%);
+}
+.expedition-table[data-ink-stage] .exp-table-status .roguelike-metric,
+.expedition-table[data-ink-stage] .exp-table-status .exp-badge {
+  color: var(--cream);
+  background: transparent;
+  font-family: var(--digits);
+}
+.expedition-table[data-ink-stage] .roguelike-metric strong {
+  color: rgb(255 211 136);
+}
+.expedition-table[data-ink-stage] .exp-vote-result {
+  background: var(--wood);
+  color: var(--cream);
+  padding: 5px 18px;
+}
+.expedition-table[data-ink-battle] .exp-vote-result:not([open]) {
+  position: absolute;
+  top: 76px;
+  left: 14px;
+  z-index: 3;
+  opacity: 0.85;
+}
+.expedition-table[data-ink-battle] .exp-ally-bar {
+  padding: 3px 16px;
+}
+.expedition-table[data-ink-battle] .exp-ally-bar:has(> div:only-child) {
+  grid-area: controls;
+  justify-self: start;
+  align-self: center;
+  z-index: 2;
+}
+.expedition-table[data-ink-battle]
+  .exp-ally-bar
+  > div:only-child
+  :is(.game-avatar, small) {
+  display: none;
+}
+.expedition-table[data-ink-battle] .exp-ally-bar > div:only-child button {
+  background: var(--wood);
+}
+.expedition-table[data-ink-battle] .exp-table-controls {
+  padding: 5px 20px 0;
+  min-height: 41px;
+}
+.expedition-table[data-ink-battle] .exp-table-controls > span {
+  font-size: 14px;
+}
+.expedition-table[data-ink-battle] .exp-preview[aria-live] {
+  grid-area: scene;
+  align-self: start;
+  justify-self: center;
+  position: relative;
+  z-index: 4;
+  pointer-events: none;
+  background: var(--wood);
+  color: var(--cream);
+  padding: 7px 16px;
+  border-radius: 8px;
+  margin-top: 8px;
+  font: 600 14px var(--digits);
+}
+.expedition-table[data-ink-battle] .exp-battle .exp-scene {
+  border-radius: 0;
+  padding: 16px 18px 10px;
+  box-shadow: inset 0 -24px 22px -14px var(--wood);
+}
+.expedition-table[data-ink-battle] .exp-scene .exp-unit {
+  width: min(202px, 45%);
+}
+.expedition-table[data-ink-battle] .exp-scene .exp-unit .exp-target {
+  height: clamp(86px, calc(34vh - 128px), 190px);
+}
+.expedition-table[data-ink-battle] .exp-unit .exp-health {
+  font: 800 15px var(--digits);
+  text-shadow: 0 1px 3px rgb(30 15 15);
+}
+.expedition-table[data-ink-battle] .exp-unit .exp-unit-name strong {
+  font-size: 14px;
+}
+.expedition-table[data-ink-battle] .exp-scene .exp-target.is-legal .exp-figure {
+  filter: drop-shadow(0 0 2px white) drop-shadow(0 0 10px rgb(255 198 79));
+}
+.expedition-table[data-ink-battle] .exp-aim-line {
+  display: none;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 100;
+  pointer-events: none;
+  color: rgb(224 177 112);
+  filter: drop-shadow(0 2px 2px var(--wood));
+}
+.expedition-table[data-ink-battle] .exp-aim-line[data-valid="true"] {
+  color: rgb(255 213 104);
+}
+.exp-turn,
+.exp-energy {
+  align-self: center;
+  justify-self: center;
+  text-align: center;
+}
+.exp-turn {
+  grid-area: turn;
+}
+.expedition-table[data-ink-battle] .exp-turn button,
+.expedition-table[data-ink-battle] .exp-table-controls .primary {
+  padding: 12px;
+  color: var(--cream);
+  background: linear-gradient(rgb(57 125 111), rgb(23 75 69));
+  box-shadow:
+    inset 0 0 0 1px var(--bronze),
+    0 3px rgb(12 41 41);
+  border-radius: 8px;
+  font-size: 16px;
+  white-space: nowrap;
+  font-weight: 700;
+}
+.expedition-table[data-ink-battle] .exp-turn button:hover {
+  filter: brightness(1.2);
+}
+.exp-energy {
+  grid-area: energy;
+  font-size: 14px;
+  color: var(--cream);
+}
+.exp-orb {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(108px, 10vw, 152px);
+  aspect-ratio: 1;
+  margin: auto;
+  filter: drop-shadow(0 4px 2px rgb(14 9 11 / 62%));
+}
+.exp-orb svg {
+  width: 100%;
+  position: absolute;
+  inset: 0;
+}
+.exp-orb strong {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  color: rgb(255 249 218);
+  font: 900 clamp(33px, 3.2vw, 48px)/1 var(--digits);
+  paint-order: stroke fill;
+  -webkit-text-stroke: 0.15em rgb(60 29 22);
+  text-shadow: 0 4px rgb(55 24 22);
+}
+.exp-orb small {
+  font-size: 0.74em;
+  margin-left: 2px;
+  color: rgb(255 239 193);
+}
+.exp-energy > span {
+  font: 800 15px var(--digits);
+}
+.exp-energy[data-empty="true"] .exp-orb {
+  filter: grayscale(0.9);
+}
+.expedition-table[data-ink-battle] .exp-table-hand {
+  padding: 29px 8px 16px;
+  gap: clamp(6px, 1vw, 16px);
+  justify-content: safe center;
+  align-items: end;
+  scrollbar-width: thin;
+  user-select: none;
+  background: transparent;
+}
+.expedition-table[data-ink-stage]
+  :is(.exp-table-hand, .exp-reward-cards, .exp-shop, .exp-card-service)
+  .exp-card {
+  --ink: rgb(63 42 32);
+  --card-tint: rgb(32 101 94);
+  --exp-card-foreground: var(--ink);
+  --exp-card-secondary: rgb(103 73 51);
+  flex: 0 0 clamp(138px, calc(19.2% - 7px), 178px);
+  background: linear-gradient(
+    130deg,
+    rgb(241 217 174),
+    rgb(255 247 224) 28%,
+    rgb(255 242 211) 75%,
+    rgb(234 204 160)
+  );
+  border: 2px solid rgb(152 103 58);
+  border-radius: 11px;
+  box-shadow:
+    0 3px rgb(210 171 116),
+    0 6px rgb(105 68 46),
+    0 10px 13px rgb(20 10 12 / 50%);
+}
+.expedition-table[data-ink-stage]
+  :is(.exp-table-hand, .exp-reward-cards, .exp-shop, .exp-card-service)
+  [data-card-type="attack"] {
+  --card-tint: rgb(156 60 39);
+}
+.expedition-table[data-ink-stage] .exp-card .exp-card-main {
+  border: none;
+  color: var(--ink);
+  padding: 9px 10px 8px;
+  gap: 3px;
+  background: transparent;
+  outline: 1px solid color-mix(in srgb, var(--card-tint) 49%, transparent);
+  outline-offset: -5px;
+  align-items: center;
+  text-align: center;
+  cursor: grab;
+}
+.expedition-table[data-ink-stage] .exp-card .exp-card-main:disabled {
+  cursor: default;
+}
+.expedition-table[data-ink-stage] .exp-card-top {
+  padding: 0 0 0 16px;
+  justify-content: center;
+  min-height: 25px;
+}
+.expedition-table[data-ink-stage] .exp-card-top strong {
+  font: 900 clamp(16px, 1.35vw, 20px)/1.1 var(--title);
+  color: var(--ink);
+}
+.expedition-table[data-ink-stage] .exp-card .exp-cost {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  color: var(--cream);
+  background: linear-gradient(145deg, rgb(230 87 35), rgb(140 40 26));
+  border: 1px solid rgb(103 49 25);
+  width: 27px;
+  height: 27px;
+  font: 900 19px/1 var(--digits);
+  box-shadow: 0 0 0 2px rgb(227 196 144);
+}
+.expedition-table[data-ink-stage] .exp-card .exp-card-art {
+  background: none;
+  color: var(--card-tint);
+  flex: 1 1 80px;
+  min-height: 27px;
+}
+.expedition-table[data-ink-stage] .exp-card-art svg {
+  height: 100%;
+  width: 100%;
+}
+.expedition-table[data-ink-stage]
+  :is(.exp-table-hand, .exp-reward-cards, .exp-shop, .exp-card-service)
+  .exp-card
+  .exp-card-text {
+  font-size: clamp(13px, 1.08vw, 16px);
+  font-weight: 550;
+  line-height: 1.4;
+  flex: 0 0 auto;
+  max-height: none;
+  min-height: 2.8em;
+}
+.expedition-table[data-ink-stage] .exp-card[data-long] .exp-card-main {
+  padding-inline: 7px;
+  gap: 1px;
+}
+.expedition-table[data-ink-stage] .exp-card[data-long] .exp-card-text {
+  text-wrap: pretty;
+  font-size: 12px;
+  line-height: 1.28;
+}
+.expedition-table[data-ink-stage] .exp-card-text b {
+  font: 900 1.16em/1 var(--digits);
+  color: var(--card-tint);
+}
+.expedition-table[data-ink-stage] .exp-card .exp-card-bottom {
+  width: 100%;
+  padding: 4px 13px 0 1px;
+  white-space: nowrap;
+  justify-content: center;
+  gap: 6px;
+  border-top: 1px solid rgb(132 90 52 / 28%);
+  font-size: 12px;
+  line-height: 16px;
+}
+.expedition-table[data-ink-stage] .exp-card .exp-card-bottom i {
+  color: var(--card-tint);
+}
+.expedition-table[data-ink-battle] .exp-card[data-unavailable] {
+  filter: saturate(0.4) brightness(0.8);
+}
+.expedition-table[data-ink-battle]
+  .exp-card:is(:hover, :focus-within, .is-selected) {
+  transform: translateY(-12px) scale(1.035);
+  z-index: 2;
+  outline: 2px solid rgb(255 206 111);
+}
+.expedition-table[data-ink-battle] .exp-card:is(:hover, .is-selected)::after {
+  content: "";
+  position: absolute;
+  inset: 100% 0 -22px;
+}
+.expedition-table[data-ink-battle] .exp-card.is-selected {
+  transform: translateY(-19px) scale(1.04);
+  outline: 3px solid rgb(255 202 87);
+  box-shadow:
+    0 4px rgb(199 151 84),
+    0 0 20px rgb(255 177 41 / 52%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .exp-orb strong {
+    animation: exp-orb-pulse 0.32s ease-out;
+  }
+  @keyframes exp-orb-pulse {
+    from {
+      transform: scale(1.26);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .expedition-table[data-ink-battle] .exp-card {
+    transition: none;
+  }
+}
+.expedition-table[data-ink-battle]
+  .exp-ally-bar:has(> div:only-child)
+  + .exp-table-controls {
+  padding-left: clamp(180px, 16vw, 240px);
+}
+.expedition-table[data-ink-battle] .exp-ally-bar > div:only-child button {
+  max-width: clamp(146px, 14vw, 204px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.expedition-table[data-ink-battle] .exp-scene .exp-target.is-legal {
+  outline: none;
+}
+.expedition-table[data-ink-battle] .exp-scene .exp-target.is-legal::after {
+  content: "";
+  top: -2px;
+  left: calc(50% - 8px);
+  border: 8px solid transparent;
+  border-top-color: rgb(255 227 143);
+  filter: drop-shadow(0 2px 2px var(--wood));
+}
+.expedition-table[data-ink-battle] .exp-scene .exp-target-hint {
+  display: none;
+}
+
+.expedition-table[data-ink-battle]
+  .exp-table-hand
+  .exp-card:not(:hover, :focus-within, .is-selected) {
+  transform: translateY(calc(var(--tilt) * var(--tilt) * 1px))
+    rotate(calc(var(--tilt) * 1deg));
+}
+.expedition-table[data-ink-battle] .exp-table-hand {
+  padding-bottom: 20px;
+}
+.expedition-table[data-ink-battle] .exp-table-hand:has(.exp-card:nth-child(6)) {
+  gap: 0;
+}
+.expedition-table[data-ink-battle]
+  .exp-table-hand:has(.exp-card:nth-child(6))
+  .exp-card
+  + .exp-card {
+  margin-left: clamp(
+    -106px,
+    calc(
+      (100% - clamp(138px, 19.2% - 7px, 178px) * var(--hand-count)) /
+        (var(--hand-count) - 1)
+    ),
+    8px
+  );
+}
+.expedition-table[data-ink-battle]
+  .exp-table-hand
+  .exp-card:focus-within:not(:hover, .is-selected) {
+  transform: none;
+  outline: none;
+  z-index: auto;
+}
+.expedition-table[data-ink-battle]
+  .exp-table-hand
+  .exp-card:has(:focus-visible) {
+  z-index: 3;
+  outline: 2px solid var(--bronze);
+}
+.expedition-table[data-ink-stage] .exp-card .exp-cost {
+  text-shadow: 0 1px 2px rgb(54 18 12);
+}
+.expedition-table[data-ink-stage] .exp-card .exp-card-top strong {
+  letter-spacing: 0.03em;
+  -webkit-text-stroke: 0.025em;
+}
+.expedition-table[data-ink-battle]
+  .exp-hero.is-controlled
+  .exp-unit-name
+  small {
+  display: none;
+}
+.expedition-table[data-ink-battle]
+  .exp-hero.is-controlled
+  .exp-unit-name
+  .exp-scene-avatar {
+  grid-row: 1;
+}
+.expedition-table[data-ink-battle]
+  .exp-scene
+  .exp-unit:has(.is-legal)
+  .exp-unit-name {
+  outline: 2px solid rgb(253 204 121);
+}
+.expedition-table[data-ink-battle] .exp-preview:empty {
+  display: none;
+}
+
+.expedition-table[data-ink-stage] .exp-card[data-long] .exp-card-art {
+  min-height: 18px;
+}
+@media (max-width: 1100px) {
+  .expedition-table[data-ink-stage] .exp-card .exp-card-top strong {
+    font-size: 15px;
+    letter-spacing: 0;
+  }
+  .expedition-table[data-ink-stage] .exp-card .exp-card-bottom {
+    font-size: 11px;
+    gap: 3px;
+  }
+}
+
+/* Leave room for the party strip between the stage and hand. */
+.expedition-table[data-ink-battle]
+  .exp-scene:has(.exp-hero + .exp-hero)
+  .exp-unit
+  .exp-target {
+  height: clamp(70px, calc(34vh - 162px), 156px);
+}
+.expedition-table[data-ink-battle]
+  .exp-scene:has(.exp-hero + .exp-hero)
+  .exp-intent
+  span {
+  max-width: 100%;
+}

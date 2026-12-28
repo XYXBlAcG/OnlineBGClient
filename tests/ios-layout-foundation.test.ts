@@ -28,6 +28,6 @@ it("provides touch layouts for portrait and landscape samples", () => {
   expect(css).toContain("safe-area-inset-left");
   expect(css).toContain("44px");
   expect(css).toContain(".scmj-hand");
-  expect(css).toContain("repeat(7");
+  expect(css).toContain("overflow-x: auto");
   expect(css).toContain(".exp-intent-strip");
 });

@@ -1,6 +1,6 @@
 import { drawHeight, drawWidth, type DrawPoint, type DrawStroke } from "./types";
 
-function outline(stroke: DrawStroke): DrawPoint[] {
+export function outline(stroke: DrawStroke): DrawPoint[] {
   const start = stroke.points[0];
   if (!start) return [];
   const finish = stroke.points.at(-1)!;
@@ -20,7 +20,7 @@ function outline(stroke: DrawStroke): DrawPoint[] {
   return stroke.points;
 }
 
-function polygonContains([x, y]: DrawPoint, polygon: DrawPoint[]) {
+export function polygonContains([x, y]: DrawPoint, polygon: DrawPoint[]) {
   let inside = false;
   for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
     const [xi, yi] = polygon[i]!, [xj, yj] = polygon[j]!;

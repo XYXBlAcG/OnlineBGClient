@@ -8,20 +8,25 @@ import { DrawingPreview } from "../fayu/DrawingPreview";
 import { FayuCanvas } from "../fayu/FayuCanvas";
 import "../ui/party-games.css";
 
-export function DrawGuessTable({
-  view,
-  snapshot,
-  act,
-  pending,
-  replay,
-}: {
+import { useMobile } from "../use-mobile";
+import { DesktopDrawing } from "./DesktopDrawing";
+
+export type DrawTableProps = {
   view: DrawView;
   snapshot: GameSnapshot;
   act: (action: Action) => void;
   pending: boolean;
   replay: boolean;
-}) {
+};
+
+export function DrawGuessTable(props: DrawTableProps) {
+  const mobile = useMobile();
+  return mobile ? <CompactDrawing key={props.view.round} {...props} /> : <DesktopDrawing {...props} />;
+}
+
+function CompactDrawing({view,snapshot,act,pending,replay}: DrawTableProps) {
   const [guess, setGuess] = useState("");
+  const [finishSlot, setFinishSlot] = useState<HTMLSpanElement | null>(null);
   const isArtist = view.artist === snapshot.actor;
   const drawing = view.phase === "drawing";
   const artist = snapshot.seats[view.artist]?.name || `玩家 ${view.artist + 1}`;
@@ -56,6 +61,9 @@ export function DrawGuessTable({
           <span className="draw-mobile-scores">
             {view.scores.map((score, index) => `${snapshot.seats[index]?.name || `玩家 ${index + 1}`} ${score}`).join(" · ")}
           </span>
+          {!replay && drawing && isArtist && (
+            <span className="party-finish-slot" ref={setFinishSlot} />
+          )}
           {!replay && time !== null && view.phase !== "finished" && (
             <span className="party-clock">{time} 秒</span>
           )}
@@ -74,9 +82,11 @@ export function DrawGuessTable({
           round={view.round}
           act={act}
           showTools={drawing && isArtist && !replay}
+          finishSlot={finishSlot}
           finish={drawing && isArtist && !replay ? {
             action: { type: "draw-next", round: view.round },
             label: "揭晓答案",
+            confirm: "现在就揭晓答案？本轮作画会提前结束。",
           } : undefined}
         /> : <DrawingPreview strokes={view.strokes} fills={view.fills ?? []} layers={view.layers} />}
       </div>

@@ -1,0 +1,139 @@
+.replies {
+  display: flex;
+  flex-flow: row wrap;
+  align-items: center;
+  gap: 6px 14px;
+  min-width: 0;
+  width: 100%;
+  font-size: var(--font-size-control);
+}
+:global(.pregame-panel) > .replies {
+  margin-top: var(--space-3);
+}
+.chips {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  color: var(--muted);
+}
+.chips > svg {
+  flex: none;
+}
+.chips > button {
+  padding: 6px 12px;
+  font-size: var(--font-size-control);
+  color: var(--text);
+  border-radius: 16px 16px 16px 4px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+  transition:
+    background var(--motion-control),
+    border-color var(--motion-control),
+    transform var(--motion-control);
+}
+.chips > button:hover:not([aria-disabled="true"]) {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 32%, var(--line));
+}
+.chips > button:active:not([aria-disabled="true"]) {
+  transform: translateY(1px);
+}
+.chips > button[aria-disabled="true"] {
+  color: var(--muted);
+  opacity: 0.6;
+  cursor: default;
+}
+.reply {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.reply:empty {
+  display: none;
+}
+.replyBubble {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 3px 12px 3px 4px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 26%, transparent);
+  color: var(--text);
+  animation: reply-in var(--motion-panel) var(--ease-emphasized) both;
+}
+.replyAvatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font-size: 14px;
+  line-height: 1;
+}
+.replyBubble > b {
+  flex: none;
+  color: var(--accent);
+  font-weight: 650;
+}
+.replyText {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@keyframes reply-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (pointer: coarse) {
+  .chips > button {
+    min-height: 40px;
+    padding-inline: 9px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .replyBubble {
+    animation: none;
+  }
+}
+
+.replies[data-desktop] {
+  gap:6px 10px;
+  min-height:36px;
+}
+.replies[data-desktop] .chips {position:relative}
+.replies[data-desktop][data-cooling] .chips::after {
+  content:"";
+  position:absolute;
+  inset:auto 0 -2px 24px;
+  height:2px;
+  border-radius:2px;
+  background:var(--accent);
+  transform-origin:left;
+  animation:reply-delay 1800ms linear forwards;
+}
+@keyframes reply-delay { from{scale:1 1} to{scale:0 1} }
+.replies[data-desktop] .replyBubble > b {
+  max-width:10em;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.replies[data-desktop] .answer {
+  color:var(--accent);
+  border:1px solid var(--line);
+  background:var(--surface);
+  border-radius:var(--radius-pill);
+}
+.answer[aria-disabled="true"] {opacity:.55;cursor:default}

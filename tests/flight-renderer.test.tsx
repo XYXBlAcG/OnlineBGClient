@@ -123,6 +123,6 @@ it("locates precise upstream flight elements instead of the whole table", () => 
     ".fxq-selectable-plane",
   );
   expect(guideTarget("fxq.landing", snapshot).selector).toBe(
-    ".flight-landing-marker circle",
+    '[data-guide-target="fxq.landing"], .flight-landing-marker circle',
   );
 });

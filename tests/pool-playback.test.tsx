@@ -25,6 +25,36 @@ const shot: PoolShot = {
   finalBalls: [{ id: 0, x: -0.4, y: 0, pocketed: false }],
 };
 
+it("plays the cue lead-in before every recorded shot, including the shooter's own", () => {
+  const base = new PoolRules(() => 0.42).create(2, false, {
+    pool: { mode: "eight-ball", shotSeconds: 60, assist: true },
+  }).view;
+  let playback!: ReturnType<typeof usePoolPlayback>;
+  let tree!: ReactTestRenderer;
+  function Harness({ view }: { view: PoolView }) {
+    playback = usePoolPlayback(view, 0);
+    return null;
+  }
+  act(() => {
+    tree = create(<Harness view={{ ...base, lastShot: shot }} />);
+  });
+  expect(playback.leadIn).toBe(0);
+  const own = { ...base, lastShot: { ...shot, actor: 0 }, shotNumber: 1 };
+  act(() => tree.update(<Harness view={own} />));
+  expect(playback.leadIn).toBe(POOL_OPPONENT_LEAD_IN);
+  expect(playback.startedAt).toBeGreaterThan(performance.now());
+  const opponent = {
+    ...own,
+    lastShot: { ...shot, actor: 1 },
+    shotNumber: 2,
+  };
+  const previousStarted = playback.startedAt;
+  act(() => tree.update(<Harness view={opponent} />));
+  expect(playback.leadIn).toBe(POOL_OPPONENT_LEAD_IN);
+  expect(playback.startedAt).toBeGreaterThanOrEqual(previousStarted);
+  act(() => tree.unmount());
+});
+
 it("does not replay an existing shot on mount and keeps the clock across views", () => {
   const base = new PoolRules(() => 0.42).create(2, false, {
     pool: { mode: "eight-ball", shotSeconds: 60, assist: true },

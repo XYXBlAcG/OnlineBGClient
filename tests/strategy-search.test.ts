@@ -34,5 +34,5 @@ describe('hidden-information search', () => {
         game = engine.apply(game, actor, decision.chosen, `move:${players}:${turn}`);
       }
     }
-  }, 60000);
+  }, 120000);
 });

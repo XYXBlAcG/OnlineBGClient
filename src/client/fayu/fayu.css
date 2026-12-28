@@ -185,16 +185,18 @@
 .fayu-art { display: block; width: 100%; height: auto; aspect-ratio: 1.6; object-fit: contain; }
 .fayu-thumb span { position: absolute; top: 4px; left: 6px; padding: 1px 6px; border-radius: 6px; background: rgb(0 0 0 / 0.45); color: rgb(255 255 255); font-size: 11px; }
 .fayu-guess-panel { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.drawing-preview { display: grid; position: relative; justify-items: end; min-width: 0; width: 100%; gap: 5px; }
+.drawing-preview { display: grid; position: relative; justify-items: center; min-width: 0; width: 100%; gap: 5px; }
 .drawing-preview .fayu-art, .drawing-preview-dialog .fayu-art {
+  --drawing-max-height: min(52dvh, 440px);
   display: block;
-  width: 100%;
-  max-height: min(52dvh, 440px);
+  width: min(100%, calc(var(--drawing-max-height) * 1.6));
+  height: auto;
+  max-width: 100%;
   aspect-ratio: 1.6;
   border-radius: 12px;
   background: rgb(251 246 234);
 }
-.drawing-preview-dialog .fayu-art { max-height: 75dvh; }
+.drawing-preview-dialog .fayu-art { --drawing-max-height: min(75dvh, 440px); }
 .drawing-preview button { justify-self: end; }
 .fayu-library[data-inline="true"] { width: 100%; max-height: none; background: transparent; box-shadow: none; padding-inline: 0; }
 .fayu-cloze { display: flex; flex-direction: column; gap: 8px; }
@@ -242,7 +244,7 @@
   .fayu-thumb { min-width: 150px; width: 150px; height: 90px; flex: 0 0 150px; }
   .fayu-thumb .fayu-art { height: 100%; aspect-ratio: auto; }
   .fayu-guess-panel { overflow: auto; min-height: 0; padding-bottom: 48px; }
-  .fayu-guess-panel .drawing-preview .fayu-art { max-height: min(33dvh, 220px); }
+  .fayu-guess-panel .drawing-preview .fayu-art { --drawing-max-height: min(33dvh, 220px); }
   .fayu-cloze-footer {
     position: sticky;
     bottom: 0;
@@ -301,7 +303,7 @@
   align-items: start;
 }
 :root[data-mobile-orientation="landscape"] .fayu-guess-panel .drawing-preview { grid-row: span 2; }
-:root[data-mobile-orientation="landscape"] .fayu-guess-panel .drawing-preview .fayu-art { max-height: 53dvh; }
+:root[data-mobile-orientation="landscape"] .fayu-guess-panel .drawing-preview .fayu-art { --drawing-max-height: min(53dvh, 440px); }
 :root[data-mobile-orientation="landscape"] .fayu-guess-panel {
   overflow: auto;
   min-height: 0;
@@ -394,4 +396,78 @@
   .fayu-tools .fayu-colors {
     flex-wrap: wrap;
   }
+}
+
+.party-finish-slot, .fayu-finish-slot { display: inline-flex; align-items: center; }
+.party-finish-slot:empty, .fayu-finish-slot:empty { display: none; }
+.party-game-tags button.fayu-finish-button, .fayu-tags button.fayu-finish-button {
+  min-height: 30px;
+  padding: 4px 12px;
+  font-size: 12px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.fayu-rail { display: flex; flex-direction: column; align-items: center; gap: 1px; min-height: 0; padding: 2px; border-radius: 12px; background: var(--surface-soft); overflow-y: auto; }
+.fayu-canvas-wrap[data-compact="true"] .fayu-rail { grid-column: 1; grid-row: 1; }
+:root[data-mobile-orientation="landscape"] .mobile-shell .fayu-rail .fayu-rail-button { flex: none; display: grid; place-items: center; width: 38px; min-width: 38px; height: 31px; min-height: 31px; padding: 0; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); color: var(--text); font-size: 10px; line-height: 1.1; white-space: nowrap; }
+:root[data-mobile-orientation="landscape"] .mobile-shell .fayu-rail .fayu-rail-button:disabled { opacity: 0.45; }
+:root[data-mobile-orientation="landscape"] .mobile-shell .fayu-rail .fayu-rail-button[data-active="true"] { outline: 2px solid var(--accent); outline-offset: 1px; background: color-mix(in srgb, var(--accent) 19%, var(--surface)); }
+.fayu-rail-glyph { font-size: 16px; line-height: 1; }
+.fayu-rail-swatch { display: block; width: 16px; height: 16px; border-radius: 50%; border: 1px solid var(--line); }
+.fayu-rail-panel { position: absolute; top: 4px; left: 54px; z-index: 4; width: min(300px, calc(100% - 60px)); max-height: calc(100% - 8px); align-content: flex-start; padding: 12px 10px 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: var(--shadow-high); overflow: auto; }
+.fayu-rail-panel .fayu-advanced-controls { position: static; top: auto; right: auto; bottom: auto; left: auto; width: auto; max-height: none; padding: 4px 0 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; overflow: visible; }
+
+:root[data-mobile-orientation="landscape"] .fayu-canvas-wrap[data-compact="true"] {
+  position: relative;
+  grid-template-columns: 46px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  align-items: stretch;
+  justify-items: stretch;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  justify-self: stretch;
+  width: 100%;
+}
+:root[data-mobile-orientation="landscape"] .fayu-canvas-wrap[data-compact="true"]:not(:has(> .fayu-rail)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+:root[data-mobile-orientation="landscape"] .fayu-canvas-wrap[data-compact="true"] .fayu-canvas {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: center;
+  justify-self: center;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  aspect-ratio: 1.6;
+  margin: 0;
+}
+:root[data-mobile-orientation="landscape"] .fayu-canvas-wrap[data-compact="true"]:not(:has(> .fayu-rail)) .fayu-canvas {
+  grid-column: 1;
+}
+:root[data-mobile-orientation="landscape"] .fayu-canvas-wrap[data-compact="true"] > small[role="status"] {
+  position: absolute;
+  left: 56px;
+  bottom: 8px;
+  z-index: 3;
+  max-width: calc(100% - 64px);
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+}
+:root[data-mobile-orientation="landscape"] .fayu-canvas-wrap[data-compact="true"] > .fayu-actions {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 3;
+}
+:root[data-mobile-orientation="landscape"] .fayu-canvas-wrap[data-compact="true"] > button {
+  position: absolute;
+  left: 56px;
+  top: 8px;
+  z-index: 3;
 }

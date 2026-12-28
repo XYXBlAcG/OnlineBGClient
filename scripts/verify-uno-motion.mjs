@@ -40,6 +40,7 @@ for (let i = 0; i < 150; i++) {
 }
 const actor = room.engine.actors(room.state)[0],
   observer = 1 - actor;
+tokens.push(room.watch("旁观者"));
 const store = new RoomStore(join(directory, "rooms.sqlite"));
 store.save(room);
 store.close();
@@ -60,7 +61,7 @@ try {
   const endpoint = await service.start();
   await mkdir("artifacts/review", { recursive: true });
   const pages = [];
-  for (const player of [actor, observer]) {
+  for (const player of [actor, observer, 2]) {
     const page = await browser.newPage({
       viewport: { width: 1280, height: 800 },
     });
@@ -90,17 +91,14 @@ try {
       { id: room.id, token: tokens[player] },
     );
     await page.goto(`${endpoint}/?room=${room.id}`);
-    await page
-      .getByLabel("昵称", { exact: true })
-      .fill(player === 0 ? "甲" : "乙");
-    await page
-      .getByRole("button", { name: "加入 / 恢复房间", exact: true })
-      .click();
+    // A stored room token restores seats and spectators without a join form.
     await expect(page.locator(".original-game")).toBeVisible();
     pages.push(page);
   }
-  const [owner, guest] = pages,
+  const [owner, guest, spectator] = pages,
     previous = structuredClone(room.state.view.playerCards[actor]);
+  await expect(spectator.locator(".uno-seats li")).toHaveCount(2);
+  await expect(spectator.locator(".uno-hand-area")).toHaveCount(0);
   const command = {
     type: "action",
     id: "flip-draw",
@@ -124,14 +122,15 @@ try {
       const target = animation.effect.target;
       if (target.classList.contains("game-motion-flipper")) {
         animation.pause();
-        animation.currentTime = 650;
+        const timing = animation.effect.getComputedTiming();
+        animation.currentTime = timing.delay + timing.activeDuration / 2;
       }
       if (
         target.classList.contains("game-motion-copy") &&
         target.dataset.motionReveal !== undefined
       ) {
         animation.pause();
-        animation.currentTime = 480;
+        animation.currentTime = animation.effect.getComputedTiming().endTime;
       }
     }
   });
@@ -168,8 +167,14 @@ try {
   expect(Math.abs(dimensions.table.x - dimensions.copy.x)).toBeLessThan(2);
   expect(Math.abs(dimensions.table.y - dimensions.copy.y)).toBeLessThan(2);
   await owner.screenshot({ path: "artifacts/review/uno-3d-flip.png" });
-  expect(await guest.evaluate(() => window.reveals)).toEqual([]);
-  await expect(guest.locator(".game-motion-front")).toHaveCount(0);
+  for (const viewer of [guest, spectator]) {
+    await expect(viewer.locator(".original-game")).toHaveAttribute(
+      "data-game-version",
+      String(room.version),
+    );
+    expect(await viewer.evaluate(() => window.reveals)).toEqual([]);
+    await expect(viewer.locator(".game-motion-front")).toHaveCount(0);
+  }
   await owner
     .locator(".original-game .uno-list")
     .click({ position: { x: 10, y: 5 } });

@@ -1,3 +1,6 @@
+import {Panel} from "../ui/Controls";
+import { EventScene } from "./DesktopJourney";
+import { ProfessionArt } from "./ProfessionArt";
 import { RoguelikeHud } from "../ui/RoguelikeHud";
 import { advancedBalance } from "../../domain/expedition/advanced";
 import { ExpeditionHint } from "./ExpeditionHint";
@@ -15,7 +18,11 @@ import { RestSite, Shop } from "./CardNodes";
 import { EnemyIntentStrip } from "./BattleScene";
 import { ExpeditionMap } from "./ExpeditionMap";
 import { useGameCommands } from "../use-game-commands";
-import { lazy, Suspense, useState, useEffect } from "react";
+import { expeditionDifficulties } from "../../domain/expedition/adventure-types";
+import { Energy, useCardDrag } from "./DesktopHand";
+import { useMediaQuery, useMobile } from "../use-mobile";
+import {usePresentation} from "../motion";
+import { lazy, Suspense, useState, useEffect, useId } from "react";
 import { tableInteractive } from "../game-sizing/table-state";
 import type { GameSnapshot } from "../OriginalGame";
 import { AvatarSurface, type AvatarSurfaceProps } from "../AvatarSurface";
@@ -29,6 +36,7 @@ import { ExpeditionRules } from "../../domain/expedition/rules";
 import {
   cards,
   heroContent,
+  definition,
   effectsText,
 } from "../../domain/expedition/content";
 import {
@@ -42,12 +50,16 @@ import type { Target } from "../../domain/expedition/types";
 import { ExpeditionCard } from "./ExpeditionCard";
 import { BattleScene } from "./BattleScene";
 import { ProfessionDetail } from "./ProfessionDetail";
+import { ProfessionPreview } from "./ProfessionPreview";
+import { professionIntro } from "./profession-intro";
 import { RelicGainedOverlay } from "./RelicGainedOverlay";
 import { CompanionRoster } from "./CompanionRoster";
 import { ExpeditionDrawer } from "./ExpeditionDrawer";
 import { ExpeditionVictory } from "./ExpeditionVictory";
 import "./expedition.css";
 import "./table.css";
+import "./desktop-atlas.css";
+import "./desktop-duel.css";
 const DevExpeditionController = import.meta.env.DEV
   ? lazy(() =>
       import("./DevExpeditionController").then((module) => ({
@@ -90,6 +102,14 @@ const optionalNodeText = {
     name: "赌局",
     text: "概率与结果公开，押注后由远征种子裁决。",
   },
+  oracle: {
+    name: "观星台",
+    text: "观测星象，由全队投票选择一项星恩。",
+  },
+  contract: {
+    name: "誓约碑",
+    text: "签下孵巢契约会立刻获得金币，但下一首领将增加幼体；也可以拒绝。",
+  },
   library: {
     name: "禁书库",
     text: "禁书会永久占据牌组，也会给出稀有资源。",
@@ -118,8 +138,28 @@ export function ExpeditionTable({
   pending: boolean;
   onAutoplay?: (enabled: boolean, index?: number) => void;
 }) {
-  const state = snapshot.state as ExpeditionGameState,
-    run = state.view,
+  const state = snapshot.state as ExpeditionGameState;
+  const mobile = useMobile();
+  const wide = useMediaQuery("(min-width: 960px) and (min-height: 620px)");
+  const largeScreen = !mobile && wide;
+  // Keep the same stage mounted for the finishing blow. Never defer the
+  // network snapshot, replay, or controls for a subsequent encounter.
+  const motion = usePresentation().game;
+  const live = state.view;
+  const [battle, setBattle] = useState<typeof live>();
+  const finishing = largeScreen && !replay && motion !== "reduced" &&
+    !!battle && battle.runId === live.runId && battle.sequence + 1 === live.sequence &&
+    battle.combat.battleSerial === live.combat.battleSerial &&
+    (live.phase === "reward" || live.phase === "lost") &&
+    live.combat.visuals.some(effect => effect.kind === "damage");
+  useEffect(() => {
+    if (finishing) {
+      const timer = setTimeout(() => setBattle(undefined), 880);
+      return () => clearTimeout(timer);
+    }
+    setBattle(largeScreen && live.phase === "battle" ? live : undefined);
+  }, [finishing, live, largeScreen]);
+  const run = finishing ? {...live, phase:"battle" as const} : live,
     actor = snapshot.actor,
     hero = run.combat.heroes[actor],
     ascension = ascensionProfile(run.ascension),
@@ -128,7 +168,8 @@ export function ExpeditionTable({
     [hover, setHover] = useState<Target | null>(null),
     [inspect, setInspect] = useState<number | null>(null),
     [markMode, setMarkMode] = useState(false),
-    [professionPreview, setProfessionPreview] = useState(0),
+    [professionPreview, setProfessionPreview] = useState<number | null>(null),
+    [professionSheetOpen, setProfessionSheetOpen] = useState(false),
     [professionOpen, setProfessionOpen] = useState(false),
     [menuOpen, setMenuOpen] = useState(false),
     [playersOpen, setPlayersOpen] = useState(false),
@@ -136,11 +177,19 @@ export function ExpeditionTable({
     [manualAction, setManualAction] = useState({
       token: 0,
       version: snapshot.version,
-    });
+    }),
+    professionCompact = useMediaQuery(
+      "(max-width: 900px), (orientation: landscape) and (max-height: 500px)",
+    ),
+    professionPanelId = useId(),
+    professionPanelHeadingId = useId(),
+    previewProfession = professionPreview ?? run.professions[actor] ?? 0;
   useEffect(() => {
     setSelected(null);
     setHover(null);
     setMarkMode(false);
+    setProfessionSheetOpen(false);
+    setProfessionPreview(null);
   }, [run.phase, run.current, actor]);
   useEffect(() => {
     setSelected((value) =>
@@ -155,7 +204,7 @@ export function ExpeditionTable({
     setSelected((value) => (value?.startsWith("potion:") ? null : value));
   }, [hero?.potions.join(":")]);
   const candidates =
-    tableInteractive(snapshot, replay) &&
+    !finishing && tableInteractive(snapshot, replay) &&
     !pending &&
     !snapshot.seats[actor]?.autoplay
       ? rules.candidates(state, actor)
@@ -193,14 +242,57 @@ export function ExpeditionTable({
     targetActions[0].move.target.index === actor
       ? targetActions[0]
       : undefined);
-  const previewAction = hover
+  const desktop = largeScreen && run.phase === "battle";
+  const atlas = largeScreen &&
+    (run.phase === "map" || (run.phase === "tie" && run.votePhase === "map"));
+  const station = largeScreen && run.phase === "waystation";
+  const landscape = chapterAt(station ? run.chapter + 1 : run.chapter);
+  const journey =
+    !mobile &&
+    wide &&
+    [
+      "profession",
+      "shop",
+      "reward",
+      "camp",
+      "recovery",
+      "event",
+      "oracle",
+      "contract",
+      "pawnshop",
+      "gamble",
+      "library",
+      "hunt",
+      "rift",
+      "recruit",
+      "treasure",
+      "holder",
+      "tie",
+    ].includes(run.phase) &&
+    !(run.phase === "tie" && run.votePhase === "map");
+  const summary = largeScreen && (run.phase === "won" || run.phase === "lost");
+  const soloJourney = (journey || station || summary) && run.combat.heroes.length === 1;
+  const directTargets: Target[] = [];
+  if (desktop && direct?.move.type === "card" && !direct.move.target) {
+    const instance = hero?.hand.find(card => card.id === selected);
+    const target = instance && definition(instance).target;
+    if (target === "self") directTargets.push({side: "hero", index: actor});
+    if (target === "all-enemies") {
+      run.combat.enemies.forEach((enemy, index) => {
+        if (enemy.hp > 0) directTargets.push({side: "enemy", index});
+      });
+    }
+  }
+  const previewAction = desktop && direct ? direct : hover
     ? targetActions.find(
         (c) =>
           "target" in c.move &&
           c.move.target?.side === hover.side &&
           c.move.target?.index === hover?.index,
       )
-    : cardActions[0];
+    : desktop
+      ? undefined
+      : cardActions[0];
   const preview =
     previewAction?.move.type === "card"
       ? combat.preview(run.combat, {
@@ -214,8 +306,17 @@ export function ExpeditionTable({
       : undefined;
   const vote = (choice: string) =>
     send({ type: run.phase === "tie" ? "tie" : "vote", choice });
+  // The protocol uses "heal" for both a card ID and instant recovery.
+  // The room resolves this move as recovery, so show that action only once.
+  const rewardCards = run.phase === "reward"
+    ? run.offers[actor]?.filter((id) => !journey || id !== "heal")
+    : undefined;
+  const immediateHeal = journey && hero && hero.hp < hero.maxHp
+    ? moves.find(({ move }) => move.type === "reward" && move.choice === "heal")
+    : undefined;
   const choices = moves.filter(
     (c) =>
+      !(journey && c.move.type === "reward" && c.move.choice === "heal" && c !== immediateHeal) &&
       ![
         "card",
         "potion",
@@ -232,6 +333,61 @@ export function ExpeditionTable({
       ),
   );
   const hand = hero?.hand ?? [];
+  const [peek, setPeek] = useState<string | null>(null);
+  const inspected = hand.find((c) => c.id === (selected ?? peek));
+  const cancelCard = () => {
+    setSelected(null);
+    setHover(null);
+  };
+  const dropAction = (id: string, target?: string) =>
+    moves.find(({ move }) => {
+      if (move.type !== "card" || move.instance !== id) return false;
+      if (target?.startsWith("enemy-") && !run.combat.enemies[Number(target.slice(6))]?.hp) return false;
+      if (move.target)
+        return `${move.target.side}-${move.target.index}` === target;
+      if (!target) return true;
+      const instance = hand.find((card) => card.id === id);
+      if (!instance) return false;
+      const kind = definition(instance).target;
+      return kind === "self"
+        ? target === `hero-${actor}`
+        : kind === "all-enemies" && target.startsWith("enemy-");
+    });
+  const drag = useCardDrag(
+    (id) => {
+      setSelected(id);
+      setHover(null);
+      setMarkMode(false);
+    },
+    cancelCard,
+    (id, target) => {
+      const match = dropAction(id, target);
+      if (match) send(match.move);
+      else cancelCard();
+    },
+    (id, key) => {
+      const target = moves.find(
+        ({ move }) =>
+          move.type === "card" && move.instance === id &&
+          move.target &&
+          `${move.target.side}-${move.target.index}` === key,
+      )?.move;
+      setHover(target && "target" in target ? (target.target ?? null) : null);
+    },
+    (id, key) => !!dropAction(id, key),
+  );
+  const forecast = desktop && !pending && !finishing && !markMode ? preview : undefined;
+  useEffect(() => {
+    if (!desktop || !selected) drag.clear();
+  }, [desktop, selected]);
+  const turnButtons = moves
+    .filter((c) => ["ready", "unready"].includes(c.move.type))
+    .map((c) => (
+      <button key={c.move.type} onClick={() => send(c.move)}>
+        {c.label} · E
+      </button>
+    ));
+
   useGameCommands(
     run.phase === "battle"
       ? [
@@ -250,6 +406,7 @@ export function ExpeditionTable({
             run: () => {
               const card = hand[slot];
               setSelected(card.id);
+              if (desktop) setMarkMode(false);
               const target = moves.find(
                 (c) => c.move.type === "card" && c.move.instance === card.id,
               );
@@ -287,6 +444,7 @@ export function ExpeditionTable({
             run: () => {
               const action =
                 direct ??
+                (desktop && targetActions.length === 1 && !hover ? targetActions[0] : undefined) ??
                 targetActions.find(
                   (c) =>
                     "target" in c.move &&
@@ -372,7 +530,22 @@ export function ExpeditionTable({
       aria-label="秘塔远征牌桌"
       tabIndex={0}
       data-motion-scope="game"
+      data-journey={journey ? run.phase : undefined}
+      data-ink-stage={desktop || journey || atlas || station || summary || undefined}
+      data-outcome-stage={summary || undefined}
+      data-atlas={atlas || undefined}
+      data-biome={largeScreen ? landscape.biome : undefined}
+      data-finishing={finishing || undefined}
+      data-ink-battle={desktop || undefined}
+      data-desktop-expedition={largeScreen || undefined}
     >
+      {largeScreen && (
+        <div
+          aria-hidden="true"
+          key={`${run.chapter}:${run.current}:${run.phase}`}
+          className="exp-passage"
+        />
+      )}
       <header
         className="exp-table-status"
         data-guide-target="expedition.status"
@@ -422,10 +595,10 @@ export function ExpeditionTable({
             </span>
           )}
         </div>
-        <RoguelikeHud className="exp-status-resources" metrics={hero ? [
+        <RoguelikeHud className="exp-status-resources" metrics={hero && !(journey && run.phase === "profession") ? [
           { name: "生命", value: hero.hp, limit: hero.maxHp, tone: "health" },
           { name: "金币", value: hero.gold, tone: "gold" },
-          ...(run.phase === "battle" ? [{ name: "能量", value: hero.energy, tone: "energy" as const }] : []),
+          ...(run.phase === "battle" && !desktop ? [{ name: "能量", value: hero.energy, tone: "energy" as const }] : []),
           { name: "罗盘", value: run.compass },
         ] : []} />
         <div className="exp-status-actions">{statusActions()}</div>
@@ -498,12 +671,17 @@ export function ExpeditionTable({
             onClose={() => setDismissedResult(run.lastNodeResult!.sequence)}
           />
         )}
-      {professionOpen && hero && (
+      {professionOpen && hero && largeScreen && (
+        <Panel open title="职业详情" className="exp-class-sheet" overlayClassName="exp-ink-overlay" onOpenChange={setProfessionOpen}>
+          <ProfessionDetail profession={hero.profession} />
+        </Panel>
+      )}
+      {professionOpen && hero && !largeScreen && (
         <div className="exp-inline-profession">
           <ProfessionDetail profession={hero.profession} />
         </div>
       )}
-      {!["profession", "battle", "map"].includes(run.phase) &&
+      {!soloJourney && !["profession", "battle", "map"].includes(run.phase) &&
         !(run.phase === "tie" && run.votePhase === "map") && (
           <div className="exp-party" data-guide-target="expedition.party">
             {run.combat.heroes.map((h, i) => (
@@ -533,52 +711,105 @@ export function ExpeditionTable({
               </span>
             ))}
           </div>
-          <p className="muted">每人选择一项进阶；全员完成后一起出发。</p>
+          <p className="muted">
+            {soloJourney ? "选择一项进阶，继续远征" : "每人选择一项进阶；全员完成后一起出发。"}
+          </p>
         </section>
       )}
       {run.phase === "profession" && (
         <div
-          className="exp-professions"
-          data-guide-target="expedition.profession"
+          className="exp-profession-stage"
+          data-compact={professionCompact ? "true" : undefined}
         >
-          {heroContent.map((h, i) => (
-            <button
-              key={h.name}
-              aria-pressed={run.professions[actor] === i}
-              data-selected={run.professions[actor] === i}
-              disabled={
-                !moves.some(
+          <div
+            className="exp-professions"
+            data-guide-target="expedition.profession"
+          >
+            {heroContent.map((h, i) => {
+              const intro = professionIntro(i),
+                chosen = run.professions[actor] === i,
+                selectable = moves.some(
                   (c) =>
                     c.move.type === "profession" && c.move.profession === i,
-                )
-              }
-              onClick={() => send({ type: "profession", profession: i })}
-              onMouseEnter={() => setProfessionPreview(i)}
-              onFocus={() => setProfessionPreview(i)}
-            >
-              <span>{h.icon}</span>
-              <h2>{h.name}</h2>
-            </button>
-          ))}
-          <details className="exp-profession-browser">
-            <summary>查看职业详细信息</summary>
-            <div className="exp-profession-tabs" role="tablist">
-              {heroContent.map((profession, index) => (
+                );
+              return (
                 <button
-                  key={profession.name}
-                  role="tab"
-                  aria-selected={professionPreview === index}
-                  onClick={() => setProfessionPreview(index)}
+                  key={h.name}
+                  type="button"
+                  aria-pressed={chosen}
+                  aria-disabled={!selectable}
+                  aria-expanded={
+                    professionCompact
+                      ? professionSheetOpen && previewProfession === i
+                      : undefined
+                  }
+                  aria-controls={
+                    professionCompact
+                      ? professionSheetOpen
+                        ? professionPanelId
+                        : undefined
+                      : professionPanelId
+                  }
+                  data-previewed={(journey && previewProfession === i) || undefined}
+                  data-selected={chosen}
+                  onClick={() => {
+                    setProfessionPreview(i);
+                    if (professionCompact) setProfessionSheetOpen(true);
+                    send({ type: "profession", profession: i });
+                  }}
+                  onMouseEnter={() => {
+                    if (previewProfession !== i) setProfessionPreview(i);
+                  }}
+                  onFocus={() => {
+                    if (previewProfession !== i) setProfessionPreview(i);
+                  }}
                 >
-                  {profession.icon} {profession.name}
+                  <ProfessionArt profession={i} />
+                  <h2>{h.name}</h2>
+                  <p className="exp-profession-verb">{intro.verb}</p>
+                  <small className="exp-profession-skill">
+                    代表技能 · {intro.skillName}
+                  </small>
                 </button>
-              ))}
-            </div>
-            <ProfessionDetail profession={professionPreview} />
-          </details>
+              );
+            })}
+          </div>
+          {!professionCompact && (
+            <aside
+              className="exp-profession-panel"
+              aria-label={journey ? "职业详情" : undefined}
+              aria-labelledby={journey ? undefined : professionPanelHeadingId}
+            >
+              {journey ? (
+                <div id={professionPanelId}>
+                  <ProfessionDetail key={previewProfession} profession={previewProfession}
+                    openingBonus={ascension.startMaxHp + (legacy?.startMaxHp ?? 0) + expeditionDifficulties[run.difficulty].compensation.maxHp} />
+                </div>
+              ) : <ProfessionPreview
+                profession={previewProfession}
+                panelId={professionPanelId}
+                heading="查看职业详细信息"
+                headingId={professionPanelHeadingId}
+                onPreview={setProfessionPreview}
+              />}
+            </aside>
+          )}
+          <ExpeditionDrawer
+            open={professionCompact && professionSheetOpen}
+            title="查看职业详细信息"
+            closeLabel="收起"
+            onClose={() => setProfessionSheetOpen(false)}
+            className="exp-profession-sheet"
+          >
+            <ProfessionPreview
+              profession={previewProfession}
+              panelId={professionPanelId}
+              onPreview={setProfessionPreview}
+            />
+          </ExpeditionDrawer>
         </div>
       )}
-      {ballotPhase(run) && ballotPhase(run) !== "map" && (
+      {!soloJourney && ballotPhase(run) && ballotPhase(run) !== "map" && (
         <VoteStatus
           run={run}
           names={snapshot.seats.map((seat) => seat.name)}
@@ -586,7 +817,7 @@ export function ExpeditionTable({
           avatars={snapshot.seats.map((seat) => seat.avatar ?? "👤")}
         />
       )}
-      {run.lastBallot && !ballotPhase(run) && (
+      {!soloJourney && !(desktop && run.combat.heroes.length === 1) && run.lastBallot && !ballotPhase(run) && (
         <details className="exp-vote-result" key={run.lastBallot.sequence}>
           <summary>投票结果 · {run.lastBallot.label}</summary>
           {Object.entries(run.lastBallot.votes).map(([voter, choice]) => (
@@ -601,6 +832,7 @@ export function ExpeditionTable({
       {(run.phase === "map" ||
         (run.phase === "tie" && run.votePhase === "map")) && (
         <ExpeditionMap
+          atlas={atlas}
           run={run}
           actor={actor}
           available={moves.flatMap((c) =>
@@ -627,6 +859,9 @@ export function ExpeditionTable({
           />
           <div className="exp-battle" data-guide-target="expedition.scene">
             <BattleScene
+              desktop={desktop}
+              forecast={forecast}
+              finalTurn={finishing ? battle?.combat : undefined}
               key={`${run.runId}:${run.combat.battleSerial}`}
               markers={run.marks.map((mark) => ({
                 target: mark.target,
@@ -646,6 +881,10 @@ export function ExpeditionTable({
                   setMarkMode(false);
                   return;
                 }
+                if (direct && directTargets.some(t => t.side === target.side && t.index === target.index)) {
+                  send(direct.move);
+                  return;
+                }
                 const match = targetActions.find(
                   (c) =>
                     "target" in c.move &&
@@ -659,7 +898,7 @@ export function ExpeditionTable({
                   ? moves.flatMap((c) =>
                       c.move.type === "ping" ? [c.move.target] : [],
                     )
-                  : targetActions.flatMap((c) =>
+                  : directTargets.length ? directTargets : targetActions.flatMap((c) =>
                       "target" in c.move && c.move.target
                         ? [c.move.target]
                         : [],
@@ -672,7 +911,8 @@ export function ExpeditionTable({
               )}
             />
           </div>
-          {preview && (
+
+          {!desktop && preview && (
             <p className="exp-preview" aria-live="polite">
               预计伤害{" "}
               {run.combat.enemies.reduce(
@@ -721,7 +961,7 @@ export function ExpeditionTable({
             {!replay && (
               <ExpeditionHint
                 text={
-                  pending
+                  finishing ? (live.phase === "lost" ? "队伍倒下了" : "战斗胜利") : pending
                     ? "正在确认操作…"
                     : hero?.ready
                       ? "你已结束行动，等待队友"
@@ -731,10 +971,13 @@ export function ExpeditionTable({
                           ? "点击确认使用，或按 Enter"
                           : selected
                             ? "点击高亮角色确认目标"
-                            : `剩余 ${hero?.energy ?? 0} 能量，选择手牌或结束行动`
+                            : desktop
+                              ? "拖牌至目标，或点击选牌，右键查看详情"
+                              : `剩余 ${hero?.energy ?? 0} 能量，选择手牌或结束行动`
                 }
               />
             )}
+
             {selected && !pending && (
               <button
                 onClick={() => {
@@ -765,13 +1008,7 @@ export function ExpeditionTable({
                 确认使用
               </button>
             )}
-            {moves
-              .filter((c) => ["ready", "unready"].includes(c.move.type))
-              .map((c) => (
-                <button key={c.move.type} onClick={() => send(c.move)}>
-                  {c.label} · E
-                </button>
-              ))}
+            {!desktop && turnButtons}
             {hero?.potions.map((id, i) => (
               <button
                 key={i}
@@ -788,16 +1025,34 @@ export function ExpeditionTable({
               </button>
             ))}
           </div>
+          {desktop && hero && (
+            <Energy
+              value={hero.energy}
+              cost={inspected ? definition(inspected).cost : undefined}
+              after={forecast?.heroes[actor]?.energy}
+            />
+          )}
+          {desktop && <div className="exp-turn">{turnButtons}</div>}
+          {desktop && drag.guide}
           <div
+            {...(desktop ? drag.handlers : {})}
+            onMouseOver={desktop ? (event) => {
+              const card = (event.target as Element).closest<HTMLElement>("[data-card-instance]");
+              setPeek(card?.dataset.cardInstance ?? null);
+            } : undefined}
+            onMouseLeave={desktop ? () => setPeek(null) : undefined}
             className="exp-table-hand"
+            style={desktop ? { "--hand-count": hand.length } as React.CSSProperties : undefined}
             data-guide-target="expedition.hand"
             data-room-region="expedition.hand"
             data-motion-zone="expedition.hand"
           >
-            {hero?.hand.map((card) => (
+            {hero?.hand.map((card, index) => (
               <ExpeditionCard
                 key={card.id}
                 instance={card}
+                ink={desktop}
+                tilt={desktop ? Math.max(-2, Math.min(2, index - (hand.length - 1) / 2)) : undefined}
                 selected={selected === card.id}
                 disabled={
                   !moves.some(
@@ -819,13 +1074,17 @@ export function ExpeditionTable({
         run.combat.enemies.some(
           (enemy) => enemy.key === "advanced-shield" && enemy.hp > 0,
         ) && (
-          <p role="status">
+          <p className="exp-battle-note" role="status">
             屏障机关存活：每轮开始时，其他敌人获得 {advancedBalance.shield}{" "}
             格挡。击破机关可停止加固。
           </p>
         )}
       {run.phase === "battle" && run.teamContract && (
-        <section aria-label="协作契约">
+        <section
+          className="exp-team-contract"
+          aria-label="协作契约"
+          data-status={run.teamContract.status}
+        >
           <strong>
             协作契约：
             {
@@ -867,7 +1126,12 @@ export function ExpeditionTable({
       {moves
         .filter((c) => c.move.type === "compass-supply")
         .map((c) => (
-          <button key={c.label} disabled={pending} onClick={() => send(c.move)}>
+          <button
+            key={c.label}
+            className="exp-compass-supply"
+            disabled={pending}
+            onClick={() => send(c.move)}
+          >
             {c.label}
           </button>
         ))}
@@ -876,11 +1140,12 @@ export function ExpeditionTable({
           className="exp-node-content"
           data-guide-target="expedition.rewards"
         >
-          <h2>选择自己的战利品</h2>
+          <h2>{journey ? "选择一张牌加入牌组" : "选择自己的战利品"}</h2>
           <div className="exp-reward-cards">
-            {run.offers[actor]?.map((id, i) => (
+            {rewardCards?.map((id, i) => (
               <ExpeditionCard
                 key={id}
+                ink={journey}
                 instance={{ card: id, id: `reward-${i}`, upgradeLevel: 0 }}
                 disabled={!moves.some((c) => c.move.type === "reward")}
                 onChoose={() => send({ type: "reward", choice: id })}
@@ -891,6 +1156,7 @@ export function ExpeditionTable({
       )}
       {run.phase === "shop" && hero && (
         <Shop
+          ink={journey}
           hero={hero}
           items={run.shop[actor] ?? []}
           moves={moves.map((c) => c.move)}
@@ -913,6 +1179,7 @@ export function ExpeditionTable({
       )}
       {run.phase === "event" && (
         <div className="exp-node-content">
+          {journey && <EventScene event={run.event!} />}
           <h2>{storyEvents[run.event!].name}</h2>
           <p>{storyEvents[run.event!].text}</p>
           <div
@@ -956,7 +1223,7 @@ export function ExpeditionTable({
               </button>
             )}
           </div>
-          <p className="muted">选择对全队生效；支出由每人分别承担。</p>
+          {!soloJourney && <p className="muted">选择对全队生效；支出由每人分别承担。</p>}
         </div>
       )}
       {run.phase === "recruit" && (
@@ -1013,7 +1280,7 @@ export function ExpeditionTable({
         </div>
       )}
       {run.phase in optionalNodeText && (
-        <div className="exp-node-content">
+        <div className="exp-node-content exp-encounter">
           <h2>
             {optionalNodeText[run.phase as keyof typeof optionalNodeText].name}
           </h2>
@@ -1038,26 +1305,31 @@ export function ExpeditionTable({
         </div>
       )}
       {run.phase === "holder" && (
-        <h2>把{relics[run.selectedRelic!].name}交给谁？</h2>
+        <div className="exp-node-content exp-encounter">
+          <h2>把{relics[run.selectedRelic!].name}交给谁？</h2>
+        </div>
       )}
       {run.phase === "tie" && run.votePhase !== "map" && (
-        <h2>
-          票数相同，请领队{" "}
-          {
-            snapshot.seats[Math.max(0, run.floor) % run.combat.heroes.length]
-              ?.name
-          }{" "}
-          决定
-        </h2>
+        <div className="exp-node-content exp-encounter">
+          <h2>
+            票数相同，请领队{" "}
+            {
+              snapshot.seats[Math.max(0, run.floor) % run.combat.heroes.length]
+                ?.name
+            }{" "}
+            决定
+          </h2>
+        </div>
       )}
       {["camp", "recovery"].includes(run.phase) && hero && (
         <RestSite
+          ink={journey}
           key={`${run.current}:${run.phase}`}
           hero={hero}
           moves={moves.filter((c) => c.move.type !== "ping").map((c) => c.move)}
           send={send}
           recovery={run.phase === "recovery"}
-          recoveryMultiplier={ascension.campHealing}
+          recoveryMultiplier={ascension.campHealing * (journey ? legacy?.campHealing ?? 1 : 1)}
         />
       )}
       {!(run.phase === "tie" && run.votePhase === "map") &&
@@ -1084,12 +1356,14 @@ export function ExpeditionTable({
                 }
                 onClick={() => send(c.move)}
               >
-                {c.label}
+                {c === immediateHeal && hero
+                  ? `恢复 ${Math.min(8, hero.maxHp - hero.hp)} 生命`
+                  : c.label}
               </button>
             ))}
           </div>
         )}
-      {[
+      {!soloJourney && [
         "reward",
         "shop",
         "camp",
@@ -1115,6 +1389,7 @@ export function ExpeditionTable({
         <ExpeditionVictory run={run} />
       )}
       <Inventory
+        ink={largeScreen}
         hero={inspect !== null ? run.combat.heroes[inspect] : undefined}
         name={inspect !== null ? (snapshot.seats[inspect]?.name ?? "") : ""}
         onClose={() => setInspect(null)}

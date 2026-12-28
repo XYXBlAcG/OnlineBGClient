@@ -63,6 +63,18 @@ for (const id of [6749, 5051, 8280, 1983]) {
   } });
   selected.set(id, generate(ast.program.body[0].expression, { comments: false }).code);
 }
+const sgsRulesAst = parse(`(${selected.get(5051)})`);
+let sgsTwoPlayerModes = 0;
+traverse(sgsRulesAst, { FunctionDeclaration(path) {
+  if (path.node.id.name !== 'q' || path.node.params.length !== 3) return;
+  let teamLabel = false;
+  path.traverse({ StringLiteral(inner) { if (inner.node.value === '按奇偶分队') teamLabel = true; } });
+  if (!teamLabel) return;
+  path.node.body.body.unshift(parse('(function(){ if (r === 2) return n ? "双人对决(随机选人先出牌；先出牌人初始牌1；若死则下个队友摸1牌)" : "双人对决"; })').program.body[0].expression.body.body[0]);
+  sgsTwoPlayerModes++;
+} });
+if (sgsTwoPlayerModes !== 1) throw new Error('Sanguosha two-player mode wording boundary changed');
+selected.set(5051, generate(sgsRulesAst.program.body[0].expression, { comments: false }).code);
 const gameAst = parse(`(${selected.get(6749)})`);
 let chooseHero;
 let resolveCounterspell;
@@ -238,6 +250,13 @@ traverse(ddzAst, { CallExpression(path) {
   const member = callee.type === 'SequenceExpression' ? callee.expressions.at(-1) : callee;
   if (member.type === 'MemberExpression' && member.object.name === 'l' && ['h8', '$9'].includes(member.property.name)) { path.replaceWith(parse('false').program.body[0].expression); ddzUnsupportedControls++; }
 } });
+let ddzCountdownTypos = 0;
+traverse(ddzAst, { StringLiteral(path) {
+  if (path.node.value !== "秒后后可抢地主") return;
+  path.node.value = "秒后可抢地主";
+  ddzCountdownTypos++;
+} });
+if (ddzCountdownTypos !== 1) throw new Error('Dou dizhu countdown wording boundary changed');
 if (ddzUnsupportedControls !== 2) throw new Error('Dou dizhu control boundary changed');
 if (ddzViewBindings !== 1) throw new Error('Dou dizhu view boundary changed');
 selected.set(6544, generate(ddzAst.program.body[0].expression, { comments: false }).code);

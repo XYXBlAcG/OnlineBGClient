@@ -41,7 +41,16 @@ function Particle({
       endCallback.current(event.id);
       return;
     }
-    const clip = effectClip(bounds, window.innerWidth, window.innerHeight);
+    const clip = effectClip(
+      {
+        left: bounds.left - 48,
+        top: bounds.top - 48,
+        right: bounds.right + 48,
+        bottom: bounds.bottom + 48,
+      },
+      window.innerWidth,
+      window.innerHeight,
+    );
     element.parentElement!.style.clipPath = `inset(${clip.top}px ${clip.right}px ${clip.bottom}px ${clip.left}px)`;
     if (sound) playCue("interaction");
     const end = destination.point,
@@ -60,7 +69,9 @@ function Particle({
     );
     element.style.setProperty("--effect-color", effect.color);
     const fragments: HTMLSpanElement[] = [];
-    let frame = 0,
+    let ring: HTMLSpanElement | undefined,
+      ringAnimation: Animation | undefined,
+      frame = 0,
       positionKey = "";
     const track = () => {
       const target = effectAnchorRect(surface, targetSelector),
@@ -73,7 +84,16 @@ function Particle({
       const current = surface.getBoundingClientRect(),
         a = target.point,
         b = motion && source ? source.point : a;
-      const clip = effectClip(current, window.innerWidth, window.innerHeight);
+      const clip = effectClip(
+        {
+          left: current.left - 48,
+          top: current.top - 48,
+          right: current.right + 48,
+          bottom: current.bottom + 48,
+        },
+        window.innerWidth,
+        window.innerHeight,
+      );
       element.parentElement!.style.clipPath = `inset(${clip.top}px ${clip.right}px ${clip.bottom}px ${clip.left}px)`;
       element.style.left = `${b.x}px`;
       element.style.top = `${b.y}px`;
@@ -96,6 +116,10 @@ function Particle({
           f.style.left = `${a.x}px`;
           f.style.top = `${a.y}px`;
         });
+        if (ring) {
+          ring.style.left = `${a.x}px`;
+          ring.style.top = `${a.y}px`;
+        }
       }
       frame = requestAnimationFrame(track);
     };
@@ -117,6 +141,20 @@ function Particle({
       easing: enhanced ? "linear" : "ease-out",
       fill: "both",
     });
+    ring = document.createElement("span");
+    ring.dataset.ring = event.id;
+    ring.className = `interaction-ring effect-${effect.style}`;
+    ring.style.left = `${end.x}px`;
+    ring.style.top = `${end.y}px`;
+    ring.style.setProperty("--effect-color", effect.color);
+    element.parentElement?.appendChild(ring);
+    ringAnimation = ring.animate(frames.ring, {
+      duration: frames.ringDuration,
+      delay: frames.impactAt,
+      easing: "ease-out",
+      fill: "both",
+    });
+    ringAnimation.onfinish = () => ring?.remove();
     frames.fragments.forEach((keyframes, index) => {
       const fragment = document.createElement("span");
       fragment.dataset.fragment = event.id;
@@ -141,7 +179,7 @@ function Particle({
       element.parentElement?.appendChild(fragment);
       fragment.animate(keyframes, {
         duration: frames.fragmentDuration,
-        delay: frames.impactAt + (index % 4) * 24,
+        delay: frames.impactAt + (index % 4) * frames.stagger,
         easing: "ease-out",
         fill: "both",
       }).onfinish = () => fragment.remove();
@@ -152,13 +190,18 @@ function Particle({
     };
     const finished = window.setTimeout(
       () => endCallback.current(event.id),
-      Math.max(frames.duration, frames.impactAt + frames.fragmentDuration + 72),
+      Math.max(
+        frames.duration,
+        frames.impactAt + 3 * frames.stagger + frames.fragmentDuration + 72,
+      ),
     );
     return () => {
       stopTracking();
       element.style.visibility = "hidden";
       window.clearTimeout(finished);
       animation.cancel();
+      ringAnimation?.cancel();
+      ring?.remove();
       fragments.forEach((fragment) => {
         fragment.getAnimations().forEach((animation) => animation.cancel());
         fragment.remove();

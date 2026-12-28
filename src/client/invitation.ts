@@ -1,4 +1,8 @@
 import { roomIdSchema } from "../domain/protocol";
+export function roomIdentityKey(service: string, room: string): string {
+  return `room:${new URL(service).origin}:${room}`;
+}
+
 export interface Invitation {
   room: string;
   service: string;
@@ -23,4 +27,14 @@ export function invitationLink(room: string, service: string): string {
   const url = new URL(service);
   url.searchParams.set("room", room);
   return url.href;
+}
+
+// Only a confirmed closure of this invitation invalidates the deep link.
+// Preserve the native shell flags, other query parameters and fragment.
+export function withoutClosedInvitation(href: string, room: string): URL | null {
+  const url = new URL(href);
+  if (!room || url.searchParams.get("room")?.trim() !== room) return null;
+  for (const key of ["room", "service", "spectator", "name"])
+    url.searchParams.delete(key);
+  return url;
 }

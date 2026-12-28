@@ -55,16 +55,16 @@ it("derives exact checkers camp and own movable pieces from real rules", () => {
 
 it("locates precise UNO and DDZ elements instead of the whole table", () => {
   const uno = roomSnapshot("uno", 2);
-  expect(guideTarget("uno.hand", uno).selector).toBe(".uno-list > .uno");
-  expect(guideTarget("uno.top", uno).selector).toBe(".uno-last-card");
+  expect(guideTarget("uno.hand", uno).selector).toBe('[data-guide-target="uno.hand"]');
+  expect(guideTarget("uno.top", uno).selector).toBe('[data-guide-target="uno.top"]');
   expect(guideTarget("uno.deck", uno).selector).toBe(
     '[data-motion-zone="uno.deck"]',
   );
   expect(guideTarget("uno.players", uno).selector).toBe(
-    '[data-table-region="players"] .w-36 > div',
+    '[data-guide-target="uno.players"]',
   );
   expect(guideTarget("uno.actions", uno).selector).toBe(
-    '[data-table-region="hand"] > .flex.flex-wrap > button',
+    '[data-guide-target="uno.actions"] button',
   );
   const ddz = roomSnapshot("ddz", 3);
   expect(guideTarget("ddz.hand", ddz).selector).toContain(".ddz-my-poker");
@@ -83,7 +83,8 @@ it("uses leaf selectors for every complex guide target", () => {
   const expected: Partial<Record<string, string>> = {
     "fxq.roll": ".text-center button.primary",
     "fxq.plane": ".fxq-selectable-plane",
-    "fxq.landing": ".flight-landing-marker circle",
+    "fxq.landing":
+      '[data-guide-target="fxq.landing"], .flight-landing-marker circle',
     "fxq.weather": '[data-guide-target="fxq.weather"]',
     "scmj.tile": ".scmj-hand .scmj-tile",
     "scmj.exchange": '[data-guide-target="scmj.exchange"]',

@@ -1,4 +1,5 @@
 import { chromium, expect } from "@playwright/test";
+import { clickRoomMenuOption, roomGame } from "./browser-controls.mjs";
 import { existsSync } from "node:fs";
 import { mkdtemp, mkdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -80,10 +81,7 @@ try {
       );
     }, fixture);
     await page.goto(`${endpoint}/?room=${fixture.id}`);
-    await page.getByLabel("昵称", { exact: true }).fill("甲");
-    await page
-      .getByRole("button", { name: "加入 / 恢复房间", exact: true })
-      .click();
+    await roomGame(page).waitFor();
     const guest = await browser.newPage();
     await guest.addInitScript(
       (fixture) =>
@@ -94,31 +92,34 @@ try {
       fixture,
     );
     await guest.goto(`${endpoint}/?room=${fixture.id}`);
-    await guest.getByLabel("昵称", { exact: true }).fill("乙");
-    await guest
-      .getByRole("button", { name: "加入 / 恢复房间", exact: true })
-      .click();
+    await roomGame(guest).waitFor();
     await page.screenshot({
       path: `.tmp/screenshots/guide-before-${fixture.kind}.png`,
     });
-    await page.getByRole("button",{name:"新手引导",exact:true}).click();
+    await clickRoomMenuOption(page, "新手引导");
     const guide = page.locator(".beginner-guide-content");
     await expect(guide).toBeVisible();
-    const locator = guide.locator(".beginner-guide-context > button");
+    const locator = guide.locator(".beginner-guide-action-row .primary-button");
     await locator.click();
     await expect(page.getByLabel("教学目标标记")).toBeVisible();
     const target = page.locator("[data-guide-focus]");
     expect(await target.count()).toBeGreaterThan(0);
     await expect(page.locator("svg[data-guide-focus]")).toHaveCount(0);
-    for (const node of await target.all())
-      await expect(node).toHaveAttribute(
-        "data-guide-target",
-        /^(tq\.cell|ktd\.build|ccbs\.market|dy\.card|sgs\.hero)$/,
-      );
+    const expectedTarget = {
+      tq: '[data-guide-target="tq.cell"]',
+      ktd: '[data-guide-target="ktd.build"]',
+      ccbs: '[data-guide-target="ccbs.market"]',
+      dy: '[data-guide-target="dy.card"]',
+      sgs: ".sgs-hero",
+    }[fixture.kind];
+    expect(
+      await target.evaluateAll(
+        (nodes, selector) => nodes.every((node) => node.matches(selector)),
+        expectedTarget,
+      ),
+    ).toBe(true);
     if (fixture.kind === "tq") {
       await expect(target).toHaveCount(10);
-      await page.getByRole("button", { name: "缩小地图", exact: true }).click();
-      await expect(page.getByLabel("地图缩放")).toHaveText("50%");
       await expect
         .poll(() => page.locator(".guide-highlight .guide-ring").count())
         .toBe(10);
@@ -159,7 +160,7 @@ try {
   }
   expect(errors).toEqual([]);
   console.log(
-    "PASS: five real games and all guide steps, semantic element targets, checkers camp/zoom and missing-target prerequisite",
+    "PASS: five real games and all guide steps, semantic element targets and missing-target prerequisite",
   );
 } finally {
   await browser.close();

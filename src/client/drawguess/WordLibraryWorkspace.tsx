@@ -135,7 +135,7 @@ export function WordLibraryWorkspace<Word extends LibraryWord>({
             <Button type="button" onClick={() => applySystem(chosen, "reset")}>恢复默认</Button>
             <Button type="button" onClick={() => setSelected([])}>取消选择</Button>
           </div>}
-          <ul className="word-rows" aria-label="词条">
+          <ul className="word-rows" aria-label="词条" key={JSON.stringify([currentPage, query, source, status, pos, category, sort])}>
             {shown.map((row) => {
               const details = [row.original?.word !== row.word.word ? row.original?.word : "", ...row.word.aliases].filter(Boolean).join("、");
               const tag = row.disabled ? "停用" : row.modified ? "已修改" : row.original ? "系统" : "自定义";

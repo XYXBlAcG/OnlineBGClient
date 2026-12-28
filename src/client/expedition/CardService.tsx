@@ -9,12 +9,14 @@ import { cardComparison } from "./presentation";
 export function CardService({
   mode,
   hero,
+  ink = false,
   moves,
   onChoose,
   price = 0,
 }: {
   mode: "upgrade" | "remove";
   hero: Hero;
+  ink?: boolean;
   moves: ExpeditionMove[];
   onChoose: (move: ExpeditionMove) => void;
   price?: number;
@@ -42,6 +44,7 @@ export function CardService({
         <div className="exp-service-cards">
           {cards.map((instance) => (
             <ExpeditionCard
+              ink={ink}
               key={instance.id}
               instance={instance}
               selected={selected === instance.id}
@@ -63,7 +66,7 @@ export function CardService({
                 <div className="exp-upgrade-comparison">
                   <section>
                     <small>当前 · 强化 {card.upgradeLevel}</small>
-                    <ExpeditionCard instance={card} />
+                    <ExpeditionCard ink={ink} instance={card} />
                   </section>
                   <section>
                     <small>
@@ -71,7 +74,7 @@ export function CardService({
                         ? `强化 ${comparison.upgraded.upgradeLevel} 后`
                         : "已达强化上限"}
                     </small>
-                    <ExpeditionCard instance={comparison.upgraded} />
+                    <ExpeditionCard ink={ink} instance={comparison.upgraded} />
                   </section>
                   <p>
                     {comparison.costBefore !== comparison.costAfter
@@ -84,7 +87,7 @@ export function CardService({
                 </div>
               ) : (
                 <>
-                  <ExpeditionCard instance={card} />
+                  <ExpeditionCard ink={ink} instance={card} />
                   <p>
                     同名牌{" "}
                     {cards.filter((value) => value.card === card.card).length}{" "}
@@ -102,7 +105,7 @@ export function CardService({
                 </p>
               )}
               <button
-                className="primary"
+                className={ink ? "exp-confirm-service" : "primary"}
                 disabled={!move}
                 onClick={() => {
                   if (move) onChoose(move);

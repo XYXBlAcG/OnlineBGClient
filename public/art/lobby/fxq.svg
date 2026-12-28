@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180" viewBox="0 0 320 180">
+ <defs>
+  <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#4598db"/><stop offset="1" stop-color="#ace5e8"/></linearGradient>
+  <linearGradient id="red" x2="0" y2="1"><stop stop-color="#ff985b"/><stop offset=".4" stop-color="#fb4936"/><stop offset="1" stop-color="#b12136"/></linearGradient>
+  <path id="cloud" d="M0 0Q4-23 30-17C35-52 96-60 93-19Q127-27 131 0" fill="white"/>
+ </defs>
+ <rect width="320" height="180" fill="url(#sky)"/>
+ <circle cx="246" cy="39" r="26" fill="#ffe885"/>
+ <use href="#cloud" x="-30" y="68" opacity=".8"/><use href="#cloud" x="227" y="130"/><use href="#cloud" x="28" y="190"/>
+ <path d="M-40 80C45 166-20 173 95 127" stroke="#fffef2" stroke-width="12" stroke-linecap="round" fill="none" stroke-dasharray="16 13"/>
+ <g transform="translate(156 89) rotate(-20)" stroke-linejoin="round">
+  <path d="M-4-6-54-56Q-51-70-22-61L55-9" fill="#a73341"/>
+  <path d="M-2-17C-2-60 51-49 53-9" stroke="#e4eef6" stroke-width="5" fill="#176687"/>
+  <path d="M11-28Q13-36 25-35" stroke="#a4e7ff" stroke-width="6" stroke-linecap="round"/>
+  <path d="M-90 1-103-35Q-77-46-54-9L49-21C97-22 112 18 53 31Q5 38-90 1" fill="url(#red)"/>
+  <path d="M-68-13-60-1M-55-9-48 2" stroke="#fff4c6" stroke-width="7"/>
+  <path d="M6 4 56 10-23 57Q-49 62-56 50Z" fill="#b32136"/>
+  <path d="M6 3 55 7-23 52Q-47 57-56 47Z" fill="#ffce46"/>
+  <path d="M-34 33-14 46M-20 24-1 38" stroke="#e63a33" stroke-width="9"/>
+  <path d="M71-17V24" stroke="#ffdf67" stroke-width="9"/>
+  <ellipse cx="96" cy="3" rx="11" ry="57" fill="#fff" opacity=".33"/>
+  <path d="M96 4Q77-44 94-47L99 5Q119 52 101 53Z" fill="#29416d"/><circle cx="97" cy="4" r="9" fill="#ffbd38"/>
+ </g>
+</svg>

@@ -1,4 +1,5 @@
 import { chromium, expect } from "@playwright/test";
+import { clickRoomMenuOption } from "./browser-controls.mjs";
 import { existsSync } from "node:fs";
 import { mkdtemp, rm, mkdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -124,9 +125,7 @@ try {
     { token: tokens[0], room: room.id },
   );
   await page.goto(`${endpoint}/?room=${room.id}`);
-  await page
-    .getByRole("button", { name: "加入 / 恢复房间", exact: true })
-    .click();
+  await page.locator(".original-game").waitFor();
   const phoneContext = await browser.newContext({
     viewport: { width: 390, height: 844 },
     isMobile: true,
@@ -140,17 +139,14 @@ try {
     { token: tokens[1], room: room.id },
   );
   await phone.goto(`${endpoint}/?room=${room.id}`);
-  await phone.getByLabel("昵称", { exact: true }).fill("乙");
-  await phone
-    .getByRole("button", { name: "加入 / 恢复房间", exact: true })
-    .click();
+  await phone.locator(".original-game").waitFor();
   const card = page.locator(`[data-card-guide="${trickName}"]`).first();
   await expect(card).toBeVisible();
   const selection = await page.locator(".original-game .sgs-select").count();
   await card.hover({ position: { x: 10, y: 10 } });
   await expect(page.locator(".ui-tooltip")).toContainText("具体作用");
   await expect(page.locator(".ui-tooltip")).toContainText("同花色");
-  await page.locator(".app-mark").hover();
+  await page.locator(".room-toolbar .room-heading").hover();
   await page.mouse.move(5, 5, { steps: 10 });
   await expect(page.locator(".ui-tooltip")).toHaveCount(0);
   await card.focus();
@@ -180,15 +176,13 @@ try {
     .getByRole("dialog")
     .getByRole("button", { name: "关闭说明", exact: true })
     .click();
-  await page.getByRole("button", { name: "新手引导", exact: true }).click();
+  await clickRoomMenuOption(page, "新手引导");
   const guide = page.getByRole("region", { name: "三国杀新手引导" });
   await expect(guide.locator("ol li")).toHaveCount(3);
-  await guide
-    .getByRole("button", { name: "查看我的武将", exact: true })
-    .click();
-  await expect(
-    page.locator('[data-guide-target="sgs.hero"][data-guide-focus]'),
-  ).toBeVisible();
+  const locateHero = guide.locator(".beginner-guide-action-row .primary-button");
+  await expect(locateHero).toContainText("查看我的武将");
+  await locateHero.click();
+  await expect(page.locator(".sgs-hero[data-guide-focus]")).toBeVisible();
   await expect(page.getByLabel("教学目标标记")).toBeVisible();
   await expect(
     page.getByRole("complementary", { name: "牌桌引导定位" }),
@@ -200,7 +194,9 @@ try {
   await expect(guide).toContainText("你现在有");
   await mkdir(".tmp/screenshots", { recursive: true });
   await page.screenshot({ path: ".tmp/screenshots/education-sgs-desktop.png" });
-  await page.getByRole("button", { name: "新手引导", exact: true }).click();
+  await guide
+    .getByRole("button", { name: "关闭新手引导", exact: true })
+    .click();
   await expect(page.locator(".original-game [data-guide-focus]")).toHaveCount(
     0,
   );

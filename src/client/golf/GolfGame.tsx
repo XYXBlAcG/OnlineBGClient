@@ -38,7 +38,10 @@ export function GolfGame({
     window.addEventListener("resize", update);
     return () => window.removeEventListener("resize", update);
   }, []);
-  const kind = resolveSceneRenderer(preference, fallback, detected);
+  const kind = resolveSceneRenderer(preference, fallback, detected, {
+    minAutoWidth: 360,
+    allowCoarseAuto: true,
+  });
   const change = (next: SceneRenderer) => {
     setOverride(next);
     setFallback(false);

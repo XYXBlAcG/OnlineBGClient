@@ -3,6 +3,7 @@
   display: none;
 }
 .app-shell.table-focused {
+  position: relative;
   height: var(--mobile-height, 100dvh);
   min-height: 0;
   padding: 0;
@@ -18,7 +19,10 @@
   gap: 6px;
   width: 100%;
 }
-.table-focused .game-area > :not(.room-game-scene, .arcade-progress) {
+.table-focused .game-area {
+  position: relative;
+}
+.table-focused .game-area > :not(.room-game-scene, .arcade-progress, .focus-controls) {
   display: none;
 }
 .table-focused .game-stage {
@@ -29,34 +33,82 @@
   margin: 0;
   min-height: 0;
 }
-.focus-controls {
-  flex: none;
+.app-shell .focus-controls {
+  position: absolute;
+  right: max(10px, env(safe-area-inset-right));
+  bottom: max(10px, env(safe-area-inset-bottom));
+  z-index: 9;
   display: flex;
-  justify-content: flex-end;
   align-items: center;
-  gap: 8px;
-  padding: 4px max(8px, env(safe-area-inset-right))
-    max(4px, env(safe-area-inset-bottom));
-  min-height: 38px;
-  background: var(--canvas);
+  justify-content: flex-end;
+  gap: 6px;
+  max-width: calc(100% - 20px);
+  min-height: 0;
+  padding: 0;
+  background: none;
 }
-.focus-controls button {
+.focus-controls > button {
   font-size: var(--font-size-control);
-  min-height: 36px;
+  min-height: 32px;
+}
+.app-shell .focus-controls > button,
+.app-shell .focus-controls .focus-more summary,
+.app-shell .focus-controls .ui-select {
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  box-shadow:
+    0 4px 14px rgb(0 0 0 / 16%),
+    inset 0 0 0 1px color-mix(in srgb, var(--line) 72%, transparent);
+  backdrop-filter: blur(8px);
+}
+.app-shell .focus-controls > button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 5px 9px;
+  min-height: 32px;
+}
+.app-shell .focus-controls > button.immersive-chat {
+  width: 32px;
+  min-width: 32px;
+  padding: 0;
+}
+.app-shell
+  .focus-controls
+  > button:is([aria-expanded="true"], [aria-pressed="true"]) {
+  color: var(--accent);
+  background: var(--raised);
+}
+.app-shell .focus-controls button kbd {
+  margin-left: 0;
+}
+.focus-controls .table-status-chip {
+  margin-right: 0;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: min(280px, 42vw);
 }
 
 .focus-more {
   position: relative;
 }
-.focus-more summary {
+.app-shell .focus-controls .focus-more summary {
   display: grid;
   place-items: center;
   cursor: pointer;
-  min-width: 38px;
-  min-height: 36px;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0;
   border-radius: 8px;
-  background: var(--surface);
   list-style: none;
+  color: color-mix(in srgb, var(--text) 82%, transparent);
+}
+@media (pointer: coarse) {
+  .app-shell .focus-controls .focus-more summary {
+    min-width: 40px;
+    min-height: 40px;
+  }
 }
 .focus-more summary::-webkit-details-marker {
   display: none;
@@ -71,6 +123,18 @@
   border-radius: 8px;
   background: var(--surface);
   box-shadow: var(--shadow);
+}
+.mobile-shell .focus-controls > button,
+.mobile-shell .focus-controls .focus-more summary {
+  min-width: 40px;
+  min-height: 40px;
+}
+.mobile-shell .focus-controls > button {
+  padding: 0 8px;
+}
+.mobile-shell .focus-controls > button.immersive-chat {
+  width: 40px;
+  padding: 0;
 }
 .table-focused .miner-profile-button {
   display: none;

@@ -49,7 +49,7 @@ gh push origin vX.Y.Z
 
 ## Release 格式
 
-每个版本只有一个 Release：标签 `vX.Y.Z`，标题 `OnlineBGClient X.Y.Z`。资产命名、说明、`latest.json` 和 `SHA256SUMS.txt` 由 [发布资产脚本](../scripts/release-assets.mjs) 生成，草稿、上传和发布由 [发布脚本](../scripts/publish-release.mjs) 执行。
+每个版本只有一个 Release：标签 `vX.Y.Z`，标题 `OnlineBGClient X.Y.Z`。资产命名、说明、更新清单（正式版 `latest.json`，预览版 `latest-preview.json`）和 `SHA256SUMS.txt` 由 [发布资产脚本](../scripts/release-assets.mjs) 生成，草稿、上传和发布由 [发布脚本](../scripts/publish-release.mjs) 执行。
 
 - 资产统一为 `OnlineBGClient-X.Y.Z-<平台>-<架构>[-unsigned].<扩展名>`。
 - 说明固定包含「更新内容」和「下载」，下载表覆盖 Windows、macOS 与可选共享资源。
@@ -135,8 +135,9 @@ gh run list --workflow desktop.yml --limit 3
 
 确认：
 
-- Release 不是 draft，标题和标签符合 `OnlineBGClient X.Y.Z` / `vX.Y.Z`。
-- Windows `.exe`、macOS `.app.tar.gz`、签名、`latest.json`、`SHA256SUMS.txt` 均存在；Release 中不应出现 `.ipa`。
+- Release 不是 draft，标题和标签符合 `OnlineBGClient X.Y.Z` / `vX.Y.Z`；预览版还应确认 `isPrerelease` 为 true 且不占用 latest。
+- Windows `.exe`、macOS `.app.tar.gz`、签名、更新清单（正式版 `latest.json`，预览版 `latest-preview.json`）、`SHA256SUMS.txt` 均存在；Release 中不应出现 `.ipa`。
+- 预览版还须确认滚动 `preview` Release 中的 `latest-preview.json` 已指向本次版本。
 - 所有 job 完成且 release job 成功。
 - 客户端自动更新所需的签名和版本号一致。
 - 不存在独立的 `ios-*` Release。

@@ -1,3 +1,4 @@
+import { contactNoise, type TableCue, type TableEffect } from "./table-cues";
 export type Cue =
   | "message"
   | "turn"
@@ -30,6 +31,52 @@ export class CuePlayer {
   async unlock(): Promise<void> {
     this.context ??= this.create();
     if (this.context.state === "suspended") await this.context.resume();
+  }
+  private materials = new Map<TableEffect, AudioBuffer>();
+  contacts(cues: TableCue[], volume: number, rate = 1) {
+    const ctx = this.context;
+    if (
+      !ctx ||
+      ctx.state !== "running" ||
+      volume <= 0 ||
+      (typeof document !== "undefined" && document.hidden)
+    )
+      return;
+    const pending = new Set<AudioBufferSourceNode>();
+    const now = ctx.currentTime;
+    for (const { kind, level, ms, pan } of cues) {
+      let buffer = this.materials.get(kind);
+      if (!buffer) {
+        const data = contactNoise(kind, ctx.sampleRate);
+        buffer = ctx.createBuffer(1, data.length, ctx.sampleRate);
+        buffer.getChannelData(0).set(data);
+        this.materials.set(kind, buffer);
+      }
+      const source = ctx.createBufferSource(),
+        gain = ctx.createGain();
+      source.buffer = buffer;
+      source.connect(gain);
+      const panner = ctx.createStereoPanner?.();
+      if (panner) {
+        panner.pan.value = pan;
+        gain.connect(panner);
+        panner.connect(ctx.destination);
+      } else gain.connect(ctx.destination);
+      gain.gain.value =
+        0.64 * Math.min(1, volume) * level * (this.ducked ? 0.25 : 1);
+      source.onended = () => {
+        pending.delete(source);
+        source.disconnect();
+        gain.disconnect();
+        panner?.disconnect();
+      };
+      pending.add(source);
+      source.start(now + ms / 1000 / Math.max(0.25, Math.min(4, rate)));
+    }
+    return () => {
+      for (const source of pending) source.stop();
+      pending.clear();
+    };
   }
   play(kind: Cue, volume = this.volume): void {
     if (!volume || (typeof document !== "undefined" && document.hidden)) return;

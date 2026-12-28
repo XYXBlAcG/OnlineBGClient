@@ -1,16 +1,17 @@
 # 界面设计
 
-当前视觉方向：暖纸桌面；以 0.2.1 无城市基线为范围，保留各游戏自身牌桌布局。
+当前视觉方向：暖纸桌面；以 0.2.1 无城市基线为范围，保留各游戏自身牌桌布局。所有界面文案与栏目结构先对照[设计禁止清单](design-prohibitions.md)自查。
 
 | 职责                                                    | 单一实现入口                                                                                                                                                    |
 | ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 界面文案与栏目禁止项                                    | [设计禁止清单](design-prohibitions.md)                                                                                                                          |
 | 浅深主题、用户主题协议                                  | [主题](../src/client/themes.ts)                                                                                                                                 |
 | 派生视觉角色、间距、圆角与动效时长                      | [设计变量](../src/client/ui/design-tokens.css)、[间距规范](spacing.md)                                                                                          |
 | 语义状态色、遮罩、阴影、触控目标与层级 token            | [主题](../src/client/themes.ts)、[设计变量](../src/client/ui/design-tokens.css)                                                                                 |
 | 级联层级与样式边界                                      | [层级定义](../src/client/ui/layers.css)、[样式系统计划](style-system-plan.md)                                                                                   |
 | 响应式断点                                              | [断点常量](../src/client/ui/breakpoints.ts)                                                                                                                     |
 | 新样式护栏、审计与开发陈列页                            | [Stylelint](../stylelint.config.mjs)、[审计脚本](../scripts/style-audit.mjs)、[陈列页](../src/client/dev/StyleGallery.tsx)（`?dev=styles`）                     |
-| 牌桌材质、牌面层次与资源计数                            | [牌桌材质](../src/client/ui/table-material.css)                                                                                                                 |
+| 牌桌材质、牌面层次与资源计数                            | [牌桌材质](../src/client/ui/table-material.css)、[视觉资产与制作计划](visual-production-plan.md)                                                                 |
 | 选择、双击确认与提交状态                                | [确认控件](../src/client/ui/ConfirmedChoice.tsx)                                                                                                                |
 | 快捷键与阶段生命周期                                    | [命令桥接](../src/client/use-game-commands.tsx)、[常用动作](../src/client/game-quick-actions.ts)                                                                |
 | 按钮、失焦摘要字段、焦点缺口、单选胶囊与既有 Radix 控件 | [控件](../src/client/ui/Controls.tsx)、[设计变量](../src/client/ui/design-tokens.css)                                                                           |
@@ -27,7 +28,7 @@
 | 封面                                                    | [游戏封面](../src/client/lobby/GameCover.tsx)，复用既有游戏图标                                                                                                 |
 | 人数、AI、游戏选项、创建和邀请                          | [大厅](../src/client/Lobby.tsx)                                                                                                                                 |
 | 游戏操作菜单与快捷键                                    | [游戏操作](../src/client/GameCommands.tsx)                                                                                                                      |
-| 牌桌阶段状态与共享空间 | [牌桌状态](../src/client/TableChrome.tsx)、[房间工具栏](../src/client/RoomToolbar.tsx)、[窄窗口聊天布局](../src/client/ui/table-workspace.css) |
+| 牌桌状态芯片与共享空间 | [状态芯片](../src/client/TableChrome.tsx)、[房间头部](../src/client/RoomToolbar.tsx)、[窄窗口聊天布局](../src/client/ui/table-workspace.css) |
 | 房间侧栏与新手引导入口                                  | [房间工具栏](../src/client/RoomToolbar.tsx)                                                                                                                     |
 | 飞行棋天气、公式条、落点与终点标记                      | [飞行状态](../src/client/flight/FlightSpecialPanel.tsx)、[棋盘覆盖层](../src/client/flight/FlightBoardOverlay.tsx)、[飞行样式](../src/client/flight/flight.css) |
 | 稀有成就目录、软件统计、回放判定与本机成就库            | [成就领域](../src/domain/achievements.ts)、[本机存储](../src/client/storage.ts)、[进度接入](../src/client/app-progress.ts)                                      |

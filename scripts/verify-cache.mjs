@@ -1,4 +1,9 @@
 import { chromium, expect } from "@playwright/test";
+import {
+  clickRoomMenuOption,
+  restoreSavedGame,
+  roomChatButton,
+} from "./browser-controls.mjs";
 import { TestService } from "./service-harness.mjs";
 import { existsSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
@@ -26,15 +31,13 @@ try {
     request.onsuccess = () => {
       const db = request.result,
         transaction = db.transaction("stickers", "readwrite");
-      transaction
-        .objectStore("stickers")
-        .put(
-          {
-            bytes: new Blob(["old-image-cache"]),
-            preview: new Blob(["preview"]),
-          },
-          "old",
-        );
+      transaction.objectStore("stickers").put(
+        {
+          bytes: new Blob(["old-image-cache"]),
+          preview: new Blob(["preview"]),
+        },
+        "old",
+      );
       transaction.oncomplete = () => db.close();
     };
   });
@@ -42,31 +45,21 @@ try {
   await page.getByRole("button", { name: "创建房间", exact: true }).click();
   await page.getByRole("button", { name: "开始对局", exact: true }).click();
   await page.getByRole("button", { name: "我先出牌", exact: true }).click();
-  await page.evaluate(() =>
-    window.dispatchEvent(
-      new CustomEvent("companion-notice", { detail: "这不是合法的出牌" }),
-    ),
-  );
-  await expect(page.getByRole("alert")).toContainText("这不是合法的出牌");
   await expect(page.locator(".chat-panel")).toBeHidden();
-  await page
-    .getByRole("banner")
-    .getByRole("button", { name: "聊天", exact: true })
-    .click();
+  await roomChatButton(page).click();
   await expect(page.getByLabel("消息", { exact: true })).toBeVisible();
   await page.getByLabel("消息", { exact: true }).fill("提示不阻碍操作");
   await page.getByRole("button", { name: "发送", exact: true }).click();
   await expect(page.getByText("提示不阻碍操作", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "关闭提示", exact: true }).click();
-  await page.getByRole("button", { name: "打开设置", exact: true }).click();
-  await page.getByRole("navigation",{name:"设置分组"}).getByRole("button",{name:"AI 计算",exact:true}).click();
-  await page.evaluate(() =>
-    window.dispatchEvent(
-      new CustomEvent("companion-notice", { detail: "弹窗内的操作提示" }),
-    ),
-  );
-  await expect(page.getByRole("alert")).toContainText("弹窗内的操作提示");
-  await page.getByRole("navigation",{name:"设置分组"}).getByRole("button",{name:"数据",exact:true}).click();
+  await clickRoomMenuOption(page, "打开设置");
+  await page
+    .getByRole("navigation", { name: "设置分组" })
+    .getByRole("button", { name: "AI 计算", exact: true })
+    .click();
+  await page
+    .getByRole("navigation", { name: "设置分组" })
+    .getByRole("button", { name: "数据", exact: true })
+    .click();
   await expect(
     page.getByText("聊天图片缓存 · 22 B", { exact: true }),
   ).toBeVisible();
@@ -78,10 +71,13 @@ try {
   await page.keyboard.press("Escape");
   await expect(page.locator(".original-game")).toBeVisible();
   await page.reload();
-  await page.getByRole("button", { name: "恢复本地对局", exact: true }).click();
+  await restoreSavedGame(page, "恢复本地对局");
   await expect(page.locator(".original-game")).toBeVisible();
-  await page.getByRole("button", { name: "打开设置", exact: true }).click();
-  await page.getByRole("navigation",{name:"设置分组"}).getByRole("button",{name:"AI 计算",exact:true}).click();
+  await clickRoomMenuOption(page, "打开设置");
+  await page
+    .getByRole("navigation", { name: "设置分组" })
+    .getByRole("button", { name: "AI 计算", exact: true })
+    .click();
   await page
     .getByRole("switch", { name: "记录并显示策略审核", exact: true })
     .click();
@@ -89,8 +85,11 @@ try {
   await expect(
     page.getByRole("button", { name: "策略审核", exact: true }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "打开设置", exact: true }).click();
-  await page.getByRole("navigation",{name:"设置分组"}).getByRole("button",{name:"AI 计算",exact:true}).click();
+  await clickRoomMenuOption(page, "打开设置");
+  await page
+    .getByRole("navigation", { name: "设置分组" })
+    .getByRole("button", { name: "AI 计算", exact: true })
+    .click();
   await page
     .getByRole("switch", { name: "记录并显示策略审核", exact: true })
     .click();

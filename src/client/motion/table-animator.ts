@@ -1,5 +1,6 @@
+import { cardTravel, cardInterval } from "../table-cues";
 import { cardBackArt } from "../art";
-import { effectGesture } from "./effect-gesture";
+import { playCombatEffects } from "../expedition/combat-motion";
 import { TableAnchors } from "./table-anchors";
 import type { GameMotionEvent } from "../game-motion-events";
 import type { GameHighlight } from "../game-motion";
@@ -15,6 +16,8 @@ const center = (b: DOMRect) => ({
   x: b.x + b.width / 2,
   y: b.y + b.height / 2,
 });
+const isUnoCard = (node: Element): node is HTMLElement =>
+  node instanceof HTMLElement && node.classList?.contains("uno-print") === true;
 export class TableAnimator {
   private anchors = new TableAnchors();
   private animations = new Set<Animation>();
@@ -47,11 +50,12 @@ export class TableAnimator {
     frames: Keyframe[],
     duration: number,
     delay = 0,
+    easing = "cubic-bezier(.22,.7,.25,1)",
   ): Animation {
     const animation = node.animate(frames, {
       duration: duration / this.rate,
       delay: delay / this.rate,
-      easing: "cubic-bezier(.22,.7,.25,1)",
+      easing,
       fill: "both",
     });
     this.animations.add(animation);
@@ -71,6 +75,8 @@ export class TableAnimator {
     shell.inert = true;
     shell.setAttribute("aria-hidden", "true");
     shell.dataset.motionScope = "game";
+    const game = this.surface.getAttribute("data-game");
+    if (game) shell.dataset.motionGame = game;
     Object.assign(shell.style, {
       left: `${bounds.x}px`,
       top: `${bounds.y}px`,
@@ -78,7 +84,14 @@ export class TableAnimator {
       height: `${bounds.height}px`,
     });
     if (content) shell.append(content.cloneNode(true));
-    document.body.append(shell);
+    // Practice covers the document effects layer. The replay dialog also
+    // covers it, but transforms its children, so keep viewport coordinates
+    // there and paint the copies next to the dialog at the same layer.
+    const uno = this.surface.getAttribute("data-game") === "uno";
+    if (uno && this.surface.closest(".ui-panel.replay-panel"))
+      shell.style.zIndex = "var(--layer-dialog)";
+    const practice = uno ? this.surface.closest(".practice-shell") : null;
+    (practice ?? document.body).append(shell);
     this.copies.add(shell);
     if (target) this.anchors.add(shell, target);
     return shell;
@@ -118,6 +131,115 @@ export class TableAnimator {
       () => {},
     );
   }
+  private unoFlight(
+    event: Extract<GameMotionEvent, { type: "draw" | "card" }>,
+    from: TableSample,
+    to: TableSample,
+    index: number,
+    count: number,
+  ) {
+    const drawing = event.type === "draw";
+    const hidden = drawing && !event.reveal;
+    const opening = from.zone === "uno.deck" && !drawing;
+    const flip = !hidden && (drawing || opening || !from.hand);
+    const a = center(from.bounds),
+      b = center(to.bounds);
+    const dx = a.x - b.x,
+      dy = a.y - b.y;
+    const arc = Math.min(70, Math.max(24, Math.hypot(dx, dy) * 0.18));
+    const side = dx < 0 ? -1 : 1;
+    const travel = cardTravel(drawing);
+    // Even a big penalty must finish before the next AI turn.
+    const delay = index * cardInterval(count);
+    const shell = this.shell(to.bounds, undefined, to.node);
+    shell.dataset.motionEvent = event.type;
+    shell.dataset.unoFlight = hidden ? "back" : drawing ? "take" : "play";
+    const back = () => {
+      const card = document.createElement("span");
+      card.className = "uno-card-back";
+      return card;
+    };
+    if (hidden) {
+      // Never clone an opponent's hand, not even for a single frame.
+      shell.append(back());
+    } else {
+      this.mask(to.node);
+      const face = to.copy.cloneNode(true) as HTMLElement;
+      face.querySelector(".uno-new")?.remove();
+      if (flip) {
+        if (drawing) shell.dataset.motionReveal = String(event.card);
+        const turn = document.createElement("div");
+        turn.className = "game-motion-flipper";
+        turn.setAttribute("data-uno-flip", "");
+        const rear = document.createElement("div"),
+          front = document.createElement("div");
+        rear.className = "game-motion-face game-motion-back";
+        front.className = "game-motion-face game-motion-front";
+        rear.append(back());
+        front.append(face);
+        turn.append(rear, front);
+        shell.append(turn);
+        this.animate(
+          turn,
+          [
+            { transform: "rotateY(0deg)" },
+            { transform: "rotateY(90deg)", offset: 0.5 },
+            { transform: "rotateY(180deg)" },
+          ],
+          drawing ? 228 : 175,
+          delay + (drawing ? 154 : 54),
+          "ease-in-out",
+        );
+      } else shell.append(face);
+    }
+    const scale = Math.min(
+      hidden ? 4 : 1.55,
+      Math.max(0.3, from.bounds.width / to.bounds.width),
+    );
+    const pose = (x: number, y: number, s: number, r: number) =>
+      `translate(${x}px,${y}px) rotate(${r}deg) scale(${s})`;
+    const flight = this.animate(
+      shell,
+      [
+        { transform: pose(dx, dy, scale, drawing ? -7 : -8), opacity: 0 },
+        {
+          transform: pose(dx, dy, scale, drawing ? -7 : -8),
+          opacity: 1,
+          offset: 0.035,
+          easing: "cubic-bezier(.22,.59,.39,1)",
+        },
+        {
+          transform: pose(
+            dx * 0.52,
+            dy * 0.52 - arc,
+            hidden ? Math.max(1.32, scale * 0.68) : 1.13,
+            side * 8,
+          ),
+          opacity: 1,
+          offset: 0.42,
+          easing: "cubic-bezier(.45,0,.83,.51)",
+        },
+        {
+          transform: pose(0, 3, 1.035, 1.5),
+          opacity: hidden ? 0.8 : 1,
+          offset: 0.82,
+        },
+        {
+          transform: pose(0, -2, 0.99, -0.8),
+          opacity: hidden ? 0.25 : 1,
+          offset: 0.91,
+        },
+        { transform: "none", opacity: hidden ? 0 : 1 },
+      ],
+      travel,
+      delay,
+      "linear",
+    );
+    flight.finished.then(
+      () => this.release(shell, hidden ? undefined : to.node),
+      () => {},
+    );
+  }
   play(events: GameMotionEvent[], highlights: GameHighlight[]) {
     for (const event of events) {
       if (
@@ -133,19 +255,38 @@ export class TableAnimator {
           event.type === "build" || findSample(this.previous, event.source);
       if (after && before) this.mask(after.node);
     }
+    const unoHandKeys = (samples: TableSample[]) =>
+      samples
+        .filter((sample) => sample.hand && isUnoCard(sample.node))
+        .map((sample) => sample.key);
+    const oldUnoHand = unoHandKeys(this.previous);
+    const newUnoHand = unoHandKeys(this.current);
+    const unoHandChanged =
+      oldUnoHand.length !== newUnoHand.length ||
+      newUnoHand.some((key, index) => key !== oldUnoHand[index]);
     for (const after of this.current
       .filter((sample) => sample.hand && sample.key)
       .slice(0, 20)) {
       const before = this.previous.find(
         (sample) => sample.hand && sample.key === after.key,
       );
-      if (
-        before &&
-        Math.abs(before.bounds.x - after.bounds.x) +
-          Math.abs(before.bounds.y - after.bounds.y) >=
-          3
-      )
+      if (!before) continue;
+      const dx = before.bounds.x - after.bounds.x;
+      const dy = before.bounds.y - after.bounds.y;
+      if (Math.abs(dx) + Math.abs(dy) < 3) continue;
+      if (!isUnoCard(after.node)) {
         this.mask(after.node);
+      } else if (unoHandChanged && after.node.offsetWidth) {
+        const zoom = after.bounds.width / after.node.offsetWidth;
+        this.animate(
+          after.node,
+          [
+            { transform: `translate(${dx / zoom}px,${dy / zoom}px)` },
+            { transform: "none" },
+          ],
+          240,
+        );
+      }
     }
     this.frame = requestAnimationFrame(() => {
       if (this.closed) return;
@@ -162,18 +303,25 @@ export class TableAnimator {
 
       const consumed = new Set<string>(),
         usedMasks = new Set<Element>();
+      if (events.some((event) => event.type === "effect")) {
+        playCombatEffects(events, {
+          enhanced: this.surface.getAttribute("data-game-motion") === "enhanced",
+          unit: (key) => findSample(this.current, key)?.node,
+          previous: (key) => findSample(this.previous, key),
+          animate: this.animate.bind(this),
+          shell: (bounds) => this.shell(bounds),
+          release: (node) => this.release(node),
+        });
+      }
       events.forEach((event, index) => {
+        if (event.type === "effect") return;
         const before = findSample(
           this.previous,
           event.type === "build" || event.type === "celebrate"
             ? event.target
             : event.source,
         );
-        const after =
-          findSample(this.current, event.target) ??
-          (event.type === "effect"
-            ? findSample(this.previous, event.target)
-            : undefined);
+        const after = findSample(this.current, event.target);
         if (event.type === "celebrate") {
           if (!after) return;
           const b = after.bounds,
@@ -205,125 +353,6 @@ export class TableAnimator {
             () => {},
           );
           this.land(b);
-          return;
-        }
-        if (event.type === "effect") {
-          if (!before || !after) return;
-          const a = center(before.bounds),
-            b = center(after.bounds),
-            delay = Math.min(index * 55, 240),
-            travel = event.card ? 440 : 300;
-          const moving = event.card
-            ? this.shell(before.bounds, before.copy)
-            : this.shell(new DOMRect(a.x - 6, a.y - 6, 12, 12));
-          moving.dataset.motionEvent = "effect";
-          moving.dataset.effect = event.kind;
-          moving.classList.add(
-            event.card ? "game-motion-cast" : "game-motion-orb",
-          );
-          if (before.key) consumed.add(before.key);
-          const dx = b.x - a.x,
-            dy = b.y - a.y;
-          const figure = before.node.querySelector("[data-motion-figure]");
-          if (figure?.isConnected && !event.card)
-            this.animate(
-              figure,
-              effectGesture(event.kind, dx),
-              travel + 180,
-              delay,
-            );
-          this.animate(
-            moving,
-            [
-              { transform: "translate(0,0) scale(1)", opacity: 0.8 },
-              {
-                transform: `translate(${-Math.sign(dx) * 8}px,-8px) rotate(${-Math.sign(dx) * 7}deg) scale(1.04)`,
-                opacity: 1,
-                offset: 0.16,
-              },
-              {
-                transform: `translate(${dx * 0.5}px,${dy * 0.5 - 28}px) scale(${event.card ? 0.65 : 1.8})`,
-                opacity: 1,
-                offset: 0.5,
-              },
-              {
-                transform: `translate(${dx}px,${dy}px) scale(${event.card ? 0.12 : 0.6})`,
-                opacity: 0,
-              },
-            ],
-            travel,
-            delay,
-          ).finished.then(
-            () => this.release(moving),
-            () => {},
-          );
-          const victim = after.node.querySelector("[data-motion-figure]");
-          if (
-            event.kind === "damage" &&
-            victim?.isConnected &&
-            victim !== figure
-          )
-            this.animate(
-              victim,
-              [
-                { transform: "none", opacity: 1 },
-                {
-                  transform: `translateX(${Math.sign(dx) * 6}px) rotate(${Math.sign(dx) * 3}deg)`,
-                  opacity: 0.65,
-                  offset: 0.3,
-                },
-                { transform: "none", opacity: 1 },
-              ],
-              260,
-              delay + travel - 50,
-            );
-          const impact = this.shell(
-            after.bounds,
-            undefined,
-            after.node.isConnected ? after.node : undefined,
-          );
-          impact.dataset.effect = event.kind;
-          impact.classList.add("game-motion-impact");
-          this.animate(
-            impact,
-            [
-              { transform: "scale(.65)", opacity: 0 },
-              { transform: "scale(1)", opacity: 1, offset: 0.25 },
-              { transform: "scale(1.35)", opacity: 0 },
-            ],
-            420,
-            delay + travel - 60,
-          ).finished.then(
-            () => this.release(impact),
-            () => {},
-          );
-          if (event.amount > 0) {
-            const label = this.shell(
-              new DOMRect(b.x - 35, after.bounds.y, 70, 32),
-              undefined,
-              after.node.isConnected ? after.node : undefined,
-            );
-            label.classList.add("game-motion-effect-value");
-            label.dataset.effect = event.kind;
-            label.textContent = `${event.kind === "heal" ? "+" : event.kind === "damage" ? "−" : event.kind === "block" ? "◈" : "✦"}${event.amount}`;
-            this.animate(
-              label,
-              [
-                { transform: "translateY(4px) scale(.75)", opacity: 0 },
-                {
-                  transform: "translateY(-10px) scale(1.15)",
-                  opacity: 1,
-                  offset: 0.2,
-                },
-                { transform: "translateY(-42px) scale(.95)", opacity: 0 },
-              ],
-              650,
-              delay + travel - 60,
-            ).finished.then(
-              () => this.release(label),
-              () => {},
-            );
-          }
           return;
         }
         if (event.type === "collect") {
@@ -462,10 +491,17 @@ export class TableAnimator {
         }
         const draw = event.type === "draw",
           reveal = draw && event.reveal;
+        if (after.node.closest(".uno-table")) {
+          this.unoFlight(event, before!, after, index, events.length);
+          if (!draw || event.reveal) usedMasks.add(after.node);
+          return;
+        }
+        const travel = tableTiming.travel;
+        const flip = tableTiming.flip;
         const back = this.surface.querySelector(
           draw && event.back
             ? event.back
-            : '[data-motion-zone="uno.deck"] [class~="uno"]',
+            : '[data-motion-zone="uno.deck"] [data-uno-card-back], [data-motion-zone="uno.deck"] [class~="uno"]',
         );
         const actualCard =
           (draw && event.card !== undefined) || event.type === "card";
@@ -505,8 +541,8 @@ export class TableAnimator {
           this.animate(
             flipper,
             [{ transform: "rotateY(0deg) rotateZ(-5deg) scale(.94)" }, {offset:.55,transform:"rotateY(99deg) rotateZ(3deg) scale(1.05)"}, { transform: "rotateY(180deg) rotateZ(0deg) scale(1)" }],
-            tableTiming.flip,
-            tableTiming.travel + index * tableTiming.stagger,
+            flip,
+            travel + index * tableTiming.stagger,
           ).finished.then(
             () => {
               this.release(shell, after.node);
@@ -515,7 +551,7 @@ export class TableAnimator {
             () => {},
           );
         } else if (content) {
-          if (draw && content instanceof HTMLElement)
+          if (draw && content instanceof HTMLElement) {
             Object.assign(content.style, {
               position: "absolute",
               left: "0",
@@ -524,6 +560,7 @@ export class TableAnimator {
               transformOrigin: "top left",
               transform: `scale(${after.bounds.width / (back as HTMLElement).offsetWidth})`,
             });
+          }
           shell.append(content);
         } else {
           shell.classList.add("game-motion-cardback");
@@ -552,7 +589,7 @@ export class TableAnimator {
             },
             { transform: "translate(0,0) scale(1) rotate(0deg)", opacity: 1 },
           ],
-          tableTiming.travel,
+          travel,
           index * tableTiming.stagger,
         );
         if (!reveal)
@@ -566,7 +603,9 @@ export class TableAnimator {
       });
       for (const after of this.current
         .filter(
-          (sample) => sample.hand && sample.key && !consumed.has(sample.key),
+          (sample) =>
+            sample.hand && sample.key && !isUnoCard(sample.node) &&
+            !consumed.has(sample.key),
         )
         .slice(0, 20)) {
         const before = this.previous.find(

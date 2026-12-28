@@ -3,12 +3,14 @@
 - [第一次使用：开房、加入、手机与连麦](getting-started.md)
 - [项目运行](../README.md)
 - [架构与实现入口](architecture.md)
+- [Agent 维护 Wiki（跨工具入口）](agent-wiki.md)
 - [一键临时公网房间](hosting.md)
 - [服务器版（Linux 测试版）](server-edition.md)
 - [联机运行](network.md)
 - [验证入口与覆盖](verification.md)
 - [原站资源](../upstream/README.md)
 - [审核与自行提交](review-and-submit.md)
+- [界面设计禁止清单](design-prohibitions.md)
 - [界面评审与 Xcode 联调](ui-review-workflow.md)
 - [提交、推送与发布构建规范](release-workflow.md)
 - [卡坦岛 AI 入口](catan-ai-plan.md)
@@ -22,6 +24,7 @@
 - [手机版与电脑版能力对照](mobile-desktop-differences.md)
 - [桌面牌桌与原生窗口](workspace-and-windows-ai-plan.md)
 - [牌桌布局审核入口](table-layout-review-plan.md)
+- [三国杀、麻将与 UNO 牌桌接入计划](table-integration.md)
 - [黄金矿脉：共享矿图、偷矿与商店](miner.md)
 - [多游戏远征](arcade.md)
 - [你画我猜、迷你高尔夫与共享画板](party-games.md)
@@ -92,6 +95,7 @@
 
 - [应用身份与数据迁移](identity.md)
 - [游戏美术与动效](game-art.md)
+- [视觉资产与制作计划](visual-production-plan.md)
 
 - [房间派对扩展与后续插件边界](party-expansion-plan.md)
 

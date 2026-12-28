@@ -4,7 +4,7 @@ export function voiceError(error: unknown): string {
       error.name === "NotAllowedError" ||
       error.name === "PermissionDeniedError"
     )
-      return "麦克风权限被拒绝，请在系统隐私设置中允许 OnlineBGClient 使用麦克风；仍可静音收听。";
+      return "麦克风权限被拒绝，请在系统隐私设置中允许桌游伙伴使用麦克风；仍可静音收听。";
     if (error.name === "NotFoundError" || error.name === "DevicesNotFoundError")
       return "没有找到麦克风，请连接设备后刷新列表。";
     if (error.name === "NotReadableError")

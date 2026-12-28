@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180" viewBox="0 0 320 180">
+ <defs>
+  <linearGradient id="desk" x2=".6" y2="1"><stop stop-color="#ffe798"/><stop offset="1" stop-color="#ef954a"/></linearGradient>
+  <g id="pencil">
+   <rect x="18" y="-9" width="146" height="18" rx="2" fill="currentColor"/>
+   <path fill="#fff" opacity=".4" d="M18-9H164V-4H18Z"/><path d="M18 4H164V9H18Z" fill="#331735" opacity=".23"/>
+   <path fill="#ffdfb1" d="M-9 0 18-9V9Z"/><path fill="currentColor" d="M-9 0 3-4V4Z"/>
+  </g>
+ </defs>
+ <rect width="320" height="180" fill="url(#desk)"/>
+ <path stroke="#e69446" d="M0 50H320M0 118H320" opacity=".65" stroke-width="3"/>
+ <g transform="translate(147 90) rotate(-10)">
+  <rect x="-85" y="-61" width="174" height="136" rx="3" fill="#b05d38" opacity=".6"/>
+  <rect x="-89" y="-67" width="174" height="136" rx="3" fill="#fff9e3"/>
+  <path d="M-32 40Q-66 21-43-10L-46-49-12-29H7L39-49 41-9C65 39 1 58-32 40Z" fill="#ffb15b"/>
+  <g stroke="#413452" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" fill="none">
+   <path d="M-43-7-46-47-13-28Q-2-31 11-27L41-48 40-10C90 63-96 71-43-7Z"/>
+   <path d="M-29 5q7-13 14-1M12 3q7-11 14 0M-13 17q7 8 12-2 7 9 13 1M-3 10h4l-2 4ZM-33 14l-28-5m28 13-28 4M29 12l30-9M30 20l29 4"/>
+  </g>
+  <path d="M-19-25l6 11M-2-26v11m17-11-6 11" stroke="#d77340" stroke-width="7" stroke-linecap="round"/>
+  <path d="M48-19q-12-27 8-18 18-17 12 6Z" fill="#eb4a50"/>
+ </g>
+ <use href="#pencil" transform="translate(213 133) rotate(-53)" color="#e44445"/>
+ <use href="#pencil" transform="translate(235 142) rotate(-49)" color="#147783"/>
+ <use href="#pencil" transform="translate(46 98) rotate(-111)" color="#6557ae"/>
+</svg>

@@ -1,4 +1,5 @@
-import { expeditionItemArt } from "./item-art";
+import { SkillMark } from "./SkillMark";
+import { skillArt } from "./skill-art";
 import {
   definition,
   cardText,
@@ -13,30 +14,55 @@ const targets = {
 };
 export function ExpeditionCard({
   instance,
+  ink,
+  tilt,
   selected,
   disabled,
   unavailable,
   onChoose,
 }: {
   instance: CardInstance;
+  ink?: boolean;
+  tilt?: number;
   selected?: boolean;
   disabled?: boolean;
   unavailable?: boolean;
   onChoose?: () => void;
 }) {
-  const card = definition(instance);
+  const card = definition(instance),
+    art = skillArt(instance.card);
+  const text = cardText(instance, false);
   const body = (
     <>
       <span className="exp-card-top">
         <b className="exp-cost">{card.cost}</b>
         <strong>{card.name}</strong>
-        {card.diceCost ? <small>骰 {card.diceCost}</small> : null}
-        {card.hpCost ? <small>血 {card.hpCost}</small> : null}
+        {!ink && card.diceCost ? <small>骰 {card.diceCost}</small> : null}
+        {!ink && card.hpCost ? <small>血 {card.hpCost}</small> : null}
       </span>
       <span className="exp-card-art" aria-hidden="true">
-        <img draggable={false} alt="" src={expeditionItemArt(card.effects)} />
+        {ink ? (
+          <SkillMark card={instance.card} />
+        ) : (
+          <img draggable={false} alt="" src={art} />
+        )}
       </span>
-      <span className="exp-card-text">{cardText(instance, false)}</span>
+      <span className="exp-card-text">
+        {ink
+          ? text
+              .replace(/。$/, "")
+              .split(/(\d+|；)/)
+              .map((part, i) =>
+                part === "；" && text.length <= 22 ? (
+                  <br key={i} />
+                ) : /^\d+$/.test(part) ? (
+                  <b key={i}>{part}</b>
+                ) : (
+                  part
+                ),
+              )
+          : text}
+      </span>
       <span className="exp-card-bottom">
         {targets[card.target]}
         <i>{card.exhaust ? "消耗" : ""}</i>
@@ -52,6 +78,11 @@ export function ExpeditionCard({
           <strong>
             {card.name} · {card.cost} 能量
           </strong>
+          {ink ? (
+            <span className="exp-ink-preview">
+              <SkillMark card={instance.card} />
+            </span>
+          ) : <img className="exp-skill-preview" src={art} alt="" />}
           <p>{targets[card.target]}</p>
           <p>{cardText(instance)}</p>
           {instance.card === "protect" && (
@@ -78,6 +109,19 @@ export function ExpeditionCard({
           data-guide-id={instance.id}
           data-motion-key={`expedition-card-${instance.id}`}
           data-card-instance={instance.id}
+          style={ink ? ({ "--tilt": tilt } as React.CSSProperties) : undefined}
+          data-long={(ink && text.length > 22) || undefined}
+          onContextMenu={
+            ink
+              ? (e) => {
+                  e.preventDefault();
+                  e.currentTarget
+                    .querySelector<HTMLButtonElement>(".card-detail-button")
+                    ?.click();
+                }
+              : undefined
+          }
+          onPointerMove={ink ? (e) => e.preventDefault() : undefined}
           data-upgrade-level={instance.upgradeLevel}
         >
           {onChoose ? (

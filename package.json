@@ -1,7 +1,8 @@
 {
   "name": "online-bg-client",
   "private": true,
-  "version": "0.7.0",
+  "version": "0.8.0-preview.1",
+  "license": "AGPL-3.0-only",
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
@@ -37,6 +38,7 @@
     "hosting:build": "node scripts/build-hosting.mjs",
     "fonts:pack": "node scripts/build-font-pack.mjs",
     "verify:client": "node scripts/verify-client.mjs",
+    "verify:main-path": "node scripts/verify-main-path.mjs",
     "demo:expedition": "node scripts/build-expedition-demo.mjs",
     "benchmark:expedition": "node scripts/benchmark-expedition.mjs",
     "verify:expedition": "node scripts/verify-expedition-demo.mjs",

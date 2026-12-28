@@ -1,0 +1,447 @@
+.draw-studio {
+  --pencil: color-mix(in srgb, var(--accent) 80%, var(--text));
+  --wash: color-mix(in srgb, var(--accent) 10%, var(--surface));
+  --dock: 74px;
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 360px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(216px, 20%, 294px);
+  gap: clamp(12px, 2vw, 32px);
+  padding: 8px clamp(10px, 1.6vw, 26px) 12px;
+  color: var(--text);
+  container: studio / inline-size;
+}
+.sketch-main {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-width: 0;
+  gap: 10px;
+}
+.sketch-heading {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 1.2fr) 1fr;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+}
+.sketch-heading > div:first-child {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+.sketch-heading b,
+.sketch-standings li b,
+.sketch-heading h2,
+.sketch-result span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.sketch-heading small,
+.sketch-standings small,
+.sketch-guess small {
+  color: var(--muted);
+  font-size: 13px;
+}
+.sketch-heading h2 {
+  margin: 0;
+  text-align: center;
+  font-size: clamp(19px, 2vw, 26px);
+  color: var(--pencil);
+}
+.sketch-clock {
+  display: flex;
+  align-items: center;
+  justify-content: end;
+  gap: 10px;
+  white-space: nowrap;
+}
+.sketch-clock strong {
+  font-variant-numeric: tabular-nums;
+  font-size: 18px;
+}
+.sketch-clock strong[data-urgent="true"] {
+  color: var(--danger, rgb(189 80 57));
+}
+.sketch-clock button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.sketch-work {
+  min-width: 0;
+  position: relative;
+  container: paper / size;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) var(--dock);
+  gap: 12px;
+  align-items: center;
+  justify-items: center;
+  background: radial-gradient(
+      circle,
+      color-mix(in srgb, var(--text) 10%, transparent) 0.8px,
+      transparent 1px
+    )
+    center top/18px 18px;
+  border-radius: var(--radius-card);
+}
+.draw-studio .fayu-canvas-wrap {
+  display: contents;
+}
+.draw-studio .sketch-work > .fayu-art,
+.draw-studio .sketch-work .fayu-canvas {
+  width: min(100cqw, calc((100cqh - var(--dock) - 12px) * 1.6));
+  height: auto;
+  aspect-ratio: 1.6;
+  background: rgb(251 246 234);
+  outline: 1px solid rgb(116 92 49 / 21%);
+  box-shadow:
+    0 2px 0 rgb(212 199 174),
+    0 5px 0 rgb(249 244 231),
+    0 8px 16px rgb(80 57 27 / 10%);
+  border-radius: 7px;
+}
+.draw-studio .fayu-canvas-wrap > :is(small, button) {
+  position: absolute;
+  bottom: var(--dock);
+  left: 0;
+  background: var(--surface);
+  padding: 6px 10px;
+  border-radius: 8px;
+}
+.draw-studio .fayu-canvas-wrap > button {
+  left: auto;
+  right: 0;
+}
+.draw-studio .fayu-canvas-wrap > .fayu-tools,
+.sketch-bottom {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  align-content: center;
+  gap: clamp(4px, 1cqw, 16px);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  padding: 6px;
+  overflow: auto;
+}
+.draw-studio .fayu-tool-group {
+  background: none;
+  padding: 0;
+  gap: 4px;
+}
+.draw-studio .fayu-tool-group::after {
+  display: none;
+}
+.draw-studio .fayu-tools .fayu-tool-group > button {
+  padding: 0;
+  display: grid;
+  place-items: center;
+  min-width: 34px;
+  height: 34px;
+  min-height: 0;
+}
+.draw-studio .fayu-tools .fayu-colors {
+  gap: clamp(4px, 0.75cqw, 10px);
+  padding-inline: 5px;
+}
+.draw-studio .fayu-tools .fayu-colors button {
+  width: clamp(21px, 2.6cqw, 30px);
+  height: auto;
+  aspect-ratio: 1;
+  min-width: 0;
+  border-radius: 50%;
+}
+.draw-studio .fayu-tools .fayu-colors button[data-active="true"] {
+  box-shadow: 0 0 0 2px var(--surface);
+  outline-offset: 2px;
+}
+.draw-studio .fayu-tools .fayu-range {
+  min-width: 76px;
+}
+.draw-studio .fayu-tools .fayu-range .ui-slider {
+  min-width: 76px;
+}
+.draw-studio .fayu-tool-group[data-label="笔刷"] {
+  gap: 12px;
+}
+.draw-studio .sketch-more {
+  font-size: 14px;
+  white-space: nowrap;
+  padding: 7px;
+}
+.draw-studio .sketch-more[aria-expanded="true"],
+.sketch-standings nav button[aria-pressed="true"] {
+  background: var(--wash);
+  color: var(--pencil);
+}
+.sketch-side {
+  background: var(--surface);
+  border-radius: var(--radius-card);
+  border: 1px solid var(--line);
+  padding: 14px;
+  overflow: auto;
+  min-height: 0;
+  min-width: 0;
+}
+.sketch-slot:empty,
+.sketch-slot:not(:empty) + .sketch-standings {
+  display: none;
+}
+.sketch-side header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  width: 100%;
+  min-height: 32px;
+}
+.sketch-standings ol {
+  list-style: none;
+  display: grid;
+  gap: 4px;
+  margin: 12px 0;
+  padding: 0;
+}
+.sketch-standings li {
+  display: grid;
+  align-items: center;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  gap: 6px;
+  padding: 10px 6px;
+  border-radius: var(--radius-control);
+  font-size: 14px;
+}
+.sketch-standings li[aria-current="true"] {
+  background: var(--wash);
+}
+.sketch-standings li strong {
+  grid-column: 4;
+  font-variant-numeric: tabular-nums;
+  font-size: 18px;
+}
+.sketch-standings li small {
+  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+.sketch-avatar {
+  font-size: 23px;
+  line-height: 1;
+}
+.sketch-standings li .sketch-stamp {
+  color: var(--pencil);
+  border: 1px solid currentColor;
+  padding: 1px 3px;
+  border-radius: 5px;
+  font-weight: 700;
+}
+.sketch-standings nav {
+  display: grid;
+  gap: 6px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.sketch-standings nav button {
+  display: grid;
+  grid-template-columns: 36% 1fr;
+  gap: 10px;
+  align-items: center;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.sketch-standings nav small {
+  display: block;
+  margin-top: 3px;
+}
+.sketch-standings nav canvas {
+  border-radius: 4px;
+  background: rgb(251 246 234);
+}
+.sketch-side {
+  container: standing / inline-size;
+}
+@container standing (width < 246px) {
+  .sketch-standings li:has(.sketch-stamp) .sketch-stamp {
+    grid-row: 2;
+    grid-column: 2/4;
+    justify-self: start;
+  }
+  .sketch-standings li:has(.sketch-stamp) b {
+    grid-column: 2/4;
+  }
+  .sketch-standings li:has(.sketch-stamp) strong {
+    grid-row: 1;
+  }
+}
+.draw-studio .sketch-tools.fayu-tools {
+  display: grid;
+  max-height: none;
+  padding: 0;
+  overflow: visible;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.draw-studio .sketch-tools .fayu-advanced-controls {
+  position: static;
+  width: 100%;
+  padding: 0;
+  box-shadow: none;
+  border: 0;
+  overflow: visible;
+  max-height: none;
+  background: none;
+  gap: 16px;
+}
+.draw-studio .sketch-tools .fayu-tool-group {
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.draw-studio .sketch-tools .fayu-tool-group[data-label="工具"] {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(3, 1fr);
+}
+.draw-studio .sketch-tools .fayu-tool-group[data-label="工具"] button {
+  height: auto;
+  padding: 6px 1px;
+  gap: 3px;
+}
+.draw-studio .sketch-tools .fayu-tool-group[data-label="工具"] button::after {
+  content: attr(aria-label);
+  font-size: 12px;
+}
+.draw-studio .sketch-tools .fayu-tool-group[data-label="操作"] button {
+  padding-inline: 10px;
+}
+.draw-studio .sketch-tools .fayu-layer-controls {
+  border-block: 1px solid var(--line);
+  padding-block: 14px;
+  gap: 10px;
+}
+.draw-studio .fayu-brush-preview {
+  border-radius: 7px;
+  background: rgb(251 246 234);
+}
+.draw-studio .fayu-layer-name input {
+  min-width: 0;
+  flex: 1;
+}
+.sketch-guess {
+  width: min(96%, 570px);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 8px;
+  align-items: center;
+}
+.sketch-guess input {
+  min-width: 0;
+  width: 100%;
+  font-size: 16px;
+}
+.sketch-guess small {
+  grid-column: 1/-1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-height: 17px;
+  line-height: 17px;
+}
+.sketch-result {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  max-width: 100%;
+  padding-inline: 8px;
+}
+.sketch-result strong {
+  font-size: 21px;
+  color: var(--pencil);
+  overflow-wrap: anywhere;
+}
+.sketch-result button {
+  flex: none;
+}
+.sketch-zoom.ui-panel-wide {
+  width: min(95vw, calc((96dvh - 66px) * 1.6 + 32px));
+  max-width: 95vw;
+  max-height: 96dvh;
+  padding: 12px 16px 16px;
+}
+.sketch-zoom .ui-panel-heading {
+  margin-bottom: 5px;
+}
+.sketch-zoom .fayu-art {
+  background: rgb(251 246 234);
+  border-radius: 8px;
+}
+@container paper (width < 780px) {
+  .draw-studio .fayu-tools .fayu-brush-preview {
+    display: none;
+  }
+  .draw-studio .fayu-canvas-wrap > .fayu-tools {
+    gap: 4px;
+  }
+  .draw-studio .fayu-tools .fayu-colors {
+    gap: 4px;
+    padding-inline: 2px;
+  }
+  .draw-studio .fayu-tools .fayu-tool-group[data-label="笔刷"] {
+    gap: 6px;
+  }
+}
+@container studio (width < 875px) {
+  .sketch-work {
+    --dock: 104px;
+  }
+  .sketch-heading {
+    grid-template-columns: 1fr 1fr auto;
+  }
+  .sketch-clock {
+    gap: 4px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sketch-stamp,
+  .sketch-result {
+    animation: sketch-press 0.28s cubic-bezier(0.18, 0.84, 0.28, 1.22);
+  }
+  @keyframes sketch-press {
+    from {
+      opacity: 0;
+      transform: scale(1.13) rotate(-3deg);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+.sketch-selection {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:5px;
+  color:var(--text);
+  font-size:13px;
+}
+.sketch-selection button {font-size:13px}
+.sketch-selection span {display:block}
+@container paper (width < 690px) {
+ .sketch-selection {font-size:12px;gap:3px;max-width:220px}
+ .sketch-selection button {font-size:12px;padding:4px}
+}
+.sketch-selection button[aria-pressed="true"] {
+  background:var(--accent);
+  color:white;
+}

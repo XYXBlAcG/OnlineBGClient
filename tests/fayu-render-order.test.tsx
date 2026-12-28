@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import { CanvasSurface, canvasPoint } from "../src/client/fayu/canvas-surface";
+import { CanvasSurface, canvasPoint, surfaceHeight, surfaceWidth } from "../src/client/fayu/canvas-surface";
 import type { DrawStroke } from "../src/domain/drawguess/types";
 
 function setup() {
@@ -71,5 +71,49 @@ it("samples only visible layers for filling without repainting the displayed can
   } finally {
     surface.dispose();
     vi.unstubAllGlobals();
+  }
+});
+
+it("maps all corners and a round circle identically on every 1000×625 display box", () => {
+  expect(surfaceWidth).toBe(1000);
+  expect(surfaceHeight).toBe(625);
+  expect(surfaceWidth / surfaceHeight).toBeCloseTo(1.6, 6);
+  const boxes = [
+    [324.5, 202.8],
+    [433.6, 271],
+    [468, 292.5],
+    [704, 440],
+  ];
+  for (const [width, height] of boxes) {
+    expect(width / height).toBeCloseTo(1.6, 2);
+    const rect = { left: 10, top: 20, width, height };
+    const corners = [
+      canvasPoint(rect, rect.left, rect.top),
+      canvasPoint(rect, rect.left + width, rect.top),
+      canvasPoint(rect, rect.left, rect.top + height),
+      canvasPoint(rect, rect.left + width, rect.top + height),
+    ];
+    expect(corners[0][0]).toBeCloseTo(0, 1);
+    expect(corners[0][1]).toBeCloseTo(0, 1);
+    expect(corners[1][0]).toBeCloseTo(1000, 1);
+    expect(corners[1][1]).toBeCloseTo(0, 1);
+    expect(corners[2][0]).toBeCloseTo(0, 1);
+    expect(corners[2][1]).toBeCloseTo(625, 1);
+    expect(corners[3][0]).toBeCloseTo(1000, 1);
+    expect(corners[3][1]).toBeCloseTo(625, 1);
+    const horizontal = canvasPoint(
+      rect,
+      rect.left + ((500 + 150) / 1000) * width,
+      rect.top + (312.5 / 625) * height,
+    );
+    const vertical = canvasPoint(
+      rect,
+      rect.left + (500 / 1000) * width,
+      rect.top + ((312.5 - 150) / 625) * height,
+    );
+    const physicalRadiusX = ((horizontal[0] - 500) / 1000) * width;
+    const physicalRadiusY = ((312.5 - vertical[1]) / 625) * height;
+    expect(physicalRadiusX).toBeGreaterThan(0);
+    expect(physicalRadiusX).toBeCloseTo(physicalRadiusY, 1);
   }
 });

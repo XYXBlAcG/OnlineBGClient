@@ -31,7 +31,9 @@ export function AnimatedSidebar({
     }
     if (open) setPresent(true);
     let disposed = false;
-    const shift = mobile ? "translateY(28px)" : "translateX(20px)";
+    const shift = mobile
+      ? "var(--mobile-drawer-offset, translateY(28px))"
+      : "translateX(20px)";
     const frames = [
       { opacity: 0, transform: shift },
       { opacity: 1, transform: "translate(0,0)" },

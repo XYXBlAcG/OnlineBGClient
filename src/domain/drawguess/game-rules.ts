@@ -12,7 +12,7 @@ export class DrawGameRules implements Rules<"drawguess"> {
   private classic: DrawRules;
   private fayu: FayuRules;
 
-  constructor(private readonly random: () => number) {
+  constructor(random: () => number) {
     this.classic = new DrawRules(random);
     this.fayu = new FayuRules(random);
   }

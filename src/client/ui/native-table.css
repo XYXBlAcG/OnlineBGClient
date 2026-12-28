@@ -64,7 +64,7 @@
   overflow: hidden;
 }
 
-.native-table-shell .game-area > :not(.room-game-scene, .arcade-progress) {
+.native-table-shell .game-area > :not(.room-game-scene, .arcade-progress, .focus-controls) {
   display: none;
 }
 
@@ -73,7 +73,6 @@
   min-height: 0;
 }
 
-.native-table-shell .game-status-row,
 .native-table-shell .room-navigation {
   display: none;
 }

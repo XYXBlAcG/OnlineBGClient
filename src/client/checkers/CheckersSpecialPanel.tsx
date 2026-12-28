@@ -11,7 +11,7 @@ export function CheckersSpecialPanel({ view }: { view: CheckersView }) {
     >
       <div>
         <strong>
-          据点攻防 · 第 {special.rounds}/{special.maxRounds} 回合
+          据点攻防 第 {special.rounds}/{special.maxRounds} 回合
         </strong>
         <span>
           攻方需要让 {special.settledGoal}{" "}

@@ -1,4 +1,11 @@
-import { chooseRoomOption, pinchMap } from "./browser-controls.mjs";
+import {
+  chooseRoomOption,
+  clickRoomMenuOption,
+  openRoomMenu,
+  pinchMap,
+  selectLobbyGame,
+  setLobbySeats,
+} from "./browser-controls.mjs";
 import { chromium, expect } from "@playwright/test";
 import { existsSync } from "node:fs";
 import { mkdtemp, rm, mkdir } from "node:fs/promises";
@@ -12,16 +19,16 @@ const service = new TestService(directory, {
   staticRoot: resolve("src-tauri/resources/hosting/web"),
 });
 const games = [
-  ["ktd", "资源、贸易与建设", 2],
-  ["ktd", "资源、贸易与建设", 4],
-  ["ktd", "资源、贸易与建设", 8],
-  ["ccbs", "宝石、发展与贵族", 2],
-  ["sgs", "身份与武将", 8],
-  ["dy", "药锅与颜色博弈", 2],
-  ["tq", "连续跳跃与营地竞速", 2],
-  ["fxq", "掷骰与飞跃", 2],
-  ["uno", "颜色与数字", 2],
-  ["ddz", "地主与农民", 3],
+  ["ktd", "卡坦岛", 2],
+  ["ktd", "卡坦岛", 4],
+  ["ktd", "卡坦岛", 8],
+  ["ccbs", "璀璨宝石", 2],
+  ["sgs", "三国杀", 8],
+  ["dy", "毒药", 2],
+  ["tq", "跳棋", 2],
+  ["fxq", "飞行棋", 2],
+  ["uno", "UNO", 2],
+  ["ddz", "斗地主", 3],
 ];
 await build({
   entryPoints: ["src/domain/room.ts", "src/server/storage.ts"],
@@ -60,10 +67,6 @@ const browser = await chromium.launch({
   headless: true,
 });
 const errors = [];
-const choose = async (page, label, name) => {
-  await page.getByRole("combobox", { name: label, exact: true }).click();
-  await page.getByRole("option", { name, exact: true }).click();
-};
 try {
   const endpoint = await service.start();
   await mkdir(".tmp/screenshots", { recursive: true });
@@ -84,19 +87,10 @@ try {
           { room, token: fixtures.get(room) },
         );
         await page.goto(`${endpoint}/?room=${room}`);
-        await page.getByLabel("昵称", { exact: true }).fill("玩家1");
-        await page
-          .getByRole("button", { name: "加入 / 恢复房间", exact: true })
-          .click();
       } else {
         await page.goto(endpoint);
-        await page
-          .getByRole("button", { name: new RegExp(description) })
-          .click();
-        if (kind !== "ddz") {
-          await choose(page, "真人人数", `${players} 人`);
-          await choose(page, "总席位", `${players} 人`);
-        }
+        await selectLobbyGame(page, description);
+        if (kind !== "ddz") await setLobbySeats(page, players);
         await page
           .getByRole("button", { name: "创建房间", exact: true })
           .click();
@@ -129,11 +123,13 @@ try {
               ),
           )
           .toBe(true);
-        expect(
-          await page.evaluate(
-            () => document.documentElement.scrollHeight <= innerHeight + 1,
-          ),
-        ).toBe(true);
+        await expect
+          .poll(() =>
+            page.evaluate(
+              () => document.documentElement.scrollHeight <= innerHeight + 1,
+            ),
+          )
+          .toBe(true);
         if (kind === "ktd") {
           const mapHeight = await page
             .locator(".map-scroll")
@@ -231,17 +227,51 @@ try {
       await page.setViewportSize(
         mobile ? { width: 390, height: 844 } : { width: 1280, height: 720 },
       );
-      if (["ktd", "ccbs", "sgs", "dy", "tq"].includes(kind)) {
-        await chooseRoomOption(page, "新手引导");
+      if (!mobile && ["ktd", "ccbs", "sgs", "dy", "tq"].includes(kind)) {
+        await clickRoomMenuOption(page, "新手引导");
         await expect(page.locator(".beginner-guide-content")).toBeVisible();
         await expect(
           page.getByRole("button", { name: "下一步", exact: true }),
         ).toBeInViewport();
-        expect(
-          await page.evaluate(
-            () => document.documentElement.scrollHeight <= innerHeight + 1,
-          ),
-        ).toBe(true);
+        const overflow = await page.evaluate(() => {
+          if (document.documentElement.scrollHeight <= innerHeight + 1)
+            return null;
+          const show = (el) => {
+            const r = el.getBoundingClientRect();
+            const cs = getComputedStyle(el);
+            return {
+              tag: el.tagName,
+              cls: typeof el.className === "string" ? el.className : "",
+              top: Math.round(r.top),
+              bottom: Math.round(r.bottom),
+              left: Math.round(r.left),
+              right: Math.round(r.right),
+              w: Math.round(r.width),
+              h: Math.round(r.height),
+              pos: cs.position,
+              display: cs.display,
+            };
+          };
+          return {
+            innerWidth,
+            innerHeight,
+            docScrollHeight: document.documentElement.scrollHeight,
+            bodyScrollHeight: document.body.scrollHeight,
+            over: [...document.querySelectorAll("body *")]
+              .map((el) => show(el))
+              .filter(
+                (x) =>
+                  x.w > 0 &&
+                  x.h > 0 &&
+                  (x.bottom > innerHeight + 1 ||
+                    x.right > innerWidth + 1 ||
+                    x.bottom < -1),
+              )
+              .slice(0, 20),
+          };
+        });
+        if (overflow) console.log("OVERFLOW", kind, players, mobile, size, overflow);
+        expect(overflow).toBeNull();
         await page.getByRole("button", { name: "下一步", exact: true }).click();
         await page
           .locator(".sidebar-tabs")
@@ -253,24 +283,31 @@ try {
           .getByRole("button", { name: "引导", exact: true })
           .click();
         await expect(page.locator(".beginner-guide-content")).toContainText(
-          "2 / 5",
+          "第 2 步",
         );
         await page
           .getByRole("button", { name: "关闭新手引导", exact: true })
           .click();
       }
       if (mobile) {
-        await page
-          .getByRole("button", { name: "沉浸牌桌", exact: true })
-          .click();
+        const menu = await openRoomMenu(page);
+        await expect(
+          menu.getByRole("button", { name: /新手引导|关闭新手引导/ }),
+        ).toHaveCount(0);
+        await chooseRoomOption(page, /^沉浸牌桌/);
         await expect(page.locator(".room-sidebar")).toBeHidden();
         await expect(page.locator(".room-toolbar")).toBeHidden();
         await page.locator(".immersive-chat").tap();
         await expect(page.locator(".room-sidebar")).toBeVisible();
         await expect(page.locator(".chat-panel")).toBeVisible();
         await page
+          .locator(".sidebar-tabs")
+          .getByRole("button", { name: "关闭辅助区域", exact: true })
+          .tap();
+        await expect(page.locator(".room-sidebar")).toBeHidden();
+        await page
           .locator(".focus-controls")
-          .getByRole("button", { name: "退出专注", exact: true })
+          .getByRole("button", { name: "退出沉浸", exact: true })
           .tap();
         await expect(page.locator(".mobile-immersive")).toHaveCount(0);
         await expect(page.locator(".room-toolbar")).toBeVisible();

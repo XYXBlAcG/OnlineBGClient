@@ -1,0 +1,227 @@
+.exp-profession-art {
+  display: block;
+  object-fit: contain;
+  min-width: 0;
+  pointer-events: none;
+  user-select: none;
+}
+
+.expedition-table .exp-professions > button {
+  display: grid;
+  grid-template-columns: minmax(0, 44%) minmax(0, 1fr);
+  grid-template-rows: auto auto auto;
+  align-content: center;
+  justify-items: start;
+  gap: 4px 10px;
+  text-align: left;
+  padding: 12px;
+  background:
+    radial-gradient(ellipse 42% 14% at 25% 87%, rgb(87 56 32 / 13%), transparent),
+    radial-gradient(ellipse 75% 125% at 10% 20%, color-mix(in srgb, var(--accent) 11%, transparent), transparent),
+    var(--canvas);
+}
+.expedition-table .exp-professions > button[data-selected="true"] {
+  background-color: color-mix(in srgb, var(--accent) 10%, var(--canvas));
+}
+.exp-professions .exp-profession-art {
+  grid-row: 1 / 4;
+  width: 100%;
+  height: clamp(80px, 15dvh, 142px);
+  filter: drop-shadow(0 4px 2px rgb(39 22 13 / 16%));
+}
+.exp-professions .exp-profession-art ~ h2 {
+  align-self: end;
+}
+.exp-professions .exp-profession-art ~ small {
+  align-self: start;
+}
+.exp-profession-detail > header .exp-profession-art {
+  width: 52px;
+  height: 56px;
+}
+.expedition-table .exp-figure .exp-profession-art {
+  height: 100%;
+  width: 100%;
+  object-position: center bottom;
+}
+.expedition-table .exp-hero .exp-unit-name:has(.exp-scene-avatar) {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  max-width: 100%;
+  column-gap: 4px;
+}
+.expedition-table .exp-unit-name .exp-scene-avatar {
+  position: static;
+  grid-row: 1 / 3;
+  display: flex;
+  line-height: 1;
+}
+.expedition-table .exp-scene-avatar .game-avatar {
+  margin: 0;
+  width: 26px;
+  height: 26px;
+  min-width: 0;
+  min-height: 0;
+}
+.expedition-table .exp-scene-avatar .game-avatar-face {
+  font-size: 16px;
+}
+.expedition-table .exp-enemy .exp-unit-name {
+  order: -1;
+}
+.expedition-table .exp-enemy .exp-intent {
+  order: -2;
+}
+.expedition-table .exp-unit-name {
+  margin-bottom: 3px;
+}
+.expedition-table .exp-unit .exp-statuses:empty {
+  display: none;
+}
+.expedition-table .exp-unit .exp-health {
+  margin-bottom: 6px;
+}
+@media (min-height: 601px) {
+  .expedition-table .exp-scene .exp-unit .exp-target {
+    height: clamp(70px, 12dvh, 128px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-game-motion="enhanced"] .exp-unit:not(.is-defeated, .is-downed) .exp-profession-art {
+    animation: exp-voyager-idle 2.4s steps(3) infinite alternate;
+  }
+}
+@keyframes exp-voyager-idle {
+  to { translate: 0 -2px; }
+}
+
+/* The first chapter uses a single continuous stage, with a clear apron
+   underneath the fighters for health and status. */
+.expedition-table.exp-chapter-0 .exp-scene {
+  background:
+    linear-gradient(to bottom, rgb(26 23 35 / 30%), transparent 38%, transparent 60%, rgb(28 19 19 / 80%)),
+    url("/art/expedition/voyagers/windworn.webp") center 58% / cover no-repeat,
+    rgb(98 75 64);
+}
+.expedition-table.exp-chapter-0 .exp-scene::before,
+.expedition-table.exp-chapter-0 .exp-scene::after {
+  content: none;
+}
+.expedition-table.exp-chapter-0 .exp-scene :is(.exp-unit-name, .exp-health, .exp-intent) {
+  color: white;
+  text-shadow: 0 1px 3px rgb(20 12 9 / 90%);
+}
+.expedition-table.exp-chapter-0 .exp-scene :is(.exp-unit-name strong, .exp-unit-name small, .exp-health small, .exp-intent span) {
+  color: inherit;
+}
+.expedition-table.exp-chapter-0 .exp-scene .exp-health em {
+  color: rgb(162 230 255);
+}
+.expedition-table.exp-chapter-0 .exp-scene .exp-intent b {
+  background: rgb(54 23 19 / 86%);
+  color: rgb(255 224 170);
+}
+.expedition-table.exp-chapter-0 .exp-scene .exp-unit-name,
+.expedition-table.exp-chapter-0 .exp-scene .exp-intent span {
+  background: rgb(31 25 27 / 62%);
+  border-radius: 6px;
+  padding: 2px 5px;
+  justify-self: center;
+  align-self: center;
+}
+@media (max-width: 760px) {
+  .expedition-table .exp-professions > button {
+    gap: 2px 5px;
+    padding: 6px;
+  }
+  .exp-professions .exp-profession-art {
+    height: 72px;
+  }
+}
+@media (orientation: landscape) and (max-height: 600px) {
+  .expedition-table .exp-professions > button {
+    padding: 4px 8px;
+    gap: 1px 8px;
+    min-height: 0;
+  }
+  .exp-professions .exp-profession-art {
+    height: clamp(45px, 18dvh, 82px);
+  }
+  .expedition-table .exp-scene-avatar .game-avatar {
+    width: 18px;
+    height: 18px;
+  }
+  .expedition-table .exp-scene-avatar .game-avatar-face {
+    font-size: 12px;
+  }
+  .expedition-table .exp-scene .exp-unit-name {
+    margin-bottom: 1px;
+    padding: 1px 3px;
+  }
+  .expedition-table .exp-scene .exp-health {
+    margin-top: 1px;
+    line-height: 12px;
+    gap: 2px;
+    white-space: nowrap;
+  }
+  .expedition-table .exp-health:has(em) small {
+    display: none;
+  }
+  .expedition-table .exp-scene .exp-unit-name strong {
+    white-space: nowrap;
+    font-size: 10px;
+    line-height: 16px;
+    letter-spacing: 0;
+  }
+  .expedition-table .exp-scene :is(.exp-heroes, .exp-enemies) {
+    gap: 3px;
+  }
+  .expedition-table .exp-scene:has(.exp-hero + .exp-hero) .exp-unit-name {
+    padding: 1px 2px;
+    min-height: 20px;
+    align-content: center;
+  }
+  .expedition-table .exp-scene:has(.exp-statuses > span) .exp-statuses {
+    display: flex;
+    min-height: 13px;
+    line-height: 13px;
+    margin-top: 2px;
+  }
+  .expedition-table .exp-scene .exp-statuses span {
+    padding: 0 2px;
+    font-size: 9px;
+  }
+  .expedition-table .exp-scene:has(.exp-statuses > span) .exp-target {
+    height: 40px;
+  }
+  :root[data-mobile-orientation="landscape"] .mobile-shell .playing-room
+    .expedition-table .exp-scene-avatar .game-avatar {
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+  }
+  .expedition-table .exp-hero .exp-unit-name:has(.exp-scene-avatar) {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+  .expedition-table .exp-hero:not(:only-child) .exp-scene-avatar {
+    height: 18px;
+  }
+  .expedition-table .exp-hero:only-child .exp-scene-avatar {
+    position: absolute;
+    top: 20%;
+    left: -44px;
+  }
+  .expedition-table .exp-hero:only-child .exp-scene-avatar .game-avatar {
+    height: 44px;
+    width: 44px;
+  }
+  .expedition-table .exp-hero:only-child .exp-scene-avatar .game-avatar-face {
+    font-size: 22px;
+  }
+  .expedition-table .exp-hero:only-child .exp-scene-avatar .game-avatar:not(:hover) {
+    background: transparent;
+    box-shadow: none;
+  }
+}

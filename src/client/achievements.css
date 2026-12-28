@@ -202,6 +202,7 @@
   font-weight: 800;
 }
 .achievement-shelf > header > strong {
+  flex: 1 1 auto;
   min-width: 0;
   overflow: hidden;
   font-size: 14px;
@@ -217,7 +218,9 @@
   white-space: nowrap;
 }
 .achievement-shelf progress {
-  width: min(140px, 24vw);
+  flex: 0 0 auto;
+  width: 140px;
+  max-width: 32%;
 }
 .achievement-grid {
   display: grid;
@@ -477,4 +480,592 @@ body:has(.lobby-shell) .achievement-toasts {
 
 body:has(.settings-panel) .achievement-toasts {
   display: none;
+}
+
+/* 成就随游戏换装：按游戏分区统一色调与图标，卡片与正文保持应用无衬线字体，避免滥用衬线体 */
+:is(.achievement-toast, .chat-achievement)[data-game]:not([data-game="app"]) {
+  --surface: var(--ach-surface);
+  --raised: var(--ach-raised);
+  --text: var(--ach-text);
+  --muted: var(--ach-muted);
+  --field: var(--ach-field);
+  --line: var(--ach-line);
+  font-family: var(--ach-font, var(--font-ui));
+  font-variant-numeric: lining-nums tabular-nums;
+}
+:is(
+    .achievement-toast,
+    .achievement-card,
+    .achievement-detail,
+    .chat-achievement,
+    .achievement-shelf
+  )[data-game="ddz"] {
+  --ach-accent: rgb(178 62 42);
+  --ach-accent-2: rgb(232 188 112);
+  --ach-surface: rgb(59 21 19);
+  --ach-raised: rgb(76 28 23);
+  --ach-text: rgb(255 240 218);
+  --ach-muted: rgb(238 211 176 / 82%);
+  --ach-field: color-mix(in srgb, rgb(255 214 144) 10%, var(--ach-surface));
+  --ach-line: rgb(244 198 116 / 36%);
+  --ach-radius: 9px;
+  --ach-font: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", "SimSun", serif;
+  --ach-title-font: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", "SimSun", serif;
+  --ach-toast-bg: linear-gradient(165deg, rgb(98 34 26), rgb(50 17 15));
+  --ach-toast-shadow: inset 0 0 0 3px rgb(20 7 6 / 26%), inset 0 0 0 4px rgb(255 222 168 / 16%);
+  --ach-symbol-bg: linear-gradient(180deg, rgb(255 231 174), rgb(217 156 64));
+  --ach-symbol-fg: rgb(58 24 8);
+  --ach-symbol-radius: 5px;
+  --ach-symbol-shadow: inset 0 0 0 1px rgb(255 246 218 / 70%), inset 0 0 0 3px rgb(126 70 20 / 22%);
+}
+:is(
+    .achievement-toast,
+    .achievement-card,
+    .achievement-detail,
+    .chat-achievement,
+    .achievement-shelf
+  )[data-game="sgs"] {
+  --ach-accent: rgb(182 132 72);
+  --ach-accent-2: rgb(104 76 50);
+  --ach-surface: rgb(42 31 23);
+  --ach-raised: rgb(56 42 31);
+  --ach-text: rgb(244 231 209);
+  --ach-muted: rgb(226 208 184 / 84%);
+  --ach-field: color-mix(in srgb, rgb(226 180 109) 10%, var(--ach-surface));
+  --ach-line: rgb(226 180 109 / 34%);
+  --ach-radius: 12px;
+  --ach-font: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", "SimSun", serif;
+  --ach-title-font: "Kaiti SC", "STKaiti", "KaiTi", "Songti SC", "Noto Serif SC", serif;
+  --ach-toast-bg: linear-gradient(165deg, rgb(70 51 35), rgb(25 16 12));
+  --ach-toast-shadow: inset 0 0 0 3px rgb(18 10 6 / 30%), inset 0 0 0 4px rgb(244 208 150 / 14%);
+  --ach-symbol-bg: linear-gradient(180deg, rgb(248 221 168), rgb(164 112 52));
+  --ach-symbol-fg: rgb(40 24 14);
+  --ach-symbol-radius: 6px;
+  --ach-symbol-shadow: inset 0 0 0 1px rgb(255 238 200 / 62%), inset 0 0 0 3px rgb(94 58 24 / 22%);
+}
+:is(
+    .achievement-toast,
+    .achievement-card,
+    .achievement-detail,
+    .chat-achievement,
+    .achievement-shelf
+  )[data-game="scmj"] {
+  --ach-accent: rgb(46 146 122);
+  --ach-accent-2: rgb(248 209 127);
+  --ach-surface: rgb(12 48 44);
+  --ach-raised: rgb(19 64 58);
+  --ach-text: rgb(248 244 220);
+  --ach-muted: rgb(212 228 212 / 84%);
+  --ach-field: color-mix(in srgb, rgb(248 209 127) 12%, var(--ach-surface));
+  --ach-line: rgb(248 209 127 / 32%);
+  --ach-radius: 14px;
+  --ach-font: "Resource Han Rounded CN", "Nunito", "Hiragino Maru Gothic ProN", "Yuanti SC", "YouYuan", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --ach-title-font: "Resource Han Rounded CN", "Nunito", "Hiragino Maru Gothic ProN", "Yuanti SC", "YouYuan", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --ach-toast-bg: linear-gradient(165deg, rgb(18 66 58), rgb(6 28 26));
+  --ach-toast-shadow: inset 0 0 0 1px rgb(248 209 127 / 16%), 0 0 18px rgb(94 206 170 / 14%);
+  --ach-symbol-bg: linear-gradient(180deg, rgb(252 247 230), rgb(226 213 180));
+  --ach-symbol-fg: rgb(16 74 62);
+  --ach-symbol-radius: 7px;
+  --ach-symbol-shadow: inset 0 0 0 1px rgb(120 104 72 / 35%), inset 0 -3px 0 rgb(120 104 72 / 18%);
+}
+:is(
+    .achievement-toast,
+    .achievement-card,
+    .achievement-detail,
+    .chat-achievement,
+    .achievement-shelf
+  )[data-game="uno"] {
+  --ach-accent: rgb(63 127 224);
+  --ach-accent-2: rgb(245 197 66);
+  --ach-surface: rgb(24 35 70);
+  --ach-raised: rgb(36 50 96);
+  --ach-text: rgb(238 243 255);
+  --ach-muted: rgb(201 211 235 / 86%);
+  --ach-field: color-mix(in srgb, rgb(162 183 228) 12%, var(--ach-surface));
+  --ach-line: rgb(162 183 228 / 36%);
+  --ach-radius: 14px;
+  --ach-font: "Avenir Next", "Trebuchet MS", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --ach-title-font: "Avenir Next", "Trebuchet MS", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --ach-toast-bg: linear-gradient(
+        90deg,
+        rgb(239 75 63) 0 25%,
+        rgb(245 197 66) 25% 50%,
+        rgb(63 181 107) 50% 75%,
+        rgb(63 127 224) 75%
+      )
+      top / 100% 4px no-repeat,
+    linear-gradient(165deg, rgb(36 51 98), rgb(14 22 50));
+  --ach-symbol-bg: conic-gradient(
+    from 45deg,
+    rgb(239 75 63),
+    rgb(245 197 66),
+    rgb(63 181 107),
+    rgb(63 127 224),
+    rgb(239 75 63)
+  );
+  --ach-symbol-fg: rgb(255 255 255);
+  --ach-symbol-radius: 999px;
+  --ach-symbol-shadow: inset 0 0 0 2px rgb(255 255 255 / 72%), 0 2px 6px rgb(0 0 0 / 28%);
+}
+:is(
+    .achievement-toast,
+    .achievement-card,
+    .achievement-detail,
+    .chat-achievement,
+    .achievement-shelf
+  )[data-game="miner"] {
+  --ach-accent: rgb(232 158 60);
+  --ach-accent-2: rgb(255 206 88);
+  --ach-surface: rgb(70 36 26);
+  --ach-raised: rgb(90 47 32);
+  --ach-text: rgb(255 240 205);
+  --ach-muted: rgb(244 214 164 / 86%);
+  --ach-field: color-mix(in srgb, rgb(255 206 88) 12%, var(--ach-surface));
+  --ach-line: rgb(255 206 88 / 38%);
+  --ach-radius: 20px;
+  --ach-font: "Resource Han Rounded CN", "Nunito", "Hiragino Maru Gothic ProN", "Yuanti SC", "YouYuan", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --ach-title-font: "Resource Han Rounded CN", "Nunito", "Hiragino Maru Gothic ProN", "Yuanti SC", "YouYuan", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --ach-toast-bg: linear-gradient(165deg, rgb(114 59 34), rgb(50 25 18));
+  --ach-toast-shadow: inset 0 0 0 1px rgb(255 206 88 / 22%), inset 0 0 20px rgb(255 176 74 / 10%);
+  --ach-symbol-bg: linear-gradient(180deg, rgb(255 228 134), rgb(214 132 38));
+  --ach-symbol-fg: rgb(74 36 12);
+  --ach-symbol-radius: 15px;
+  --ach-symbol-shadow: inset 0 0 0 1px rgb(255 246 200 / 64%), 0 2px 6px rgb(34 14 6 / 26%);
+}
+:is(
+    .achievement-toast,
+    .achievement-card,
+    .achievement-detail,
+    .chat-achievement,
+    .achievement-shelf
+  )[data-game="expedition"] {
+  --ach-accent: rgb(160 118 212);
+  --ach-accent-2: rgb(232 206 255);
+  --ach-surface: rgb(38 28 44);
+  --ach-raised: rgb(52 38 60);
+  --ach-text: rgb(244 232 216);
+  --ach-muted: rgb(210 194 218 / 82%);
+  --ach-field: color-mix(in srgb, rgb(214 168 255) 12%, var(--ach-surface));
+  --ach-line: rgb(214 168 255 / 30%);
+  --ach-radius: 14px;
+  --ach-font: "Avenir Next", "Trebuchet MS", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --ach-title-font: "Avenir Next", "Trebuchet MS", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --ach-toast-bg: linear-gradient(165deg, rgb(58 42 68), rgb(22 15 28));
+  --ach-symbol-bg: linear-gradient(180deg, rgb(236 208 255), rgb(146 96 196));
+  --ach-symbol-fg: rgb(36 18 48);
+  --ach-symbol-radius: 999px;
+}
+:is(
+    .achievement-toast,
+    .achievement-card,
+    .achievement-detail,
+    .chat-achievement,
+    .achievement-shelf
+  )[data-game="dominion"] {
+  --ach-accent: rgb(190 82 70);
+  --ach-accent-2: rgb(232 184 116);
+  --ach-surface: rgb(58 28 26);
+  --ach-raised: rgb(76 38 30);
+  --ach-text: rgb(250 232 206);
+  --ach-muted: rgb(228 202 176 / 84%);
+  --ach-field: color-mix(in srgb, rgb(232 180 108) 12%, var(--ach-surface));
+  --ach-line: rgb(232 180 108 / 34%);
+  --ach-radius: 10px;
+  --ach-font: "Avenir Next", "Trebuchet MS", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --ach-title-font: "Avenir Next", "Trebuchet MS", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --ach-toast-bg: linear-gradient(165deg, rgb(84 42 32), rgb(34 15 15));
+  --ach-symbol-bg: linear-gradient(180deg, rgb(248 216 148), rgb(178 116 46));
+  --ach-symbol-fg: rgb(46 22 10);
+  --ach-symbol-radius: 3px;
+}
+:is(
+    .achievement-toast,
+    .achievement-card,
+    .achievement-detail,
+    .chat-achievement,
+    .achievement-shelf
+  )[data-game="graphwar"] {
+  --ach-accent: rgb(56 188 170);
+  --ach-accent-2: rgb(126 240 220);
+  --ach-surface: rgb(16 30 36);
+  --ach-raised: rgb(22 42 50);
+  --ach-text: rgb(226 244 240);
+  --ach-muted: rgb(170 208 204 / 82%);
+  --ach-field: color-mix(in srgb, rgb(94 234 212) 12%, var(--ach-surface));
+  --ach-line: rgb(94 234 212 / 28%);
+  --ach-radius: 10px;
+  --ach-font: "Avenir Next", "Trebuchet MS", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --ach-title-font: "Avenir Next", "Trebuchet MS", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --ach-toast-bg: linear-gradient(165deg, rgb(24 46 54), rgb(9 18 22));
+  --ach-symbol-bg: linear-gradient(180deg, rgb(126 240 220), rgb(38 142 132));
+  --ach-symbol-fg: rgb(8 28 26);
+  --ach-symbol-radius: 8px;
+}
+:is(
+    .achievement-toast,
+    .achievement-card,
+    .achievement-detail,
+    .chat-achievement,
+    .achievement-shelf
+  )[data-game="ccbs"] {
+  --ach-accent: rgb(46 162 124);
+  --ach-accent-2: rgb(246 204 114);
+  --ach-surface: rgb(22 26 46);
+  --ach-raised: rgb(32 36 62);
+  --ach-text: rgb(244 239 226);
+  --ach-muted: rgb(202 198 214 / 84%);
+  --ach-field: color-mix(in srgb, rgb(246 214 124) 12%, var(--ach-surface));
+  --ach-line: rgb(246 214 124 / 34%);
+  --ach-radius: 14px;
+  --ach-font: "Avenir Next", "Trebuchet MS", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --ach-title-font: "Avenir Next", "Trebuchet MS", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --ach-toast-bg: linear-gradient(165deg, rgb(34 40 70), rgb(14 17 32));
+  --ach-symbol-bg: linear-gradient(180deg, rgb(130 226 188), rgb(40 142 108));
+  --ach-symbol-fg: rgb(8 40 30);
+  --ach-symbol-radius: 7px;
+}
+:is(
+    .achievement-toast,
+    .achievement-card,
+    .achievement-detail,
+    .chat-achievement,
+    .achievement-shelf
+  )[data-game="ktd"] {
+  --ach-accent: rgb(214 152 64);
+  --ach-accent-2: rgb(72 156 186);
+  --ach-surface: rgb(54 42 26);
+  --ach-raised: rgb(72 56 34);
+  --ach-text: rgb(252 242 214);
+  --ach-muted: rgb(228 212 174 / 84%);
+  --ach-field: color-mix(in srgb, rgb(246 198 102) 12%, var(--ach-surface));
+  --ach-line: rgb(246 198 102 / 36%);
+  --ach-radius: 16px;
+  --ach-font: "Resource Han Rounded CN", "Nunito", "Hiragino Maru Gothic ProN", "Yuanti SC", "YouYuan", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --ach-title-font: "Resource Han Rounded CN", "Nunito", "Hiragino Maru Gothic ProN", "Yuanti SC", "YouYuan", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --ach-toast-bg: linear-gradient(165deg, rgb(80 62 38), rgb(32 24 14));
+  --ach-symbol-bg: linear-gradient(180deg, rgb(250 212 128), rgb(196 132 52));
+  --ach-symbol-fg: rgb(50 28 10);
+  --ach-symbol-radius: 10px;
+}
+:is(
+    .achievement-toast,
+    .achievement-card,
+    .achievement-detail,
+    .chat-achievement,
+    .achievement-shelf
+  )[data-game="dy"] {
+  --ach-accent: rgb(150 98 208);
+  --ach-accent-2: rgb(112 198 106);
+  --ach-surface: rgb(42 24 52);
+  --ach-raised: rgb(58 34 70);
+  --ach-text: rgb(246 232 250);
+  --ach-muted: rgb(214 190 226 / 84%);
+  --ach-field: color-mix(in srgb, rgb(176 122 224) 12%, var(--ach-surface));
+  --ach-line: rgb(176 122 224 / 34%);
+  --ach-radius: 16px;
+  --ach-font: "Avenir Next", "Trebuchet MS", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --ach-title-font: "Avenir Next", "Trebuchet MS", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --ach-toast-bg: linear-gradient(165deg, rgb(64 36 78), rgb(22 12 28));
+  --ach-symbol-bg: linear-gradient(180deg, rgb(206 160 255), rgb(120 64 176));
+  --ach-symbol-fg: rgb(30 12 42);
+  --ach-symbol-radius: 999px;
+}
+:is(
+    .achievement-toast,
+    .achievement-card,
+    .achievement-detail,
+    .chat-achievement,
+    .achievement-shelf
+  )[data-game="fxq"] {
+  --ach-accent: rgb(52 130 220);
+  --ach-accent-2: rgb(245 197 66);
+  --ach-surface: rgb(22 58 98);
+  --ach-raised: rgb(32 78 128);
+  --ach-text: rgb(238 246 255);
+  --ach-muted: rgb(196 220 245 / 84%);
+  --ach-field: color-mix(in srgb, rgb(255 255 255) 12%, var(--ach-surface));
+  --ach-line: rgb(140 196 245 / 36%);
+  --ach-radius: 16px;
+  --ach-font: "Resource Han Rounded CN", "Nunito", "Hiragino Maru Gothic ProN", "Yuanti SC", "YouYuan", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --ach-title-font: "Resource Han Rounded CN", "Nunito", "Hiragino Maru Gothic ProN", "Yuanti SC", "YouYuan", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --ach-toast-bg: linear-gradient(165deg, rgb(34 82 132), rgb(12 34 62));
+  --ach-symbol-bg: conic-gradient(
+    rgb(239 75 63),
+    rgb(245 197 66),
+    rgb(63 181 107),
+    rgb(63 127 224),
+    rgb(239 75 63)
+  );
+  --ach-symbol-fg: rgb(255 255 255);
+  --ach-symbol-radius: 999px;
+  --ach-symbol-shadow: inset 0 0 0 2px rgb(255 255 255 / 72%);
+}
+:is(
+    .achievement-toast,
+    .achievement-card,
+    .achievement-detail,
+    .chat-achievement,
+    .achievement-shelf
+  )[data-game="tq"] {
+  --ach-accent: rgb(42 150 142);
+  --ach-accent-2: rgb(246 172 64);
+  --ach-surface: rgb(18 56 62);
+  --ach-raised: rgb(26 72 78);
+  --ach-text: rgb(238 248 244);
+  --ach-muted: rgb(190 220 214 / 84%);
+  --ach-field: color-mix(in srgb, rgb(255 255 255) 11%, var(--ach-surface));
+  --ach-line: rgb(126 206 190 / 32%);
+  --ach-radius: 16px;
+  --ach-font: "Resource Han Rounded CN", "Nunito", "Hiragino Maru Gothic ProN", "Yuanti SC", "YouYuan", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --ach-title-font: "Resource Han Rounded CN", "Nunito", "Hiragino Maru Gothic ProN", "Yuanti SC", "YouYuan", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --ach-toast-bg: linear-gradient(165deg, rgb(28 76 80), rgb(10 32 36));
+  --ach-symbol-bg: conic-gradient(
+    rgb(246 172 64),
+    rgb(72 194 174),
+    rgb(246 172 64),
+    rgb(72 194 174),
+    rgb(246 172 64)
+  );
+  --ach-symbol-fg: rgb(255 255 255);
+  --ach-symbol-radius: 999px;
+  --ach-symbol-shadow: inset 0 0 0 2px rgb(255 255 255 / 62%);
+}
+:is(
+    .achievement-toast,
+    .achievement-card,
+    .achievement-detail,
+    .chat-achievement,
+    .achievement-shelf
+  )[data-game="pool"] {
+  --ach-accent: rgb(50 144 102);
+  --ach-accent-2: rgb(232 214 172);
+  --ach-surface: rgb(16 54 38);
+  --ach-raised: rgb(24 72 50);
+  --ach-text: rgb(242 244 230);
+  --ach-muted: rgb(196 214 192 / 84%);
+  --ach-field: color-mix(in srgb, rgb(244 232 196) 11%, var(--ach-surface));
+  --ach-line: rgb(214 176 96 / 32%);
+  --ach-radius: 12px;
+  --ach-font: "Avenir Next", "Trebuchet MS", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --ach-title-font: "Avenir Next", "Trebuchet MS", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --ach-toast-bg: linear-gradient(165deg, rgb(26 76 52), rgb(9 30 21));
+  --ach-symbol-bg: linear-gradient(180deg, rgb(250 246 234), rgb(212 202 176));
+  --ach-symbol-fg: rgb(28 26 20);
+  --ach-symbol-radius: 999px;
+  --ach-symbol-shadow: inset 0 0 0 1px rgb(120 108 80 / 30%);
+}
+:is(
+    .achievement-toast,
+    .achievement-card,
+    .achievement-detail,
+    .chat-achievement,
+    .achievement-shelf
+  )[data-game="drawguess"] {
+  --ach-accent: rgb(226 126 78);
+  --ach-accent-2: rgb(244 198 84);
+  --ach-surface: rgb(250 244 228);
+  --ach-raised: rgb(244 233 208);
+  --ach-text: rgb(42 36 30);
+  --ach-muted: rgb(96 82 68 / 86%);
+  --ach-field: color-mix(in srgb, rgb(42 36 30) 8%, var(--ach-surface));
+  --ach-line: rgb(42 36 30 / 18%);
+  --ach-radius: 12px;
+  --ach-font: "Resource Han Rounded CN", "Nunito", "Hiragino Maru Gothic ProN", "Yuanti SC", "YouYuan", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --ach-title-font: "Resource Han Rounded CN", "Nunito", "Hiragino Maru Gothic ProN", "Yuanti SC", "YouYuan", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --ach-toast-bg: linear-gradient(rgb(255 249 236 / 92%), rgb(244 232 206 / 94%)),
+    url("/art/table/paper-grain.webp") center / 220px repeat;
+  --ach-toast-shadow: inset 0 0 0 1px rgb(120 96 64 / 18%), 0 10px 24px rgb(42 30 16 / 20%);
+  --ach-symbol-bg: linear-gradient(135deg, rgb(255 178 72), rgb(239 96 92) 48%, rgb(84 156 236));
+  --ach-symbol-fg: rgb(255 255 255);
+  --ach-symbol-radius: 9px;
+  --ach-symbol-shadow: 0 2px 6px rgb(120 70 40 / 24%);
+}
+:is(
+    .achievement-toast,
+    .achievement-card,
+    .achievement-detail,
+    .chat-achievement,
+    .achievement-shelf
+  )[data-game="golf"] {
+  --ach-accent: rgb(86 158 80);
+  --ach-accent-2: rgb(220 246 170);
+  --ach-surface: rgb(22 68 42);
+  --ach-raised: rgb(32 86 54);
+  --ach-text: rgb(240 248 230);
+  --ach-muted: rgb(198 224 190 / 84%);
+  --ach-field: color-mix(in srgb, rgb(255 240 180) 12%, var(--ach-surface));
+  --ach-line: rgb(186 222 140 / 32%);
+  --ach-radius: 16px;
+  --ach-font: "Resource Han Rounded CN", "Nunito", "Hiragino Maru Gothic ProN", "Yuanti SC", "YouYuan", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --ach-title-font: "Resource Han Rounded CN", "Nunito", "Hiragino Maru Gothic ProN", "Yuanti SC", "YouYuan", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --ach-toast-bg: linear-gradient(165deg, rgb(34 90 56), rgb(12 36 22));
+  --ach-symbol-bg: linear-gradient(180deg, rgb(220 246 170), rgb(124 186 78));
+  --ach-symbol-fg: rgb(26 62 24);
+  --ach-symbol-radius: 999px;
+}
+
+/* 图鉴：一个游戏分区是一整块风格，单张成就卡只依赖所在分区，不再逐张变色 */
+.achievement-shelf[data-game]:not([data-game="app"]) {
+  background:
+    radial-gradient(
+      120% 150% at 100% 0%,
+      color-mix(in srgb, var(--ach-accent-2) 14%, transparent),
+      transparent 58%
+    ),
+    linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--ach-accent) 11%, var(--surface)),
+      var(--surface) 64%
+    );
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--ach-accent) 26%, var(--line)),
+    var(--shadow-soft);
+  accent-color: var(--ach-accent);
+  font-family: var(--font-ui);
+}
+.achievement-shelf[data-game]:not([data-game="app"]) > header > strong {
+  color: color-mix(in srgb, var(--ach-accent) 38%, var(--text));
+}
+.achievement-shelf[data-game]:not([data-game="app"])
+  :is(.achievement-game-symbol, .achievement-card-symbol) {
+  background: var(--ach-symbol-bg);
+  color: var(--ach-symbol-fg);
+  border-radius: var(--ach-symbol-radius, 11px);
+  box-shadow: var(
+    --ach-symbol-shadow,
+    inset 0 0 0 1px rgb(255 255 255 / 14%)
+  );
+  font-family: var(--font-ui);
+}
+.achievement-shelf[data-game]:not([data-game="app"]) .achievement-game-symbol {
+  font-size: 16px;
+}
+.achievement-shelf[data-game]:not([data-game="app"]) .achievement-card-symbol {
+  font-size: 19px;
+  filter: saturate(0.84);
+}
+.achievement-shelf[data-game]:not([data-game="app"]) .achievement-card {
+  border-radius: calc(var(--radius-card) - 3px);
+  background: color-mix(in srgb, var(--ach-accent) 7%, var(--surface));
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--ach-accent) 20%, var(--line));
+  font-family: var(--font-ui);
+}
+.achievement-shelf[data-game]:not([data-game="app"]) .achievement-card:hover {
+  background: color-mix(in srgb, var(--ach-accent) 12%, var(--surface));
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--ach-accent) 40%, var(--line));
+}
+.achievement-shelf[data-game]:not([data-game="app"])
+  .achievement-card[data-unlocked="false"] {
+  background: color-mix(in srgb, var(--ach-accent) 4%, var(--field));
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--ach-accent) 14%, var(--line));
+}
+.achievement-shelf[data-game]:not([data-game="app"])
+  .achievement-card[data-selected="true"] {
+  outline: 2px solid color-mix(in srgb, var(--ach-accent) 74%, var(--text));
+  background: color-mix(in srgb, var(--ach-accent) 11%, var(--surface));
+}
+.achievement-shelf[data-game]:not([data-game="app"])
+  .achievement-card[data-unlocked="false"][data-selected="true"] {
+  background: color-mix(in srgb, var(--ach-accent) 7%, var(--field));
+}
+.achievement-shelf[data-game]:not([data-game="app"]) .achievement-card-glow {
+  background: color-mix(in srgb, var(--ach-accent-2) 14%, transparent);
+}
+.achievement-shelf[data-game]:not([data-game="app"]) .achievement-card::after {
+  position: absolute;
+  top: 11px;
+  right: 11px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--rarity-color);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--surface) 80%, transparent);
+  content: "";
+}
+.achievement-shelf[data-game]:not([data-game="app"])
+  .achievement-card:has(.achievement-card-count)::after {
+  display: none;
+}
+
+.achievement-shelf[data-game]:not([data-game="app"]) {
+  background:
+    radial-gradient(
+      120% 150% at 100% 0%,
+      color-mix(in srgb, var(--ach-accent-2) 18%, transparent),
+      transparent 58%
+    ),
+    linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--ach-accent) 15%, var(--surface)),
+      var(--surface) 66%
+    );
+  box-shadow:
+    inset 0 3px 0 color-mix(in srgb, var(--ach-accent) 72%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--ach-accent) 30%, var(--line)),
+    var(--shadow-soft);
+}
+.achievement-shelf[data-game]:not([data-game="app"])
+  .achievement-card[data-unlocked="false"]
+  .achievement-card-symbol {
+  opacity: 0.88;
+  filter: saturate(0.72);
+}
+.achievement-shelf[data-game]:not([data-game="app"])
+  .achievement-card[data-unlocked="false"]
+  > strong {
+  color: color-mix(in srgb, var(--text) 76%, var(--surface));
+}
+
+/* 详情面板保持应用自身底色与无衬线字体，仅图标印色跟随所属游戏 */
+.achievement-detail[data-game]:not([data-game="app"])
+  .achievement-detail-heading
+  span {
+  background: var(--ach-symbol-bg);
+  color: var(--ach-symbol-fg);
+  border-radius: var(--ach-symbol-radius, 10px);
+  box-shadow: var(
+    --ach-symbol-shadow,
+    inset 0 0 0 1px rgb(255 255 255 / 14%)
+  );
+  filter: saturate(0.84);
+}
+
+/* 房间内成就弹窗与聊天成就卡保留游戏配色与图标印色 */
+.achievement-toasts .achievement-toast[data-game]:not([data-game="app"]) {
+  position: relative;
+  border-radius: var(--ach-radius, 15px);
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 6%), transparent 38%),
+    var(--ach-toast-bg, var(--ach-surface));
+  box-shadow:
+    var(--shadow),
+    inset 0 0 0 1px color-mix(in srgb, var(--ach-accent) 34%, var(--ach-line)),
+    var(--ach-toast-shadow, 0 0 0 transparent);
+}
+.achievement-toasts
+  .achievement-toast[data-game]:not([data-game="app"])
+  .achievement-toast-symbol,
+.chat-achievement[data-game]:not([data-game="app"])
+  .chat-achievement-symbol {
+  color: var(--ach-symbol-fg);
+  background: var(--ach-symbol-bg);
+  border-radius: var(--ach-symbol-radius, 12px);
+  box-shadow: var(
+    --ach-symbol-shadow,
+    inset 0 0 0 1px rgb(255 255 255 / 14%)
+  );
+  filter: saturate(0.84);
+}
+.chat-achievement[data-game]:not([data-game="app"]) {
+  border-radius: var(--ach-radius, 14px);
+  background: color-mix(in srgb, var(--ach-accent) 14%, var(--ach-surface));
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--ach-accent) 34%, var(--ach-line));
+}
+:is(.achievement-toast, .chat-achievement)[data-game]:not([data-game="app"])
+  :is(.achievement-toast-copy strong, .chat-achievement-copy strong) {
+  font-family: var(--ach-title-font, var(--ach-font, var(--font-ui)));
 }

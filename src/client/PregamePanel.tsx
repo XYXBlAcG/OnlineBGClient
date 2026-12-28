@@ -1,16 +1,27 @@
+import type { ReactNode } from "react";
+import { roomArt } from "./lobby/RoomArt";
+import { LibraryArt } from "./lobby/LibraryArt";
+import { RoomReplies } from "./RoomReplies";
+import { Emoji } from "./Emoji";
 import { supportsLlmDecisions } from "../domain/companion";
 import { gameCatalogue } from "../domain/catalogue";
 import type { SeatConfig, Snapshot } from "../domain/protocol";
 import { expeditionAiDifficultyNames } from "./expedition/ExpeditionOptionsControl";
 import { difficultyNames } from "./game-difficulty";
-import { roomReadiness } from "./room-readiness";
+import { roomReadiness, seatStatus } from "./room-readiness";
 import { Select, Switch } from "./ui/Controls";
 import { DrawWordPreview } from "./drawguess/DrawWordPreview";
+import { CheckIcon, CopyIcon } from "./ui/icons";
 
 export function PregamePanel({
   snapshot,
   starting,
   onReady,
+  onInvite,
+  onCopyInvite,
+  onReply,
+  setup,
+  inviteCopied,
   onStart,
   onSeatChange,
   onChatAiSeatChange,
@@ -18,10 +29,17 @@ export function PregamePanel({
   onOpenAiSettings,
   onOpenWordLibrary,
   showLlm = true,
+  local = false,
+  desktop = false,
 }: {
   snapshot: Snapshot;
   starting: boolean;
   onReady: () => void;
+  onInvite?: () => void;
+  onCopyInvite?: () => void;
+  onReply?: (text: string) => void;
+  setup?: ReactNode;
+  inviteCopied?: boolean;
   onStart: () => void;
   onSeatChange: (index: number, config: SeatConfig) => void;
   onChatAiSeatChange?: (index: number | null) => void;
@@ -29,7 +47,12 @@ export function PregamePanel({
   onOpenAiSettings?: () => void;
   onOpenWordLibrary?: () => void;
   showLlm?: boolean;
+  local?: boolean;
+  desktop?: boolean;
 }) {
+  const spectators =
+    snapshot.spectators?.filter((member) => member.online) ?? [];
+  const watching = snapshot.actor <= -2;
   const game = gameCatalogue[snapshot.kind],
     readiness = roomReadiness(snapshot.seats),
     aiNames =
@@ -37,15 +60,25 @@ export function PregamePanel({
         ? expeditionAiDifficultyNames
         : difficultyNames,
     readyCount = snapshot.seats.filter(
-      (seat) => seat.difficulty || seat.ready,
+      (seat) => seatStatus(seat) === "ready",
     ).length,
     currentSeat =
       snapshot.actor >= 0 ? snapshot.seats[snapshot.actor] : undefined;
+  const solo =
+    local &&
+    !snapshot.finished &&
+    !!currentSeat &&
+    currentSeat.ready &&
+    snapshot.seats.length > 1 &&
+    snapshot.seats.every(
+      (seat) => !!seat.difficulty || (seat === currentSeat && !seat.difficulty),
+    );
   return (
     <section
       className="pregame-panel"
       aria-label={`${game.name}准备界面`}
       data-ready={readiness.canStart}
+      data-desktop={desktop || undefined}
     >
       {snapshot.resumeRoles && (
         <div className="resume-roles">
@@ -61,58 +94,99 @@ export function PregamePanel({
           </p>
         </div>
       )}
-      <header className="pregame-header">
+      <header className="pregame-header" data-room-art={roomArt(snapshot.kind)}>
+        <LibraryArt kind={snapshot.kind} />
         <div>
-          <h2>
-            {snapshot.config.humans === 0
-              ? "AI 性能测试"
-              : snapshot.actor < 0
-                ? "服务运行中"
-                : "等待开局"}
-          </h2>
           <small>
-            {snapshot.config.humans === 0
-              ? "观察 AI 自动对局并控制开局"
-              : snapshot.actor < 0
-                ? "电脑只负责托管房间"
-                : currentSeat?.ready
-                  ? "你已准备，等待房主开始"
-                  : "确认席位后准备"}
+            {solo
+              ? "本地单人"
+              : watching
+                ? "旁观席"
+                : snapshot.config.humans === 0
+                  ? "AI 性能测试"
+                  : snapshot.actor === -1
+                    ? "托管房间"
+                    : snapshot.finished
+                      ? "本局已结束"
+                      : "等待开局"}{" "}
+            · {snapshot.room}
           </small>
-        </div>
-        <div
-          className="pregame-progress"
-          aria-label={`${readyCount} 个席位已就绪`}
-        >
-          <strong>
-            {readyCount}/{snapshot.seats.length}
-          </strong>
-          <span>就绪</span>
+          <h2>{game.name}</h2>
+          {!solo && (
+            <p>
+              {watching
+                ? "你正在旁观，不占玩家席位"
+                : currentSeat && !currentSeat.ready
+                  ? "确认席位后准备"
+                  : snapshot.canManage
+                    ? readiness.canStart
+                      ? "可以开始对局了"
+                      : "等待其他玩家就绪"
+                    : "你已准备，等待房主开始"}
+            </p>
+          )}
         </div>
       </header>
-      <div className="pregame-brief">
-        <span>
-          房间 <b>{snapshot.room}</b>
-        </span>
-        <span>
-          {game.category} · {game.minPlayers}–{game.maxPlayers} 人
-        </span>
-        <span>
-          {snapshot.config.ai.length
-            ? `${snapshot.config.ai.length} 名 AI`
-            : "纯真人"}
-        </span>
-      </div>
-      {snapshot.kind === "drawguess" && snapshot.config.drawguess.mode === "classic" && snapshot.canManage && (
-        <div className="pregame-word-library">
-          <DrawWordPreview />
-          {onOpenWordLibrary && (
-            <button type="button" onClick={onOpenWordLibrary}>
-              管理词库
-            </button>
+      {(!solo || onInvite) && (
+        <div className="pregame-brief">
+          {!solo && (
+            <div
+              className="pregame-progress"
+              aria-label={`${readyCount} 个席位已就绪`}
+            >
+              <strong>
+                {readyCount}/{snapshot.seats.length}
+              </strong>{" "}
+              就绪
+              {desktop && (
+                <span className="seat-progress" aria-hidden="true">
+                  {snapshot.seats.map((seat) => (
+                    <i key={seat.id} data-status={seatStatus(seat)} />
+                  ))}
+                </span>
+              )}
+            </div>
+          )}
+          {onInvite && (
+            <div className="pregame-invite">
+              {onCopyInvite && (
+                <button
+                  className="pregame-copy-button"
+                  onClick={onCopyInvite}
+                  aria-label={inviteCopied ? "已复制邀请" : "复制邀请"}
+                  title={inviteCopied ? "已复制邀请" : "复制邀请"}
+                  aria-live="polite"
+                  data-copied={inviteCopied ? "true" : undefined}
+                >
+                  {inviteCopied ? (
+                    <CheckIcon size={17} />
+                  ) : (
+                    <CopyIcon size={17} />
+                  )}
+                </button>
+              )}
+              <button
+                onClick={onInvite}
+                className={readiness.canStart ? "" : "primary-button"}
+              >
+                邀请好友
+              </button>
+            </div>
           )}
         </div>
       )}
+      {snapshot.kind === "drawguess" &&
+        snapshot.config.drawguess.mode === "classic" &&
+        snapshot.canManage && (
+          <div className="pregame-word-library">
+            <DrawWordPreview />
+            {onOpenWordLibrary && (
+              <button type="button" onClick={onOpenWordLibrary}>
+                管理词库
+              </button>
+            )}
+          </div>
+        )}
       {showLlm && snapshot.canManage && (
         <div className="pregame-ai-controls">
           <span>
@@ -155,101 +229,171 @@ export function PregamePanel({
           )}
         </div>
       )}
-      {snapshot.actor < 0 && (
-        <p className="muted">
-          {snapshot.config.humans === 0
-            ? "全 AI 对战 · 你可以观战并控制开局"
-            : `${snapshot.playing ? "对局进行中" : "等待手机玩家加入"} · 电脑不占席位`}
-        </p>
-      )}
       <div className="pregame-seats">
-        {snapshot.seats.map((seat, index) => (
-          <article
-            className={`pregame-seat-card ${seat.ready ? "is-ready" : ""}`}
-            key={seat.id}
-          >
-            <span className="pregame-seat-index">{index + 1}</span>
-            <div className="pregame-seat-copy">
-              <strong>{seat.name || "等待加入"}</strong>
-              <small>
-                {seat.difficulty
-                  ? aiNames[seat.difficulty]
-                  : seat.online
-                    ? seat.ready
-                      ? "已准备"
-                      : "未准备"
-                    : "等待加入"}
-              </small>
-            </div>
-            {snapshot.canManage && index > 0 && (
-              <div className="pregame-seat-controls">
-                <Select
-                  aria-label={`席位 ${index + 1} 类型`}
-                  value={seat.difficulty || "human"}
-                  onValueChange={(value) =>
-                    onSeatChange(
-                      index,
-                      value === "human"
-                        ? { type: "human" }
-                        : {
-                            type: "ai",
-                            difficulty: value as keyof typeof aiNames,
-                            name: "",
-                          },
-                    )
-                  }
-                >
-                  <option value="human">真人</option>
-                  {game.ai &&
-                    Object.entries(aiNames).map(([value, label]) => (
+        {snapshot.seats.map((seat, index) => {
+          const status = seatStatus(seat);
+          const adjustable =
+            snapshot.canManage &&
+            index > 0 &&
+            game.ai &&
+            (seat.difficulty || status === "empty");
+          const self = index === snapshot.actor;
+          return (
+            <article
+              className="pregame-seat-card"
+              key={seat.id}
+              data-status={status}
+              data-self={self}
+            >
+              <div className="pregame-seat-index">
+                <span>
+                  {index + 1} 号
+                  {seat.team !== undefined && ` · ${seat.team + 1} 队`}
+                </span>
+                {index === 0 && !seat.difficulty && status !== "empty" && (
+                  <span>{snapshot.host ? "管理" : "房主"}</span>
+                )}
+              </div>
+              <span className="pregame-avatar" aria-hidden="true">
+                {desktop && status === "ready" && !solo && (
+                  <span className="seat-ready-mark">
+                    <CheckIcon size={14} />
+                  </span>
+                )}
+                {status === "empty" ? (
+                  <svg
+                    viewBox="0 0 32 32"
+                    width="28"
+                    height="28"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                  >
+                    <circle cx="16" cy="10" r="5" />
+                    <path d="M6 27v-2a10 8 0 0 1 20 0v2" />
+                  </svg>
+                ) : (
+                  <Emoji
+                    text={seat.avatar || (seat.difficulty ? "🤖" : "😊")}
+                  />
+                )}
+              </span>
+              <div className="pregame-seat-copy">
+                {desktop && status === "empty" && onInvite ? (
+                  <button
+                    type="button"
+                    className="seat-invite"
+                    onClick={onInvite}
+                    aria-label={`邀请好友入座（空位 ${index + 1}）`}
+                  >
+                    邀请入座
+                  </button>
+                ) : (
+                  <strong title={seat.name}>{seat.name || "等待加入"}</strong>
+                )}
+                {self && <b>你</b>}
+              </div>
+              {!adjustable && (
+                <small>
+                  {solo && self
+                    ? "真人"
+                    : status === "empty"
+                      ? "真人席位"
+                      : status === "offline"
+                        ? "离线 · 保留席位"
+                        : status === "waiting"
+                          ? "未准备"
+                          : seat.difficulty
+                            ? `${aiNames[seat.difficulty]} AI`
+                            : "已准备"}
+                </small>
+              )}
+              {adjustable && (
+                <div className="pregame-seat-controls">
+                  <Select
+                    aria-label={`席位 ${index + 1} 类型`}
+                    value={seat.difficulty || "human"}
+                    onValueChange={(value) =>
+                      onSeatChange(
+                        index,
+                        value === "human"
+                          ? { type: "human" }
+                          : {
+                              type: "ai",
+                              difficulty: value as keyof typeof aiNames,
+                              name: "",
+                            },
+                      )
+                    }
+                  >
+                    <option value="human">真人</option>
+                    {Object.entries(aiNames).map(([value, label]) => (
                       <option value={value} key={value}>
                         {label} AI
                       </option>
                     ))}
-                </Select>
-                {showLlm && seat.difficulty && (
-                  <Select
-                    aria-label={`席位 ${index + 1} AI 驱动`}
-                    value={
-                      supportsLlmDecisions(snapshot.kind) &&
-                      snapshot.companion.server
-                        ? (seat.driver ?? "search")
-                        : "search"
-                    }
-                    onValueChange={(driver) =>
-                      onSeatChange(index, {
-                        type: "ai",
-                        difficulty: seat.difficulty as keyof typeof aiNames,
-                        name: seat.name,
-                        driver: driver as "search" | "llm",
-                      })
-                    }
-                  >
-                    <option value="search">搜索</option>
-                    <option
-                      value="llm"
-                      disabled={
-                        !supportsLlmDecisions(snapshot.kind) ||
-                        !snapshot.companion.server
+                  </Select>
+                  {showLlm && seat.difficulty && (
+                    <Select
+                      aria-label={`席位 ${index + 1} AI 驱动`}
+                      value={
+                        supportsLlmDecisions(snapshot.kind) &&
+                        snapshot.companion.server
+                          ? (seat.driver ?? "search")
+                          : "search"
+                      }
+                      onValueChange={(driver) =>
+                        onSeatChange(index, {
+                          type: "ai",
+                          difficulty: seat.difficulty as keyof typeof aiNames,
+                          name: seat.name,
+                          driver: driver as "search" | "llm",
+                        })
                       }
                     >
-                      LLM（UNO 联机）
-                    </option>
-                  </Select>
-                )}
-              </div>
-            )}
-          </article>
-        ))}
+                      <option value="search">搜索</option>
+                      <option
+                        value="llm"
+                        disabled={
+                          !supportsLlmDecisions(snapshot.kind) ||
+                          !snapshot.companion.server
+                        }
+                      >
+                        LLM（UNO 联机）
+                      </option>
+                    </Select>
+                  )}
+                </div>
+              )}
+            </article>
+          );
+        })}
       </div>
-      <footer className="pregame-actions">
-        <div>
-          <strong>{readiness.message}</strong>
-          <small>房主可以在“更换游戏 / 下一局”中调整游戏、人数与 AI。</small>
+      {spectators.length > 0 && (
+        <div className="pregame-watching">
+          旁观中 · {spectators.map((member) => member.name).join("、")}
         </div>
+      )}
+      {onReply && (
+        <RoomReplies desktop={desktop} snapshot={snapshot} onText={onReply} />
+      )}
+      <footer className="pregame-actions" data-solo={solo ? "true" : undefined}>
+        {!solo && (
+          <strong role="status">
+            {currentSeat && !currentSeat.ready
+              ? "你还未准备"
+              : desktop && readiness.canStart && !snapshot.canManage
+                ? "等待房主开始对局"
+                : readiness.message}
+          </strong>
+        )}
         <div className="room-ready-actions">
-          {snapshot.actor >= 0 && (
-            <button onClick={onReady}>
+          {setup}
+          {!solo && snapshot.actor >= 0 && (
+            <button
+              className={currentSeat?.ready ? "" : "primary-button"}
+              onClick={onReady}
+            >
               {currentSeat?.ready ? "取消准备" : "准备"}
             </button>
           )}

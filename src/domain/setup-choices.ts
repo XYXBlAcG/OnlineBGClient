@@ -25,6 +25,19 @@ export const mahjongDrawChoices = [
   { value: "fan", label: "加番" },
 ] as const;
 
+export const golfDifficultyChoices = [
+  { value: "standard", label: "标准 · 6 洞" },
+  { value: "challenge", label: "挑战 · 更长更险" },
+] as const;
+export const drawWordSourceChoices = [
+  { value: "all", label: "系统词 + 我的词库" },
+  { value: "custom", label: "只用我的词库" },
+] as const;
+export const drawTimeChoices = [45, 60, 75, 90, 120, 150, 180].map((value) => ({
+  value: String(value),
+  label: `${value} 秒`,
+}));
+
 export const drawModeChoices = [
   { value: "classic", label: "经典 · 轮流画题" },
   { value: "fayu", label: "法语 · 同时作画猜句" },

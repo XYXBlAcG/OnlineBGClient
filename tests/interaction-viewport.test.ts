@@ -15,7 +15,8 @@ it("keeps switch labels out of ordinary form layout and uses a shrinkable emoji 
     readFileSync("src/styles.css", "utf8") +
     readFileSync("src/client/ui/design-tokens.css", "utf8") +
     readFileSync("src/client/lobby/lobby.css", "utf8");
-  expect(css).toContain("label:not(.checkbox, .ui-switch-label, .setting-row)");
+  expect(css).toContain(".room-setup .lobby-body > .ui-switch-label");
+  expect(css).toContain(".lobby-body .ui-field");
   expect(css).toContain("grid-template-columns: repeat(5, minmax(0, 1fr))");
   expect(css).toMatch(/--layer-effects:\s*20/);
   expect(readFileSync("src/client/Interactions.tsx", "utf8")).toContain(

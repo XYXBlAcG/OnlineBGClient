@@ -9,6 +9,7 @@ import {
   MAX_SWING,
   MINE_DEPTH,
   MINER_STEP_MS as TICK_MS,
+  SHOOT_SPEED,
   SWING_SPEED,
 } from "./geometry";
 import type { GameOptions } from "../game-options";
@@ -35,7 +36,6 @@ import type {
   MinerView,
 } from "./types";
 
-const SHOOT_SPEED = 1.45;
 const BASE_REEL = 0.82;
 
 function makePlayer(seat: number, players: number): MinerPlayerView {

@@ -203,7 +203,7 @@ setInterval(() => {
         !room ||
         (room.version !== pending.version && !room.acceptsLateActions()) ||
         room.paused ||
-        !room.aiRequest()
+        !room.aiRequest({ checkMinerAim: false })
       ) {
         pending.controller.abort();
         pending = undefined;

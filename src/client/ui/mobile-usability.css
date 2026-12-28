@@ -6,36 +6,21 @@
   padding: 3px;
 }
 .mobile-shell .room-navigation .segmented button {
-  min-height: 36px;
-  padding: 6px 12px;
+  min-height: 34px;
+  padding: 5px 12px;
   font-size: 13px;
-}
-.mobile-shell .game-status-row {
-  min-height: 22px;
-  padding: 0 4px;
 }
 .mobile-shell .original-game {
   min-width: 0;
 }
 .mobile-shell
   .original-game:is(
-    [data-game="uno"],
     [data-game="ddz"],
     [data-game="sgs"],
     [data-game="dy"]
   )
   button:not(.game-avatar, .card-detail-button, .hero-detail-button) {
   touch-action: manipulation;
-}
-.mobile-shell .original-game[data-game="uno"] [data-table-region="players"] {
-  min-height: 0;
-  flex: none;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.mobile-shell .original-game[data-game="uno"] .uno-list {
-  overflow-x: auto;
-  padding-block: 12px;
 }
 .mobile-shell .original-game[data-game="ddz"] .ddz-poker-list {
   overflow-x: auto;
@@ -151,26 +136,25 @@
   flex-basis: 140px;
 }
 .mobile-shell .original-game[data-game="scmj"] {
-  --mobile-mahjong-tile: 38px;
+  --mobile-mahjong-tile: 34px;
 }
 .mobile-shell .original-game[data-game="scmj"] .scmj-hand {
   justify-content: flex-start;
   overflow-x: auto;
   scroll-snap-type: x proximity;
-  scroll-padding: 8px;
-  padding: 14px 8px 8px;
-  min-height: 88px;
+  scroll-padding: 6px;
+  padding: 8px 6px 4px;
+  min-height: 0;
 }
 .mobile-shell .original-game[data-game="scmj"] button.scmj-tile {
   width: var(--mobile-mahjong-tile);
   scroll-snap-align: start;
 }
 .mobile-shell .original-game[data-game="scmj"] .scmj-actions {
-  position: sticky;
-  bottom: 0;
-  z-index: 2;
-  background: var(--surface);
-  padding: 6px;
+  position: static;
+  z-index: auto;
+  background: transparent;
+  padding: 2px;
 }
 .mobile-shell .original-game[data-game="scmj"] .scmj-actions button {
   min-height: 42px;
@@ -182,19 +166,36 @@
 @media (orientation: portrait) {
   .mobile-shell .original-game[data-game="scmj"] .scmj-board {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-template-rows: auto minmax(130px, 1fr) auto;
-    grid-template-areas: "west north east" "center center center" "own own own";
-    padding: 6px;
-    gap: 8px;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas: "north west east" "center center center" "own own own";
+    padding: 8px;
+    gap: 6px;
   }
   .mobile-shell .original-game[data-game="scmj"] .scmj-seat:not(.scmj-south) {
     justify-content: flex-start;
   }
+  .mobile-shell .original-game[data-game="scmj"] .scmj-own {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+  }
+
+  .mobile-shell .original-game[data-game="scmj"] .scmj-own .scmj-south {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .mobile-shell .original-game[data-game="scmj"] .scmj-own .scmj-actions {
+    width: 100%;
+    justify-content: center;
+  }
+
   .mobile-shell .original-game[data-game="scmj"] .scmj-hidden-hand {
     display: none;
   }
   .mobile-shell .original-game[data-game="scmj"] .scmj-player {
-    font-size: 12px;
+    font-size: 10px;
   }
   .mobile-shell .original-game[data-game="scmj"] .scmj-seat small {
     font-size: 11px;
@@ -408,4 +409,29 @@
 }
 .mobile-shell .original-game[data-draw-mode="fayu"] .fayu-canvas {
   min-height: 180px;
+}
+
+@media (orientation: landscape) and (max-height: 600px) {
+  .mobile-shell .original-game[data-game="scmj"] .scmj-board .scmj-own {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    grid-template-columns: none;
+  }
+
+  .mobile-shell .original-game[data-game="scmj"] .scmj-board .scmj-own .scmj-south {
+    width: 100%;
+    justify-content: center;
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .mobile-shell .original-game[data-game="scmj"] .scmj-board .scmj-own .scmj-actions {
+    position: static;
+    width: 100%;
+    justify-content: center;
+    background: transparent;
+    padding: 2px;
+  }
 }

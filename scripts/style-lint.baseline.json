@@ -1,6 +1,6 @@
 {
   "src/styles.css": {
-    "color-no-hex": 49,
+    "color-no-hex": 48,
     "declaration-no-important": 14,
     "media-feature-name-value-allowed-list": 5,
     "selector-max-id": 1,
@@ -20,6 +20,17 @@
     "declaration-no-important": 1,
     "selector-max-universal": 1
   },
+  "src/client/lobby/lobby.css": {
+    "color-no-hex": 34,
+    "declaration-no-important": 2,
+    "media-feature-name-value-allowed-list": 2
+  },
+  "src/client/lobby/resume-drawer.css": {
+    "media-feature-name-value-allowed-list": 1
+  },
+  "src/client/graphwar/graphwar.css": {
+    "color-no-hex": 27
+  },
   "src/client/expedition/cards.css": {
     "color-no-hex": 12,
     "declaration-no-important": 3
@@ -35,24 +46,13 @@
     "media-feature-name-value-allowed-list": 2
   },
   "src/client/expedition/table.css": {
-    "color-no-hex": 40,
+    "color-no-hex": 38,
     "declaration-no-important": 4,
     "media-feature-name-value-allowed-list": 5,
     "selector-max-universal": 2
   },
   "src/client/expedition/world-art.css": {
     "color-no-hex": 10
-  },
-  "src/client/graphwar/graphwar.css": {
-    "color-no-hex": 27
-  },
-  "src/client/lobby/lobby.css": {
-    "color-no-hex": 34,
-    "declaration-no-important": 2,
-    "media-feature-name-value-allowed-list": 2
-  },
-  "src/client/lobby/resume-drawer.css": {
-    "media-feature-name-value-allowed-list": 1
   },
   "src/client/mahjong/mahjong.css": {
     "color-no-hex": 7,
@@ -64,6 +64,9 @@
     "declaration-no-important": 2,
     "media-feature-name-value-allowed-list": 1,
     "selector-max-universal": 1
+  },
+  "src/client/updates/updates.css": {
+    "color-no-hex": 2
   },
   "src/client/ui/art-experience.css": {
     "color-no-hex": 10,
@@ -87,9 +90,6 @@
   "src/client/ui/mobile-home.css": {
     "color-no-hex": 1
   },
-  "src/client/ui/mobile-landscape.css": {
-    "selector-max-universal": 1
-  },
   "src/client/ui/native-shell-preview.css": {
     "color-no-hex": 79,
     "declaration-no-important": 4,
@@ -98,9 +98,6 @@
   },
   "src/client/ui/phone-room.css": {
     "color-no-hex": 5
-  },
-  "src/client/ui/quick-start.css": {
-    "media-feature-name-value-allowed-list": 1
   },
   "src/client/ui/scroll-surfaces.css": {
     "media-feature-name-value-allowed-list": 1,
@@ -117,9 +114,6 @@
   },
   "src/client/ui/table-material.css": {
     "color-no-hex": 3
-  },
-  "src/client/updates/updates.css": {
-    "color-no-hex": 2
   },
   "src/client/voice/voice.css": {
     "color-no-hex": 2,

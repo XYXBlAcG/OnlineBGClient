@@ -110,3 +110,31 @@ it("places the expedition archive in the selected game heading", () => {
   ).toBe(true);
   act(() => tree.unmount());
 });
+
+it("固定四人麻将只调真人数，AI 补齐其余座位", () => {
+  const onCreate = vi.fn();
+  const tree = renderLobby(onCreate);
+  selectGame(tree, "麻将");
+  const total = tree.root.findByProps({ className: "seat-total" });
+  expect(total.children.join("")).toBe("4 人");
+  expect(tree.root.findAllByProps({ "aria-label": "增加总席位" })).toHaveLength(0);
+  act(() => tree.root.findByProps({ "aria-label": "增加真人人数" }).props.onClick());
+  expect(tree.root.findAllByProps({ className: "seat-bot" })).toHaveLength(2);
+  createRoom(tree);
+  const config = onCreate.mock.calls[0][0];
+  expect(config.humans).toBe(2);
+  expect(config.ai).toHaveLength(2);
+  act(() => tree.unmount());
+});
+
+it("自由席位的真人和 AI 图示与创建房间的配置一致", () => {
+  const onCreate = vi.fn();
+  const tree = renderLobby(onCreate);
+  selectGame(tree, "三国杀");
+  act(() => tree.root.findByProps({ "aria-label": "增加总席位" }).props.onClick());
+  expect(tree.root.findByProps({ className: "seat-line" }).findAllByType("svg")).toHaveLength(4);
+  expect(tree.root.findAllByProps({ className: "seat-bot" })).toHaveLength(3);
+  createRoom(tree);
+  expect(onCreate.mock.calls[0][0].ai).toHaveLength(3);
+  act(() => tree.unmount());
+});

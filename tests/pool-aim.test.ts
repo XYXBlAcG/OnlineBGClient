@@ -5,7 +5,6 @@ import {
   pullStrength,
 } from "../src/client/pool/aim";
 import { predictShot } from "../src/client/pool/prediction";
-import { resolvePoolRenderer } from "../src/client/pool/renderer";
 import type { PoolBall } from "../src/domain/pool/types";
 
 const ball = (id: number, x: number, y: number): PoolBall => ({
@@ -57,44 +56,6 @@ it("predicts the cue path and ghost ball without the object path", () => {
   expect(prediction.ghost).not.toBeNull();
   expect(prediction.cue.length).toBeGreaterThanOrEqual(2);
   expect("object" in prediction).toBe(false);
-});
-
-it("uses 3D automatically only for capable desktop browsers", () => {
-  expect(
-    resolvePoolRenderer("auto", false, {
-      finePointer: true,
-      width: 1280,
-      webgl: true,
-    }),
-  ).toBe("3d");
-  expect(
-    resolvePoolRenderer("auto", false, {
-      finePointer: false,
-      width: 1280,
-      webgl: true,
-    }),
-  ).toBe("2d");
-  expect(
-    resolvePoolRenderer("auto", false, {
-      finePointer: true,
-      width: 1280,
-      webgl: false,
-    }),
-  ).toBe("2d");
-  expect(
-    resolvePoolRenderer("3d", true, {
-      finePointer: true,
-      width: 1280,
-      webgl: true,
-    }),
-  ).toBe("2d");
-  expect(
-    resolvePoolRenderer("3d", false, {
-      finePointer: true,
-      width: 1280,
-      webgl: false,
-    }),
-  ).toBe("2d");
 });
 
 it("bounces the aim line off a rail when no ball is in front", () => {

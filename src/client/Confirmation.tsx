@@ -1,6 +1,6 @@
 import { useRef, useSyncExternalStore } from "react";
 import { confirmation } from "./confirmation-controller";
-import { Panel } from "./ui/Controls";
+import { Button, Panel } from "./ui/Controls";
 export function Confirmation() {
   const request = useSyncExternalStore(
     confirmation.subscribe,
@@ -22,12 +22,12 @@ export function Confirmation() {
         <button ref={cancel} onClick={() => confirmation.complete(false)}>
           取消
         </button>
-        <button
-          className="primary-button"
+        <Button
+          variant={request?.variant}
           onClick={() => confirmation.complete(true)}
         >
           {request?.label}
-        </button>
+        </Button>
       </div>
     </Panel>
   );

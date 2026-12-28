@@ -277,7 +277,11 @@ function ActivePartyRuntime({
             <button onClick={() => setFolded(!folded)}>
               {folded ? "显示派对" : "收起特效"}
             </button>
-            {queued > 0 && <small>{queued} 场排队中</small>}
+            {queued > 0 && (
+              <small key={queued} className="party-queued">
+                {queued} 场排队中
+              </small>
+            )}
           </div>
         </div>,
         document.body,
@@ -306,8 +310,6 @@ function Caption({
       style={
         {
           "--party-color": item.color,
-          opacity: Math.max(0, Math.min(1, partyElapsed(event, now) / 300)),
-          transform: `translateY(${Math.max(0, 1 - partyElapsed(event, now) / 300) * 14}px)`,
         } as React.CSSProperties
       }
     >
@@ -318,7 +320,11 @@ function Caption({
       </strong>
       {event.plugin?.id !== "achievement" && (fromName || targetName) && (
         <small className="party-participants">
-          {fromName} → {targetName}
+          {event.audience === "table" && fromName
+            ? `${fromName} · 全桌`
+            : fromName && targetName && fromName !== targetName
+              ? `${fromName} → ${targetName}`
+              : fromName || targetName}
         </small>
       )}
       {event.caption !== item.name && (

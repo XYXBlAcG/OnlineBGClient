@@ -24,6 +24,7 @@ it("loads the global style entry in the approved order", () => {
     "./client/ui/mobile-home.css",
     "./client/ui/native-table.css",
     "./client/ui/mobile-foundation.css",
+    "./client/ui/table-skins.css",
   ]);
 });
 

@@ -113,4 +113,8 @@ docker build -f Dockerfile -t onlinebg-server .            # 服务器镜像
 
 服务器镜像独立发布为滚动预发布标签 `server-test`，不影响桌面正式版。
 
+## 许可
+
+本仓库自有代码以 [AGPL-3.0](LICENSE) 发布。上游复用的游戏资源、桌游商标与第三方依赖不在该许可范围内，边界见 [第三方声明](THIRD-PARTY-NOTICES.md)。
+
 感谢 [Hullqin 桌游](https://game.hullqin.cn/)；复用资源与自研牌桌的边界见[原站资源](upstream/README.md)。

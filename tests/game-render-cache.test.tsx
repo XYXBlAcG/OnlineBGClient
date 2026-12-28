@@ -7,7 +7,7 @@ import { UpstreamRuntime } from "../src/upstream/runtime";
 
 it("retains an isolated upstream view across non-game updates and replaces it for moves", () => {
   const room = new Room("render", {
-    kind: "uno",
+    kind: "dy",
     humans: 2,
     ai: [],
     team: false,
@@ -27,7 +27,7 @@ it("retains an isolated upstream view across non-game updates and replaces it fo
   const loader = vi
     .spyOn(UpstreamRuntime.prototype, "load")
     .mockImplementation(function (this: UpstreamRuntime, id) {
-      return id === 7707 ? { default: Table } : load.call(this, id);
+      return id === 3405 ? { default: Table } : load.call(this, id);
     });
   const clone = vi.spyOn(globalThis, "structuredClone");
   let renderer: ReactTestRenderer | undefined;
@@ -52,7 +52,9 @@ it("retains an isolated upstream view across non-game updates and replaces it fo
     });
     expect(clone).not.toHaveBeenCalled();
     expect(views.at(-1)).toBe(views[0]);
-    room.act(owner, "move", snapshot.version, snapshot.candidates[0].action);
+    const acting = snapshot.candidates.length ? snapshot : room.snapshot(other);
+    const token = acting.actor === snapshot.actor ? owner : other;
+    room.act(token, "move", acting.version, acting.candidates[0].action);
     snapshot = room.snapshot(owner);
     clone.mockClear();
     act(() => {

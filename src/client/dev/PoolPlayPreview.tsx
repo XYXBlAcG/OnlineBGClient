@@ -27,7 +27,7 @@ export function PoolPlayPreview() {
       setAnimating(false);
       return;
     }
-    const leadIn = shot.actor === 1 ? POOL_OPPONENT_LEAD_IN : 0;
+    const leadIn = POOL_OPPONENT_LEAD_IN;
     const duration =
       leadIn + (shot.frames.at(-1)!.t / 1000 / POOL_PLAYBACK_RATE) * 1000 + 250;
     setAnimating(true);

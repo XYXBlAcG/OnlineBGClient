@@ -11,9 +11,9 @@
   --font-size-group: 16px;
   --line-height-group: 24px;
   --font-size-page: 22px;
-  --control-height: 38px;
-  --control-height-compact: 34px;
-  --control-padding-y: 8px;
+  --control-height: 34px;
+  --control-height-compact: 32px;
+  --control-padding-y: 6px;
   --control-padding-x: 12px;
   display: flex;
   flex-direction: column;
@@ -101,6 +101,9 @@
   gap: 8px;
   flex-wrap: wrap;
   margin-top: 12px;
+}
+.settings-body .display-presets + label {
+  display: block;
 }
 .avatar-picker {
   margin: 16px 0;
@@ -395,4 +398,230 @@
   color: var(--effect-tone);
   text-align: center;
   text-shadow: 0 2px 3px #0009;
+}
+
+/* Keep long settings lists reachable on short desktop windows. */
+@media (min-width: 640px) {
+  .settings-panel .settings-layout { grid-template-rows: minmax(0, 1fr); }
+  .settings-panel .settings-nav {
+    max-height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 3px;
+    scroll-padding: 6px;
+  }
+  .settings-panel .settings-nav button { flex-shrink: 0; }
+  .settings-panel .settings-body { overscroll-behavior: contain; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="false"]) :is(.settings-panel,.lobby-shell,.next-room-setup) .ui-switch-thumb {
+    transition: transform 165ms var(--ease-emphasized), scale 100ms var(--ease-standard);
+  }
+  :is(.settings-panel,.lobby-shell,.next-room-setup) .ui-switch:enabled:active .ui-switch-thumb { scale: .85; }
+  :is(.settings-panel,.lobby-shell,.next-room-setup) .ui-slider-thumb {
+    transition: box-shadow var(--motion-control), scale var(--motion-control) var(--ease-standard);
+  }
+  :is(.settings-panel,.lobby-shell,.next-room-setup) .ui-slider:not([data-disabled]):is(:hover,:focus-within) .ui-slider-thumb {
+    box-shadow: 0 0 0 5px color-mix(in srgb,var(--accent) 15%,transparent);
+    scale: 1.12;
+  }
+  :is(.settings-panel,.lobby-shell,.next-room-setup) .ui-slider:not([data-disabled]):active .ui-slider-thumb { scale: 1.22; }
+  .app-toolbar button:enabled, .settings-nav button:enabled, .ui-panel-heading .icon-button:enabled {
+    transition: color var(--motion-control), background-color var(--motion-control), scale 120ms var(--ease-standard);
+  }
+  :is(.app-toolbar,.settings-nav,.ui-panel-heading) button:enabled:active { scale: .96; }
+  .ui-select-menu[data-state="open"] {
+    transform-origin: var(--radix-select-content-transform-origin);
+    animation: control-open 145ms var(--ease-emphasized);
+  }
+  .ui-panel:is(.settings-panel,.next-room-setup)[data-state="open"] {
+    animation: control-open 180ms var(--ease-standard);
+  }
+}
+@keyframes control-open {
+  from { opacity: 0; scale: .985; }
+  to { opacity: 1; scale: 1; }
+}
+:is(.library-heading,.settings-search) .ui-search-field > .ui-search-clear {
+  position: absolute;
+  right: 3px;
+  padding: 0;
+  width: 28px;
+  min-height: 28px;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  background: transparent;
+  border-radius: 50%;
+}
+:is(.library-heading,.settings-search) .ui-search-field > .ui-search-clear:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+.library-heading .ui-search-field > kbd {
+  position: absolute;
+  right: 9px;
+  font: 12px/18px var(--font-ui);
+  text-align: center;
+  width: 18px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  color: var(--muted);
+  pointer-events: none;
+}
+.library-heading .ui-search-field:focus-within > kbd { visibility: hidden; }
+
+/* Desktop waiting room */
+.pregame-panel[data-desktop] {
+  & .pregame-brief { padding-block: 15px; }
+  & .pregame-progress { display:flex; align-items:center; gap:5px; }
+  & .seat-progress {
+    display:flex;
+    gap:4px;
+    width:clamp(78px,14cqw,150px);
+    margin-left:10px;
+  }
+  & .seat-progress i {
+    flex:1;
+    height:6px;
+    border-radius:6px;
+    background:var(--line);
+    transition:background-color var(--motion-panel);
+  }
+  & .seat-progress i[data-status="ready"] { background:var(--accent); }
+  & .seat-progress i[data-status="offline"] { background:var(--danger); }
+  & .pregame-seat-card {
+    transition: border-color var(--motion-panel),background-color var(--motion-panel);
+    gap:7px;
+    padding-block:12px;
+  }
+  & .pregame-seat-card[data-status="ready"]:not([data-self="true"]) {
+    border-color:color-mix(in srgb,var(--accent) 32%,var(--line));
+  }
+  & .pregame-avatar { position:relative; background:var(--surface); }
+  & .seat-ready-mark {
+    position:absolute;
+    right:-2px;
+    bottom:-1px;
+    display:grid;
+    place-items:center;
+    width:22px;
+    height:22px;
+    border-radius:50%;
+    color:var(--accent-text);
+    background:var(--accent);
+    border:2px solid var(--surface);
+    animation: seat-ready-in var(--motion-panel) var(--ease-emphasized);
+  }
+  & .pregame-seat-copy .seat-invite {
+    font-weight:650;
+    color:var(--accent);
+    background:transparent;
+    padding:0 8px;
+    min-height:22px;
+  }
+  & .seat-invite:hover { text-decoration:underline; }
+  & .pregame-actions {
+    margin-top:16px;
+    padding-block:15px;
+    position:sticky;
+    bottom:0;
+    z-index:2;
+    background:var(--surface);
+  }
+  & .pregame-actions > strong { font-size:var(--font-size-control); font-weight:550; }
+  & .room-ready-actions .primary-button:enabled {
+    animation: seat-ready-in var(--motion-panel) var(--ease-emphasized);
+  }
+}
+@keyframes seat-ready-in {
+  from {opacity:.5;scale:.88}
+  to {opacity:1;scale:1}
+}
+
+/* Desktop drawer keeps room controls in the same order as Tab navigation. */
+.ui-panel.room-menu-panel:not(.mobile-room-menu) {
+  width:min(410px,calc(100vw - 16px));
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  & .ui-panel-heading { flex:none; margin-bottom:12px; }
+  & .room-menu-controls {
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    padding:4px 6px 8px 4px;
+    scroll-padding-block:10px;
+  }
+  & .room-drawer-section {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:7px;
+    min-width:0;
+  }
+  & .room-drawer-section:empty,
+  & .room-drawer-section:has(>h3:only-child) { display:none; }
+  & .room-drawer-section > :not(button),
+  & .room-drawer-section > button:only-of-type,
+  & .room-drawer-section > button:last-child:nth-of-type(odd) { grid-column:1/-1; }
+  & .room-drawer-section > h3 {
+    color:var(--muted);
+    font-size:var(--font-size-aux);
+    font-weight:600;
+    margin:0 0 2px;
+  }
+  & .room-drawer-section > button {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:4px;
+    flex-wrap:wrap;
+    min-width:0;
+    min-height:36px;
+    transition:background-color var(--motion-control),scale var(--motion-control);
+  }
+  & .room-drawer-section > button:enabled:active { scale:.98; }
+  & .room-drawer-danger { padding-top:12px; border-top:1px solid var(--line); }
+  & [aria-label="连续聚会队列"] {
+    border-block:1px solid var(--line);
+    padding-block:12px;
+    gap:8px;
+  }
+  & [aria-label="连续聚会队列"] h3 {font-size:var(--font-size-control);margin:0}
+  & [aria-label="连续聚会队列"]:has(ol:empty) {
+    grid-template-columns:minmax(0,1fr) auto;
+    align-items:center;
+  }
+  & [aria-label="连续聚会队列"]:has(ol:empty) > :is(p,ol) {display:none}
+}
+.room-menu-panel .room-connection summary {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:6px 2px;
+  cursor:pointer;
+  font-size:var(--font-size-control);
+}
+.room-connection summary::-webkit-details-marker {display:none}
+.room-connection summary span {margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums}
+.room-connection summary::after {
+  content:"";
+  width:7px;
+  height:7px;
+  border:solid currentColor;
+  border-width:0 1.5px 1.5px 0;
+  margin:-3px 5px 0;
+  rotate:45deg;
+  transition:rotate var(--motion-control);
+}
+.room-connection[open] summary::after {rotate:225deg;margin-top:4px}
+.room-connection[open] .connection-status-card {animation:appear var(--motion-control)}
+.app-shell:not(.mobile-shell) .finish-banner:has([data-round-desktop]) {
+  animation:round-bar-in var(--motion-panel) var(--ease-emphasized);
+}
+@keyframes round-bar-in {
+  from {opacity:.45;translate:0 -5px}
+  to {opacity:1;translate:0 0}
 }

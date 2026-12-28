@@ -60,6 +60,6 @@ it("falls back to the 2D renderer when no 3D environment is available", () => {
   expect(html).toContain("pool-canvas");
   expect(html).not.toContain("切换到 3D 渲染");
   expect(html).not.toContain("<strong>台球</strong>");
-  expect(html).toContain("玩家 1 · 第 1 杆");
+  expect(html).toContain("玩家 1，第 1 杆");
   expect(html).not.toContain("<strong>8-Ball</strong>");
 });

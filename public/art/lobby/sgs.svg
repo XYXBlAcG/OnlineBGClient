@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180" viewBox="0 0 320 180">
+  <defs>
+    <linearGradient id="sunset" x2="0" y2="1">
+      <stop stop-color="#e86344"/><stop offset=".6" stop-color="#ffbf69"/><stop offset="1" stop-color="#ffeab0"/>
+    </linearGradient>
+    <linearGradient id="brass" x2=".35" y2="1">
+      <stop stop-color="#fff0a4"/><stop offset=".55" stop-color="#ffc14f"/><stop offset="1" stop-color="#c57025"/>
+    </linearGradient>
+    <linearGradient id="helm" x2=".75" y2="1">
+      <stop stop-color="#57979b"/><stop offset=".52" stop-color="#255266"/><stop offset="1" stop-color="#18283e"/>
+    </linearGradient>
+    <g id="banner">
+      <path d="M0 83V-8" stroke="#512737" stroke-width="5"/>
+      <path d="M0 0Q20 7 33 1T70 1L56 18 68 37Q51 30 34 37T0 40Z" fill="#b52c30"/>
+      <path d="M3 5Q21 14 35 6T62 5M3 35Q20 40 37 31" fill="none" stroke="#f5953b" stroke-width="3"/>
+      <path d="M24 11 32 21 24 31 15 21Z" fill="#ffc154"/>
+    </g>
+    <g id="guard" stroke="#261f32" stroke-width="4" stroke-linejoin="round">
+      <path d="M-22 161Q-30 121-69 128L-101 146-94 186H-30" fill="url(#helm)"/>
+      <path d="M-27 145Q-43 121-63 120L-107 144-99 155-63 140-38 158Z" fill="url(#brass)"/>
+      <path d="M-36 171-63 155-98 170" fill="none" stroke="#5e8e95" stroke-width="6"/>
+      <circle cx="-64" cy="140" r="11" fill="#ea8530"/><circle cx="-66" cy="137" r="5" stroke="none" fill="#ffdc75"/>
+    </g>
+  </defs>
+  <rect width="320" height="180" fill="url(#sunset)"/>
+  <circle cx="153" cy="94" r="86" fill="#ffe89e"/>
+  <path d="M0 21 75 33 0 33M0 40H122L19 46M320 47H213L320 56" fill="#fff6cb" opacity=".68"/>
+  <path d="M0 89 41 69 89 89 133 61 222 104 288 65 320 82V180H0" fill="#cc6240"/>
+  <path d="M0 96 39 115 85 83 143 124 202 99 244 92 277 107 320 86V180H0" fill="#8c3d3d"/>
+  <use href="#banner" transform="translate(73 57) rotate(14) scale(-1 1)"/>
+  <use href="#banner" transform="translate(247 57) rotate(-12)"/>
+  <path d="M0 144 58 122 83 140 201 130 235 116 271 142 320 119V180H0" fill="#512b3d"/>
+  <g transform="translate(157 0)" stroke="#271d30" stroke-width="4" stroke-linejoin="round">
+    <path d="M-79 179Q0 107 68 143Q121 164 168 132V187H-79" fill="#c23534"/>
+    <path d="M-40 188-63 146-35 115H29L68 150 43 188" fill="url(#helm)"/>
+    <use href="#guard"/><use href="#guard" transform="scale(-1 1)"/>
+    <path d="M-56 93-43 121-54 133Q-14 177 40 158L62 124 39 104" fill="#c52d2d"/>
+    <path d="M-38 131Q-5 165 41 134L30 150-4 155Z" fill="#f35331" stroke="none"/>
+    <path d="M-58 86Q-49 22-5 26Q49 19 62 76L72 116 42 129H-46L-66 119Z" fill="url(#helm)"/>
+    <path d="M-38 70Q-47 134-7 136Q39 135 42 77L38 57Z" fill="#ffb973"/>
+    <path d="M-37 76-33 97-22 77 39 81 37 69M39 78 26 105 39 104" fill="#dc7344" stroke="none"/>
+    <path d="M-40 94Q-44 133-19 149L-7 166 9 152Q36 147 42 95L24 113 6 111-8 120-24 111Z" fill="#302032"/>
+    <path d="M-31 85-13 91M1 91 26 81" stroke-width="7" stroke-linecap="round"/>
+    <path d="M-12 103-8 96-1 104" fill="#c85e36" stroke="none"/>
+    <path d="M-7 111Q-23 97-44 123L-19 118-7 124 8 118 34 121Q11 99-7 111Z" fill="#261d2d"/>
+    <path d="M-13 130Q-2 126 5 129" fill="none" stroke="#ffb26a" stroke-width="3"/>
+    <path d="M-4 35Q-1-4 44 7T121 13Q104 32 66 32L84 44Q50 48 29 31L9 26Z" fill="#bd2934"/>
+    <path d="M3 24Q11 8 44 14T99 20Q70 27 42 20T3 24" fill="#ff6838" stroke="none"/>
+    <path d="M-18 34-11 20 9 20 17 34" fill="url(#brass)"/>
+    <path d="M-59 76Q-55 28-2 27Q52 27 58 75" fill="url(#helm)"/>
+    <path d="M-42 56Q-38 43-24 40L-30 51Z" fill="#75b3ae" stroke="none"/>
+    <path d="M-8 28-15 66H5L2 28Z" fill="url(#brass)" stroke-width="3"/>
+    <path d="M-52 72-82 40-73 74-58 89-74 84-47 114-40 74M51 70 80 39 72 74 58 89 73 84 49 113 42 74" fill="url(#brass)"/>
+    <path d="M-58 67-28 56-5 64 23 55 59 67 53 82 25 72-6 81-29 72-56 82Z" fill="url(#brass)"/>
+    <path d="M-6 47 10 64-6 82-22 64Z" fill="#ffdb72" stroke-width="3"/>
+    <path d="M-6 55 2 64-6 74-14 64Z" fill="#df3b2e" stroke="none"/>
+  </g>
+</svg>

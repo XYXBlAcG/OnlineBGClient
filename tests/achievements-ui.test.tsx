@@ -65,7 +65,8 @@ it("renders the achievement cabinet, floating detail and test action", () => {
     <AchievementGallery onTestToast={() => {}} />,
   );
   expect(html).toContain("成就");
-  expect(html).toContain("OnlineBGClient");
+  expect(html).toContain("桌游伙伴");
+  expect(html).not.toContain("OnlineBGClient");
   expect(html).toContain("飞行棋");
   expect(html).toContain("achievement-list");
   expect(html).toContain("achievement-detail");

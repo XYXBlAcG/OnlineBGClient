@@ -3,6 +3,7 @@ import { confirm } from "@tauri-apps/plugin-dialog";
 export interface ConfirmationRequest {
   message: string;
   label: string;
+  variant: "primary" | "danger";
   resolve: (confirmed: boolean) => void;
 }
 
@@ -23,18 +24,22 @@ class ConfirmationController {
   ): void {
     this.native = handler;
   }
-  request(message: string, label: string): Promise<boolean> {
+  request(
+    message: string,
+    label: string,
+    variant: ConfirmationRequest["variant"] = "primary",
+  ): Promise<boolean> {
     if (this.native) return this.native(message, label);
     if (isTauri())
       return confirm(message, {
-        title: "OnlineBGClient",
+        title: "桌游伙伴",
         kind: "warning",
         okLabel: label,
         cancelLabel: "取消",
       });
     this.complete(false);
     return new Promise((resolve) => {
-      this.current = { message, label, resolve };
+      this.current = { message, label, variant, resolve };
       for (const listener of this.listeners) listener();
     });
   }

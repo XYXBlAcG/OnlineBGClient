@@ -1,7 +1,7 @@
 import { v4 as randomId } from "uuid";
 import { drawEditPayloadSchema, drawEditSchema, type Action, type DrawEdit } from "../../domain/actions";
 import type { Drawing, DrawingHistoryStatus } from "../../domain/drawguess/canvas-history";
-import { moveSelection } from "../../domain/drawguess/canvas-selection";
+import { editSelection } from "../../domain/drawguess/selection-edit";
 import { nextCanvasOrder } from "../../domain/drawguess/canvas-order";
 
 type Snapshot = Drawing & { history?: DrawingHistoryStatus };
@@ -63,7 +63,7 @@ export class CanvasEdits {
     for (const { id, edit } of this.queue) {
       if (id === lastEdit) continue;
       if (edit.type === "draw-move-selection") {
-        result = moveSelection(result, edit.ids, edit.dx, edit.dy);
+        result = editSelection(result, edit);
       }
       if (edit.type !== "draw-stroke" || known.has(edit.id)) continue;
       const { type: _type, round: _round, part: _part, ...stroke } = edit;

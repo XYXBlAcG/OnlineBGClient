@@ -200,16 +200,22 @@ export function DominionTable({
                 </div>
               )}
               <div className="dominion-choice-actions">
-                {candidates.map((candidate, index) => (
-                  <button
-                    key={index}
-                    disabled={pending}
-                    onClick={() => activate(candidate)}
-                  >
-                    {candidate.label.split("：").slice(1).join("：") ||
-                      candidate.label}
-                  </button>
-                ))}
+                {candidates.map((candidate, index) => {
+                  const prefix = `${prompt.title}：`;
+                  const label = candidate.label.startsWith(prefix)
+                    ? candidate.label.slice(prefix.length)
+                    : candidate.label.split("：").slice(1).join("：") ||
+                      candidate.label;
+                  return (
+                    <button
+                      key={index}
+                      disabled={pending}
+                      onClick={() => activate(candidate)}
+                    >
+                      {label}
+                    </button>
+                  );
+                })}
               </div>
             </>
           )}

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180" viewBox="0 0 320 180">
+ <defs>
+  <linearGradient id="sea" x2=".6" y2="1"><stop stop-color="#5ac6ba"/><stop offset="1" stop-color="#176583"/></linearGradient>
+  <linearGradient id="meadow" x2="0" y2="1"><stop stop-color="#eaf57c"/><stop offset="1" stop-color="#62b972"/></linearGradient>
+  <g id="isle"><path d="M-49 0v9a49 22 0 0 0 98 0V0" fill="#b16a37"/><ellipse rx="49" ry="22" fill="url(#meadow)" stroke="#ffdf8c" stroke-width="5"/></g>
+  <g id="pine"><path d="M0 0V-23" stroke="#874f2c" stroke-width="5"/><path d="M0-37-13-8H13" fill="#20876c"/><path d="M0-37-13-8H-3" fill="#40ae70"/></g>
+  <path id="spark" d="M0-10 2-2 9 0 2 2 0 10-2 2-9 0-2-2" fill="#fffbc9"/>
+ </defs>
+ <path fill="url(#sea)" d="M0 0h320v180H0z"/>
+ <g fill="none" stroke="#bdf6db" opacity=".45" stroke-width="3">
+  <path d="M0 100h36m-7 7h18m40-62h85m-35 7h15m95 71h45m-16 8h44M36 21h27m-7 6h19M4 78h10m90 85h63m-15 7h30"/>
+  <ellipse cx="93" cy="126" rx="81" ry="40"/><ellipse cx="236" cy="64" rx="66" ry="33"/>
+ </g>
+ <use href="#isle" transform="translate(91 123) scale(1.45)"/>
+ <use href="#isle" transform="translate(237 58) scale(1.16)"/>
+ <path d="M90 118Q104 75 160 103T232 56" fill="none" stroke="#17415b" stroke-width="8" stroke-dasharray="4 13" stroke-linecap="round" opacity=".5" transform="translate(0 4)"/>
+ <path d="M90 118Q104 75 160 103T232 56" fill="none" stroke="#fff3b7" stroke-width="7" stroke-dasharray="4 13" stroke-linecap="round"/>
+ <use href="#pine" x="53" y="117"/><use href="#pine" x="68" y="124"/><use href="#pine" x="266" y="63"/>
+ <path d="M216 65V14" stroke="#713c2c" stroke-width="5"/><path d="M218 15l38 5-12 9 8 12-34-6" fill="#f04c38"/>
+ <g transform="translate(116 86) rotate(-12)" stroke-linejoin="round">
+  <path d="M-40-25 0-42 41-24 41 23 0 43-40 24Z" fill="#bf7440" stroke="#93452c" stroke-width="5"/>
+  <path d="M-40-25 0-42 41-24 0-6" fill="#fff9db"/><path d="M-40-25 0-6V43L-40 24" fill="#f7e7be"/><path d="M0-6 41-24V23L0 43" fill="#ecb879"/>
+  <ellipse cy="-24" rx="11" ry="6" fill="#eb4c39"/>
+  <g fill="#493347"><circle cx="-29" cy="-8" r="5"/><circle cx="-11" cy="24" r="5"/><circle cx="11" cy="25" r="5"/><circle cx="20" cy="9" r="5"/><circle cx="30" cy="-7" r="5"/></g>
+ </g>
+ <use href="#spark" x="68" y="57"/><use href="#spark" x="173" y="41"/><use href="#spark" x="207" y="129"/>
+</svg>

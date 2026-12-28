@@ -1,7 +1,7 @@
 import { expeditionMotionEvents } from "./expedition/motion-events";
 import type { GameState } from "../domain/types";
 export type GameMotionEvent =
- | {type:"effect";kind:"damage"|"block"|"heal"|"status";amount:number;source:string;target:string;card?:boolean}
+ | {type:"effect";kind:"damage"|"block"|"heal"|"status";amount:number;source:string;target:string;card?:string;absorbed?:boolean}
   | { type: "celebrate"; target: string; label: string }
   | { type: "collect"; count: number; source: string; target: string }
   | {
@@ -151,7 +151,7 @@ export function gameMotionEvents(
             for (const card of added(
               previous.view.playerCards[player],
               cards,
-            ).slice(0, 4))
+            ))
               events.push({
                 type: "draw",
                 actor,
@@ -160,26 +160,29 @@ export function gameMotionEvents(
                 source: '[data-motion-zone="uno.deck"]',
                 target: `.uno-list ${key(`uno-card-${card}`)}`,
               });
-          else if (cards.length > previous.view.playerCards[player].length)
-            events.push({
-              type: "draw",
-              actor: player,
-              reveal: false,
-              source: '[data-motion-zone="uno.deck"]',
-              target: avatar(player),
-            });
+          else {
+            const drawn = cards.length - previous.view.playerCards[player].length;
+            for (let i = 0; i < drawn; i++)
+              events.push({
+                type: "draw",
+                actor: player,
+                reveal: false,
+                source: '[data-motion-zone="uno.deck"]',
+                target: avatar(player),
+              });
+          }
         });
         if (
-          previous.view.topCard !== next.view.topCard &&
-          next.view.isStart &&
-          previous.view.isStart
+          next.view.isStart && next.view.topCard >= 0 &&
+          (!previous.view.isStart || previous.view.topCard !== next.view.topCard)
         ) {
           const player = next.view.lastOpInfo.playerId;
           events.push({
             type: "card",
             card: next.view.topCard,
-            source:
-              player === actor
+            source: !previous.view.isStart
+              ? '[data-motion-zone="uno.deck"]'
+              : player === actor
                 ? `.uno-list ${key(`uno-card-${next.view.topCard}`)}`
                 : avatar(player),
             target: `[data-motion-zone="uno.discard"] ${key(`uno-card-${next.view.topCard}`)}`,

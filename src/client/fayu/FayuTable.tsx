@@ -154,6 +154,7 @@ export function FayuTable({
   replay: boolean;
 }) {
   const [library, setLibrary] = useState<FayuLibrary>(() => loadFayuLibrary());
+  const [finishSlot, setFinishSlot] = useState<HTMLSpanElement | null>(null);
   useEffect(() => subscribeFayuLibrary(() => setLibrary(loadFayuLibrary())), []);
   const [libraryOpen, setLibraryOpen] = useState(false);
   const [draft, setDraft] = useState<FayuSentence | null>(null);
@@ -200,6 +201,7 @@ export function FayuTable({
           <h2>{stage}</h2>
         </div>
         <div className="fayu-tags">
+          {view.phase === "drawing" && !replay && actor >= 0 && !view.finished.includes(actor) && <span className="fayu-finish-slot" ref={setFinishSlot} />}
           {time !== null && view.phase !== "results" && view.phase !== "finished" && <span className="fayu-clock">{time} 秒</span>}
           <button type="button" className="fayu-library-open" onClick={() => setLibraryOpen(true)}>
             我的词库
@@ -248,6 +250,7 @@ export function FayuTable({
             act={act}
             limits={fayuLimits}
             showTools={!replay && actor >= 0 && !view.finished.includes(actor)}
+            finishSlot={finishSlot}
             finish={!replay && actor >= 0 && !view.finished.includes(actor) ? {
               action: { type: "draw-finish", round: view.round },
               label: "画完了",

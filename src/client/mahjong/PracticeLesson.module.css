@@ -26,3 +26,19 @@
   outline: var(--space-1) solid var(--accent);
   outline-offset: var(--space-1);
 }
+:global(.practice-actions) .speaker {
+  display:grid;
+  place-items:center;
+  width:44px;
+  padding-inline:0;
+}
+@media (max-width: 640px) {
+  :global(.practice-heading):has(.speaker) > div:first-child {display:none;}
+  :global(.practice-heading):has(.speaker) {padding:5px 6px;}
+  :global(.practice-heading) :global(.practice-actions):has(.speaker) {
+    width:100%;flex-wrap:nowrap;gap:4px;justify-content:space-evenly;
+  }
+  :global(.practice-heading) :global(.practice-actions):has(.speaker) button {
+    min-width:0;min-height:44px;padding-inline:clamp(4px,1.6vw,8px);white-space:nowrap;font-size:clamp(12px,3.5vw,14px);
+  }
+}

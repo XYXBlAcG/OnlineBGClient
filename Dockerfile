@@ -19,6 +19,7 @@ ENV NODE_ENV=production \
 WORKDIR /srv
 COPY --from=build /app/artifacts/server/server ./server
 COPY --from=build /app/artifacts/server/web ./web
+COPY --from=build /app/LICENSE /app/THIRD-PARTY-NOTICES.md ./
 RUN mkdir -p /data && chown -R node:node /data /srv
 USER node
 VOLUME ["/data"]

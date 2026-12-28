@@ -162,3 +162,16 @@ export class CheckersRules {
       .length;
   }
 }
+
+let previewCheckersRules: CheckersRules | null = null;
+function previewCheckers() {
+  previewCheckersRules ??= new CheckersRules(new UpstreamRuntime());
+  return previewCheckersRules;
+}
+export function checkersCellPoint(cell: number): [number, number] {
+  const original = previewCheckers().original;
+  return original.fE(original.Us(cell));
+}
+export function checkersTargetCells(view: CheckersView, actor: number): number[] {
+  return previewCheckers().targets(view, actor);
+}

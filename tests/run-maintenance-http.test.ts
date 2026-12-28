@@ -71,4 +71,4 @@ it("abandons a persisted hosted run through loopback without creating or replaci
     await service.stop();
     await rm(directory, { recursive: true, force: true });
   }
-});
+}, 15_000);

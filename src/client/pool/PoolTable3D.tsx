@@ -22,6 +22,7 @@ import { requiredCueElevation } from "../../domain/pool/cue";
 import { predictShot } from "./prediction";
 import { usePoolAim } from "./use-pool-aim";
 import { useTurnClock } from "../use-turn-clock";
+import { useMediaQuery, useMobile } from "../use-mobile";
 import type { PoolPlayback } from "./use-pool-playback";
 import { useLayoutEffectSafe } from "../use-layout-effect";
 import "./pool.css";
@@ -71,6 +72,13 @@ export function PoolTable3D({
   const host = useRef<HTMLDivElement>(null);
   const scene = useRef<PoolScene3D>();
   const pointers = useRef(new Set<number>());
+  const viewerActor = useRef(actor);
+  const shotActor = useRef<number | undefined>(undefined);
+  viewerActor.current = actor;
+  shotActor.current = playback.shot?.actor;
+  const mobile = useMobile();
+  const compact = useMediaQuery("(max-height: 560px)");
+  const overlayHud = !replay && (mobile || compact);
   const [attempt, setAttempt] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [predict, setPredict] = useState(false);
@@ -136,9 +144,13 @@ export function PoolTable3D({
       onShotEnd: () => setPlaying(false),
       onPocket: () => poolAudio.pocket(),
       onImpact: (kind, intensity) => poolAudio.impact(kind, intensity),
-      onCueStrike: (power) => poolAudio.strike(power),
+      onCueStrike: (power) => {
+        if (shotActor.current === viewerActor.current) return;
+        poolAudio.strike(power);
+      },
       environment,
       quality,
+      overlayHud,
     });
     scene.current = current;
     if (playback.startedAt > 0 && playback.shot) {
@@ -158,6 +170,9 @@ export function PoolTable3D({
   useLayoutEffectSafe(() => {
     scene.current?.setInputMode(cameraMode);
   }, [cameraMode, attempt]);
+  useLayoutEffectSafe(() => {
+    scene.current?.setOverlayHud(overlayHud);
+  }, [overlayHud, attempt]);
   useLayoutEffectSafe(() => {
     scene.current?.setCursor(cursor);
   }, [cursor, attempt]);
@@ -318,7 +333,14 @@ export function PoolTable3D({
       shotReady={!view.ballInHand || !!aim.placement}
       onShoot={() => {
         const shot = aim.shoot();
-        if (shot) act({ type: "pool-shot", ...shot });
+        if (!shot) return;
+        scene.current?.strike(
+          shot.power,
+          shot.aim,
+          shot.elevation ?? effectiveElevation,
+        );
+        poolAudio.strike(shot.power);
+        act({ type: "pool-shot", ...shot });
       }}
       spin={aim.spin}
       onSpin={aim.setSpin}

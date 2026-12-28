@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180" viewBox="0 0 320 180">
+ <defs>
+  <radialGradient id="cloth"><stop stop-color="#f36e3c"/><stop offset="1" stop-color="#94243b"/></radialGradient>
+  <g id="card">
+   <rect x="-44" y="-63" width="88" height="132" rx="9" fill="#4a1e33" opacity=".45"/>
+   <rect x="-44" y="-67" width="88" height="132" rx="9" fill="#fff4d8" stroke="#e8bc8b" stroke-width="2"/>
+   <text x="-37" y="-40" font-family="Georgia,serif" font-size="26" font-weight="bold" fill="currentColor">A</text>
+  </g>
+  <path id="spade" d="M0-25C-6-14-27-5-24 9Q-19 25-3 13L-9 26H9L3 13Q19 25 24 9C27-5 6-14 0-25" fill="#202036"/>
+  <path id="heart" d="M0-11C-11-33-45-9 0 25C45-9 11-33 0-11" fill="#df3639"/>
+  <g id="coin"><ellipse cy="4" rx="25" ry="13" fill="#be5729"/><ellipse rx="25" ry="13" fill="#f5ac29" stroke="#ffe388" stroke-width="4"/><path d="M-10 0 0-6 10 0 0 6" fill="#d8801b"/></g>
+ </defs>
+ <rect width="320" height="180" fill="url(#cloth)"/>
+ <path d="M160 100 0 42V0M160 100 80 0H112M160 100 245 0H300M160 100 320 62V88M160 100 0 140V170M160 100 320 148V180" fill="#ffda70" opacity=".16"/>
+ <g transform="translate(104 103) rotate(-25)" color="#d33238"><use href="#card"/><path d="M-28-36-21-26-28-16-35-26M0-28 20 0 0 28-20 0" fill="currentColor"/></g>
+ <g transform="translate(160 85)" color="#222037"><use href="#card"/><use href="#spade" transform="translate(-28 -26) scale(.38)"/><use href="#spade" y="8"/></g>
+ <g transform="translate(217 105) rotate(23)" color="#d33238"><use href="#card"/><use href="#heart" transform="translate(-28 -26) scale(.38)"/><use href="#heart" y="6"/></g>
+ <use href="#coin" x="72" y="152"/><use href="#coin" x="72" y="142"/><use href="#coin" x="72" y="132"/><use href="#coin" x="107" y="154"/><use href="#coin" transform="translate(263 137) rotate(-35)"/>
+</svg>

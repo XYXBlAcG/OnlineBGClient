@@ -9,7 +9,7 @@
       await invoke("close_auxiliary",{view:"about"});
       return;
     }
-    await waitFor(()=>button("跨网络联机"));button("跨网络联机").click();
+    await waitFor(()=>button("联机开房"));button("联机开房").click();
     (await waitFor(()=>button("一键创建公网房间"))).click();
     await waitFor(()=>document.querySelector(".room-toolbar"));
     const url=await invoke("start_host");

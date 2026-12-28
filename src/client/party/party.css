@@ -188,6 +188,10 @@
   inset: 0;
 }
 .party-canvas canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  z-index: 1;
   width: 100%;
   height: 100%;
 }
@@ -211,6 +215,7 @@
   flex-direction: column;
   align-items: center;
   gap: 12px;
+  animation: party-caption-in 340ms cubic-bezier(0.16, 0.84, 0.32, 1) backwards;
 }
 .party-caption strong {
   display: block;
@@ -223,6 +228,29 @@
 .party-finale {
   transform: scale(1.04);
   transition: transform 0.2s;
+}
+.party-queued {
+  animation: party-queued-pop 320ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+@keyframes party-caption-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes party-queued-pop {
+  0% {
+    opacity: 0.4;
+    transform: scale(0.9);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 .party-stage-control {
   z-index: 2;
@@ -248,6 +276,15 @@
   cursor: pointer;
   font: inherit;
   font-size: 12px;
+  transition:
+    background-color 140ms ease,
+    transform 120ms ease;
+}
+.party-stage-control button:hover {
+  background: rgb(54 54 78 / 86%);
+}
+.party-stage-control button:active {
+  transform: scale(0.96);
 }
 .party-stage-control small {
   background: #232334cc;
@@ -262,6 +299,13 @@
   inset: auto 10% 70px;
 }
 .party-stage-reduced .party-caption {
+  animation: none;
+}
+.party-stage-reduced .party-finale {
+  transform: none;
+  transition: none;
+}
+.party-stage-reduced .party-queued {
   animation: none;
 }
 .party-stage-reduced .party-caption strong {
@@ -285,8 +329,13 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .party-caption {
+  .party-caption,
+  .party-queued {
     animation: none;
+  }
+  .party-finale {
+    transform: none;
+    transition: none;
   }
 }
 
@@ -374,7 +423,7 @@
   width: 100%;
   height: 100%;
   pointer-events: none;
-  z-index: 1;
+  z-index: 2;
   overflow: hidden;
 }
 .party-cinematic
@@ -420,6 +469,8 @@
   content: "";
   position: absolute;
   inset: 0;
+  z-index: 0;
+  pointer-events: none;
   background: radial-gradient(ellipse at 50% 42%, #0d193d80, #020713e0);
 }
 
@@ -445,24 +496,6 @@
   background: radial-gradient(ellipse at 50% 42%, #0d193d33, #02071366);
 }
 
-@keyframes party-stage-shake {
-  0%,
-  100% {
-    transform: translate(0, 0) rotate(0);
-  }
-  18% {
-    transform: translate(-9px, 5px) rotate(-0.5deg);
-  }
-  36% {
-    transform: translate(7px, -4px) rotate(0.4deg);
-  }
-  54% {
-    transform: translate(-5px, 3px) rotate(-0.25deg);
-  }
-  72% {
-    transform: translate(4px, -2px) rotate(0.2deg);
-  }
-}
 @keyframes party-vignette {
   0%,
   100% {
@@ -475,20 +508,11 @@
 .party-stage[data-active="true"] .party-canvas::before {
   animation: party-vignette 3.2s ease-in-out infinite;
 }
-.party-cinematic[data-scene="blast"],
-.party-cinematic[data-scene="lightning"],
-.party-cinematic[data-scene="slash"],
-.party-cinematic[data-scene="achievementLegendary"],
-.party-cinematic[data-scene="achievementMythic"] {
-  animation: party-stage-shake 520ms ease-out;
-}
-.party-stage[data-paused="true"] .party-canvas::before,
-.party-stage[data-paused="true"] .party-cinematic {
+.party-stage[data-paused="true"] .party-canvas::before {
   animation-play-state: paused;
 }
 @media (prefers-reduced-motion: reduce) {
-  .party-stage[data-active="true"] .party-canvas::before,
-  .party-cinematic[data-scene] {
+  .party-stage[data-active="true"] .party-canvas::before {
     animation: none;
   }
 }

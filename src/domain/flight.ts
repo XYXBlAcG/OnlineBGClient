@@ -58,6 +58,28 @@ export const flightWeatherEffects: Record<FlightWeather, FlightWeatherEffect> =
 export function flightWeatherEffect(weather: FlightWeather) {
   return flightWeatherEffects[weather];
 }
+
+/**
+ * Extra squares gained beyond the dice-derived move (jump tiles). A gain of
+ * more than 4 means the plane bounced across a chained jump.
+ */
+export function flightJumpSummary(move: {
+  from: number;
+  to: number;
+  base: number;
+  weatherMove: number;
+  boost: number;
+}): { extra: number; chained: boolean; tag: string } | null {
+  if (move.from <= 0) return null;
+  const extra = move.to - move.from - (move.base + move.weatherMove + move.boost);
+  if (extra <= 0) return null;
+  const chained = extra > 4;
+  return {
+    extra,
+    chained,
+    tag: `${chained ? "连跳" : "跳"} +${extra}`,
+  };
+}
 export interface FlightMovePreview {
   plane: number;
   from: number;
@@ -405,4 +427,19 @@ export function flightBoardPoint(
   playerCount: number,
 ) {
   return flightPreviewRules().point(plane, position, playerCount);
+}
+
+// 与上游 iM(4*floor(plane/4), playerCount) 一致：蓝、绿、红、黄分别固定在左下、左上、右上、右下。
+export function flightPlayerColorIndex(
+  player: number,
+  playerCount: number,
+): number {
+  if (player === 0) return 0;
+  if (playerCount < 3) return 2;
+  if (player === 1) return 1;
+  if (player === 2) return 2;
+  return 3;
+}
+export function flightPlaneColorIndex(plane: number, playerCount: number) {
+  return flightPlayerColorIndex(Math.floor(plane / 4), playerCount);
 }

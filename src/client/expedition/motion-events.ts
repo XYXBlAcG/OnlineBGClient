@@ -48,6 +48,11 @@ export function expeditionMotionEvents(
           });
         continue;
       }
+      // Loot recovery is logged as healing by the rules, but does not restore HP.
+      if (event.kind === "heal" && event.label?.startsWith("夺回")) {
+        events.push({ type: "celebrate", target: target(event.target.side, event.target.index), label: event.label });
+        continue;
+      }
       if (event.amount <= 0) continue;
       const origin =
         event.origin ??
@@ -88,11 +93,12 @@ export function expeditionMotionEvents(
         type: "effect",
         kind: event.kind,
         amount: event.amount,
-        source: card
-          ? `[data-motion-key="expedition-card-${card.id}"]`
-          : source,
+        source,
         target: destination,
-        ...(card ? { card: true } : {}),
+        ...(card ? { card: `[data-motion-key="expedition-card-${card.id}"]` } : {}),
+        ...(event.kind === "block" && origin.side !== event.target.side
+          ? { absorbed: true }
+          : {}),
       });
       if (card) used.add(event.source!);
     }
@@ -110,9 +116,9 @@ export function expeditionMotionEvents(
           type: "effect",
           kind: "status",
           amount: 0,
-          source: `[data-motion-key="expedition-card-${card.id}"]`,
+          source: target("hero", index),
           target: target("hero", index),
-          card: true,
+          card: `[data-motion-key="expedition-card-${card.id}"]`,
         });
     });
     const ownBefore = before.combat.heroes[actor],

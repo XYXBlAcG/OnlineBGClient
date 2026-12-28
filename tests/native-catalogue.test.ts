@@ -137,3 +137,15 @@ it("starts native-selected modes in authoritative rooms with matching seats", as
     expect(config[group].mode).toBe(mode);
   }
 });
+
+it("passes native team mode through the shared local room config", () => {
+  const params = new URLSearchParams({
+    humans: "4",
+    ai: "0",
+    team: "1",
+    gameOptions: JSON.stringify({}),
+  });
+  expect(localRoomConfigFromParams("uno", params).team).toBe(true);
+  params.set("team", "0");
+  expect(localRoomConfigFromParams("uno", params).team).toBe(false);
+});

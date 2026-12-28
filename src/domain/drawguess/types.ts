@@ -60,6 +60,8 @@ export const drawNextSchema = z.object({ type: z.literal("draw-next"), round });
 export const drawOrderSchema = z.number().int().min(1).max(1_000_000).optional();
 
 export interface DrawStroke {
+  polyline?: boolean;
+  rotation?: number;
   id: string;
   ink: DrawInk;
   nextPart: number;

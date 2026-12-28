@@ -7,7 +7,7 @@ import {
 import type { NodeKind } from "../expedition/adventure-types";
 import { Strategy } from "../strategy";
 import type { SearchRequest } from "../strategy";
-import type { Candidate, DecisionCandidate } from "../types";
+import type { Candidate, DecisionCandidate, Difficulty } from "../types";
 import { minerObjects, minerPerks } from "./content";
 import { mapChoices } from "./map";
 import type { MinerGameState, MinerMove } from "./types";
@@ -97,6 +97,43 @@ function moveScore(
   return 10;
 }
 
+export function minerAiCandidates(
+  observation: MinerGameState,
+  actor: number,
+  difficulty: Difficulty,
+  candidates: Candidate[],
+): Candidate[] {
+  const { view } = observation;
+  if (view.phase !== "live") return candidates;
+  const drop = candidates.find(
+    ({ action }) => action.type === "miner-action" && action.move.type === "drop",
+  );
+  const player = view.players[actor]!;
+  if (!drop || player.hook.phase !== "swing") return candidates;
+  const angle = player.hook.angle;
+  const offsets = {
+    easy: [0, -7, 7],
+    normal: [0, -4, 4, -8, 8],
+    hard: [0, -3, 3, -6, 6, -10, 10, -14, 14],
+  }[difficulty];
+  const angles = new Set(
+    offsets.map((offset) =>
+      Math.max(-MAX_SWING, Math.min(MAX_SWING, Math.round(angle + offset))),
+    ),
+  );
+  const aimed = Array.from(angles)
+    .map((angle) => ({ angle, value: dropValue(observation, actor, angle) }))
+    .filter(({ value }) => value >= 8)
+    .sort((a, b) => b.value - a.value);
+  return [
+    ...candidates.filter((candidate) => candidate !== drop),
+    ...aimed.map(({ angle }): Candidate => ({
+      action: { type: "miner-action", move: { type: "drop", angle } },
+      label: `${angle}°`,
+    })),
+  ];
+}
+
 export class MinerStrategy extends Strategy {
   static readonly version = "miner-realtime-1";
   readonly version = MinerStrategy.version;
@@ -105,38 +142,9 @@ export class MinerStrategy extends Strategy {
   }
   override candidates(request: SearchRequest): Candidate[] {
     const candidates = super.candidates(request);
-    if (request.observation.kind !== "miner") return candidates;
-    const { view } = request.observation;
-    const drop = candidates.find(
-      ({ action }) =>
-        action.type === "miner-action" && action.move.type === "drop",
-    );
-    if (view.phase !== "live" || !drop) return candidates;
-    const player = view.players[request.actor]!;
-    if (player.hook.phase !== "swing") return candidates;
-    const angle = player.hook.angle;
-    const offsets = {
-      easy: [0, -7, 7],
-      normal: [0, -4, 4, -8, 8],
-      hard: [0, -3, 3, -6, 6, -10, 10, -14, 14],
-    }[request.difficulty];
-    const angles = new Set(
-      offsets.map((offset) =>
-        Math.max(-MAX_SWING, Math.min(MAX_SWING, Math.round(angle + offset))),
-      ),
-    );
-    const aimed = Array.from(angles)
-      .map((value) => ({ angle: value, value: dropValue(request.observation as MinerGameState, request.actor, value) }))
-      .filter(({ value }) => value >= 8)
-      .sort((a, b) => b.value - a.value);
-    if (!aimed.length) return candidates.filter((candidate) => candidate !== drop);
-    return [
-      ...candidates.filter((candidate) => candidate !== drop),
-      ...aimed.map(({ angle }): Candidate => ({
-        action: { type: "miner-action", move: { type: "drop", angle } },
-        label: `${angle}°`,
-      })),
-    ];
+    return request.observation.kind === "miner"
+      ? minerAiCandidates(request.observation, request.actor, request.difficulty, candidates)
+      : candidates;
   }
   protected override evaluate(
     observation: MinerGameState,

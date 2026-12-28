@@ -1,3 +1,5 @@
+import { LibraryArt } from "./lobby/LibraryArt";
+import { Emoji } from "./Emoji";
 import { GolfDifficultyControl } from "./golf/GolfDifficultyControl";
 import { DrawModeControl } from "./drawguess/DrawModeControl";
 import { gameSeatMinimum } from "../domain/catalogue";
@@ -69,6 +71,7 @@ export function RoomSetup({
     open,
     { view: "roomsetup", snapshot },
     (intent) => {
+      if (!open || purpose !== "game" || proposedConfig) return;
       if (intent.type === "close") setOpen(false);
       if (intent.type === "setup") {
         onApply(intent.setup);
@@ -132,6 +135,9 @@ export function RoomSetup({
     });
   };
   const game = gameCatalogue[config.kind];
+  const switching = purpose !== "enqueue";
+  const excess = switching ? Math.max(0, retain.length - config.humans) : 0;
+  const vacant = config.humans - retain.length;
   const minSeats = gameSeatMinimum(config.kind, config.drawguess.mode);
   const aiDifficultyNames =
     config.kind === "expedition"
@@ -145,7 +151,7 @@ export function RoomSetup({
             ? "添加下一局"
             : proposedConfig
               ? "确认席位并切换"
-              : "更换游戏 / 下一局"}{" "}
+              : snapshot.finished ? "换游戏" : "更换游戏 / 下一局"}{" "}
           <Shortcut binding={binding} />
         </Button>
       )}
@@ -156,9 +162,17 @@ export function RoomSetup({
             setOpen(value);
             if (!value) onClose?.();
           }}
-          title={purpose === "enqueue" ? "规划下一局" : "确认游戏与真人席位"}
+          className="next-room-setup"
+          title={switching ? "换游戏与调整席位" : "规划下一局"}
           overlayClassName={overlayClassName}
         >
+          <div className="next-room-preview">
+            <LibraryArt kind={config.kind} />
+            <div>
+              <strong>{game.name}</strong>
+              <small>{config.humans} 个真人席位{config.ai.length > 0 && `，${config.ai.length} 名 AI`}</small>
+            </div>
+          </div>
           <label className="setting-row">
             游戏
             <Select
@@ -285,6 +299,28 @@ export function RoomSetup({
                   )}
                 </Select>
               </label>
+            )}
+            {switching && members.length > 0 && (
+              <section className="next-room-members" aria-label="继续参与的玩家">
+                <h3>继续参与的玩家</h3>
+                {snapshot.seats.filter((seat) => members.includes(seat.id)).map((seat) => (
+                  <label key={seat.id}>
+                    <input type="checkbox" checked={retain.includes(seat.id)}
+                      disabled={seat.id === snapshot.seats[0].id}
+                      onChange={(event) => setRetain(event.target.checked
+                        ? [...retain, seat.id]
+                        : retain.filter((id) => id !== seat.id))} />
+                    <Emoji text={seat.avatar || "😊"} />
+                    <span>{seat.name}</span>
+                    <small>{retain.includes(seat.id) ? "入座" : "转为旁观"}</small>
+                  </label>
+                ))}
+                <p role="status" data-excess={excess > 0}>
+                  {excess ? `还差 ${excess} 个真人席位，请增加席位或取消勾选部分玩家`
+                    : vacant > 0 ? `还有 ${vacant} 个真人席位，未勾选的玩家转为旁观`
+                    : "未勾选的玩家转为旁观，房间和聊天记录保留"}
+                </p>
+              </section>
             )}
             {config.ai.some((s) => s.balance) && (
               <p className="muted">
@@ -496,31 +532,10 @@ export function RoomSetup({
                 />
               </label>
             )}
-            {purpose !== "enqueue" && (
-              <h3>继续参与的玩家（未选中将转为旁观）</h3>
-            )}
-            {purpose !== "enqueue" &&
-              snapshot.seats
-                .filter((seat) => members.includes(seat.id))
-                .map((seat) => (
-                  <label key={seat.id} className="setting-row">
-                    <span>{seat.name}</span>
-                    <input
-                      type="checkbox"
-                      checked={retain.includes(seat.id)}
-                      disabled={seat.id === snapshot.seats[0].id}
-                      onChange={(event) =>
-                        setRetain(
-                          event.target.checked
-                            ? [...retain, seat.id]
-                            : retain.filter((id) => id !== seat.id),
-                        )
-                      }
-                    />
-                  </label>
-                ))}
+            <div className="next-room-apply">
             <button
               className="primary-button"
+              disabled={excess > 0}
               onClick={async () => {
                 const parsed = configSchema.safeParse(config);
                 if (!parsed.success) {
@@ -563,8 +578,11 @@ export function RoomSetup({
                 onClose?.();
               }}
             >
-              {purpose === "enqueue" ? "加入队列" : "确认应用"}
+              {purpose === "enqueue" ? "加入队列"
+                : excess ? `还差 ${excess} 个真人席位`
+                : config.kind === snapshot.kind ? "应用本局设置" : `切换到${game.name}`}
             </button>
+            </div>
           </fieldset>
         </Panel>
       )}

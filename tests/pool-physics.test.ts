@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { simulateShot } from "../src/domain/pool/physics";
+import { poolShotSpeed, simulateShot } from "../src/domain/pool/physics";
 import { poolJaws, rackBalls } from "../src/domain/pool/table";
 
 it("racks both modes with a complete set of unique balls", () => {
@@ -31,6 +31,35 @@ it("simulates a deterministic shot and keeps balls on the table", () => {
       expect(Math.abs(ball.x)).toBeLessThanOrEqual(1.13);
       expect(Math.abs(ball.y)).toBeLessThanOrEqual(0.57);
     }
+});
+
+it("reserves soft touch shots for low power while keeping the break powerful", () => {
+  expect(poolShotSpeed(0.05)).toBeLessThan(0.6);
+  expect(poolShotSpeed(0.2)).toBeLessThan(1.5);
+  expect(poolShotSpeed(0.5)).toBeGreaterThan(2.5);
+  expect(poolShotSpeed(0.95)).toBeGreaterThan(6.5);
+  expect(poolShotSpeed(0.5)).toBeLessThan(poolShotSpeed(0.95) * 0.55);
+  const travel = (power: number) => {
+    const shot = simulateShot([{ id: 0, x: 0, y: 0, pocketed: false }], {
+      aim: 0,
+      power,
+      spin: { x: 0, y: 0 },
+    });
+    let path = 0;
+    for (let index = 1; index < shot.frames.length; index++) {
+      const before = shot.frames[index - 1].balls[0],
+        after = shot.frames[index].balls[0];
+      if (before && after)
+        path += Math.hypot(after.x - before.x, after.y - before.y);
+    }
+    return { path, duration: shot.frames.at(-1)!.t };
+  };
+  const soft = travel(0.1),
+    medium = travel(0.35);
+  expect(soft.path).toBeLessThan(0.4);
+  expect(soft.duration).toBeLessThan(1800);
+  expect(medium.path).toBeGreaterThan(soft.path * 2.5);
+  expect(medium.duration).toBeGreaterThan(1200);
 });
 
 it("settles shots in a playable amount of time", () => {

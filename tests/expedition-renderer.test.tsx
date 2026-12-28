@@ -49,6 +49,7 @@ it("正式远征使用职业、路线、场景和本人手牌，回放不提供�
   const html = render();
   expect(html).toContain('data-guide-target="expedition.hand"');
   expect(html).toContain('data-guide-target="expedition.scene"');
+  expect(html).toContain("/art/expedition/voyagers/alchemist.webp");
   expect(html).toContain("结束行动");
   expect(html).toContain('data-game-avatar="0"');
   expect(render(true)).not.toContain("结束游戏");

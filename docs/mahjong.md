@@ -2,6 +2,10 @@
 
 大厅选择「麻将」，再选择「四川血战」「日本立直」或「瓦西子透明麻将」。房间邀请使用房主选定的模式。四川血战规则与回归入口见 [四川麻将](sichuan-mahjong-plan.md)。
 
+牌桌统一使用暖纸 2D 桌面：米白纸面、四家席位、中央牌河与底部手牌，手机竖屏收成三列对手加单行可滑动手牌。此前试做的 3D 桌面实机接入已回退，场景代码保留在 [MahjongScene3D](../src/client/mahjong/render3d/MahjongScene3D.ts) 作为后续实验，不参与正式牌桌；决策入口 [SichuanTable](../src/client/mahjong/SichuanTable.tsx)，2D 牌面绘制单一来源 [tile-face.ts](../src/client/mahjong/tile-face.ts)。
+
+UNO 与秘塔的正式牌桌样式保持原状；秘塔的可玩视觉样板见 [独立战斗样板](expedition-demo.md)。
+
 ## 日本立直
 
 四人东风战、136 张牌、隐藏他家手牌，复用立直核心的吃碰杠、立直、振听、宝牌、里宝牌、抢杠、多家和牌与番符计分。每局结束显示下一局和本场信息；庄家和牌连庄，非庄家和牌轮庄，立直棒跨局保留，流局按听牌与庄家连庄规则推进，点到负数或东四局结束。模式选择、动作与投影见 [类型](../src/domain/mahjong/types.ts) 和 [立直规则](../src/domain/mahjong/washizu.ts)；牌桌与 AI 复用 [日本／透明牌桌](../src/client/mahjong/SichuanTable.tsx) 和 [策略](../src/domain/mahjong/strategy.ts)。[定向测试](../tests/mahjong-washizu.test.ts) 覆盖牌数、他家暗手牌遮蔽、立直计分与合法动作。

@@ -13,7 +13,8 @@ import { capabilities } from "./platform";
 import { MediaCacheControls } from "./social/MediaCacheControls";
 import type { MediaSession } from "./social/media";
 import { MotionControls } from "./MotionControls";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useLayoutEffectSafe } from "./use-layout-effect";
 import { AvatarPicker } from "./AvatarPicker";
 import { useNativeWindow } from "./native/windows";
 import type { PerformanceSettings } from "../domain/performance";
@@ -96,6 +97,18 @@ export function Settings({
       setSearch("");
     }
   }, [open, initialSection]);
+  const body = useRef<HTMLDivElement>(null);
+  useLayoutEffectSafe(() => {
+    const node = body.current;
+    if (!open || !node) return;
+    node.scrollTop = 0;
+    if (!node.animate || !preferences.motion || !window.matchMedia?.("(hover: hover) and (prefers-reduced-motion: no-preference)").matches) return;
+    const animation = node.animate(
+      [{ opacity: 0.75, translate: "0 4px" }, { opacity: 1, translate: "0 0" }],
+      { duration: 160, easing: "cubic-bezier(.2,.7,.2,1)" },
+    );
+    return () => animation.cancel();
+  }, [section, open]);
   const detached = useNativeWindow(
     "settings",
     open,
@@ -208,6 +221,13 @@ export function Settings({
           label="搜索设置"
           type="search"
           value={search}
+          onClear={() => changeSearch("")}
+          onKeyDown={(event) => {
+            if (event.key !== "Escape" || !search || event.nativeEvent.isComposing) return;
+            event.stopPropagation();
+            event.preventDefault();
+            changeSearch("");
+          }}
           onChange={(event) => changeSearch(event.target.value)}
         />
       </div>
@@ -224,6 +244,7 @@ export function Settings({
           ))}
         </nav>
         <div
+          ref={body}
           className={`settings-body ${section === "成就" ? "achievement-settings-body" : ""}`}
           data-search-empty={searchEmpty ? "true" : "false"}
         >
@@ -337,6 +358,13 @@ export function Settings({
                 }
               />
             </label>
+            <Switch
+              label="牌桌音效"
+              checked={preferences.tableSound}
+              onCheckedChange={(tableSound) =>
+                onChange({ ...preferences, tableSound })
+              }
+            />
             <Switch
               label="台球音效"
               checked={preferences.poolSound}

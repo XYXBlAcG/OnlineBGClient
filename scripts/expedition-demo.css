@@ -1,0 +1,1078 @@
+/* 秘塔远征可玩样板：独立「猎塔」视觉层。
+   只用于 artifacts 下的可玩 Demo，不参与产品牌桌样式。 */
+
+:root {
+  --sts-bg: #0b0908;
+  --sts-panel: #17120f;
+  --sts-panel-2: #211913;
+  --sts-gold: #d3b077;
+  --sts-gold-dim: #8f7444;
+  --sts-cream: #f3e7cf;
+  --sts-muted: #b7a68d;
+  --sts-red: #d96a5d;
+  --sts-green: #8fbd8b;
+  --sts-blue: #8fb4d0;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  background: var(--sts-bg);
+}
+
+body {
+  color: var(--sts-cream);
+}
+
+.expedition-demo {
+  --exp-ink: var(--sts-gold);
+  --exp-blue: var(--sts-blue);
+  --exp-green: var(--sts-green);
+  --exp-red: var(--sts-red);
+  --exp-card-height: 252px;
+  position: relative;
+  height: 100dvh;
+  max-width: none;
+  margin: 0;
+  padding: 0 clamp(16px, 2.2vw, 34px);
+  grid-template-rows: 58px 58px minmax(0, 1fr) 0 auto auto;
+  gap: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(70% 48% at 50% 8%, rgb(255 170 82 / 0.07), transparent 62%),
+    radial-gradient(90% 70% at 50% 46%, #2a211b 0%, #15100d 52%, #080605 100%);
+  color: var(--sts-cream);
+}
+
+.expedition-demo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(180deg, rgb(0 0 0 / 0.72), transparent 24%, rgb(0 0 0 / 0.62)),
+    url("/art/external/stone-wall.jpg");
+  background-size: auto, 48px 48px;
+  background-repeat: repeat, repeat;
+  image-rendering: pixelated;
+  opacity: 0.32;
+  mask-image: linear-gradient(180deg, #000 0 56%, transparent 92%);
+}
+
+.expedition-demo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(120% 80% at 50% 46%, transparent 48%, rgb(0 0 0 / 0.7));
+}
+
+.expedition-demo > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* 顶部 */
+.exp-toolbar {
+  min-height: 58px;
+  border-bottom: 1px solid rgb(211 176 119 / 0.22);
+  background: linear-gradient(180deg, rgb(10 8 7 / 0.9), rgb(10 8 7 / 0.2));
+}
+
+.exp-brand > span {
+  color: var(--sts-gold);
+  font-size: 28px;
+}
+
+.exp-brand strong {
+  font-family: "OB Display", "PingFang SC", sans-serif;
+  font-weight: 900;
+  font-size: 20px;
+  letter-spacing: 0.04em;
+  color: var(--sts-cream);
+}
+
+.exp-brand small {
+  display: none;
+}
+
+.exp-toolbar-actions {
+  display: none;
+}
+
+.exp-runbar {
+  min-height: 58px;
+  padding: 6px 0;
+  border-bottom: 1px solid rgb(211 176 119 / 0.14);
+}
+
+.exp-location small {
+  display: none;
+}
+
+.expedition-demo .exp-location h1 {
+  margin: 0;
+  font-family: "OB Display", "PingFang SC", sans-serif;
+  font-weight: 900;
+  font-size: 22px;
+  letter-spacing: 0.05em;
+  color: var(--sts-cream);
+}
+
+.exp-demo-route {
+  gap: 18px;
+}
+
+.exp-demo-route span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: rgb(183 166 141 / 0.55);
+  font-size: 11px;
+}
+
+.exp-demo-route span b {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid rgb(211 176 119 / 0.3);
+  color: var(--sts-muted);
+  font-size: 11px;
+}
+
+.exp-demo-route span.complete b,
+.exp-demo-route span.current b {
+  border-color: var(--sts-gold);
+  color: #1c140b;
+  background: linear-gradient(180deg, #e7ca91, #b48b4e);
+}
+
+.exp-demo-route span.current {
+  color: var(--sts-cream);
+}
+
+.exp-demo-route span small {
+  color: inherit;
+}
+
+.exp-round {
+  text-align: right;
+}
+
+.exp-round strong {
+  font-family: "OB Display", "PingFang SC", sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--sts-cream);
+}
+
+.exp-round small {
+  display: none;
+}
+
+/* 战斗区 */
+.exp-battle-area {
+  margin: 12px 0 8px;
+  border: 1px solid rgb(211 176 119 / 0.28);
+  border-radius: 16px;
+  overflow: hidden;
+  background:
+    radial-gradient(52% 46% at 50% 26%, rgb(255 176 96 / 0.09), transparent 68%),
+    linear-gradient(180deg, #211a14, #0d0a08);
+  box-shadow:
+    inset 0 0 0 1px rgb(0 0 0 / 0.5),
+    inset 0 -120px 120px rgb(0 0 0 / 0.36),
+    0 18px 40px rgb(0 0 0 / 0.32);
+}
+
+.exp-scene {
+  border-radius: 0;
+  background:
+    radial-gradient(58% 46% at 50% 22%, rgb(255 176 96 / 0.1), transparent 70%),
+    linear-gradient(180deg, rgb(10 8 7 / 0.28), rgb(6 5 4 / 0.88)),
+    url("/art/external/stone-wall.jpg") center top / 620px auto repeat;
+}
+
+.exp-scene::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 34%;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgb(8 6 5 / 0) 0%, rgb(8 6 5 / 0.72) 74%),
+    url("/art/external/stone-floor.jpg") center bottom / 520px 520px repeat;
+  opacity: 0.5;
+  mask-image: linear-gradient(180deg, transparent, #000 46%);
+}
+
+.exp-scene::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 16% 58%, rgb(255 162 74 / 0.15), transparent 42%),
+    radial-gradient(ellipse at 84% 58%, rgb(255 145 64 / 0.12), transparent 42%),
+    radial-gradient(ellipse at 50% 55%, transparent 40%, rgb(0 0 0 / 0.44));
+}
+
+.exp-heroes {
+  left: 8%;
+  bottom: 4%;
+  gap: 42px;
+}
+
+.exp-enemies {
+  right: 8%;
+  bottom: 7%;
+  gap: 42px;
+}
+
+.exp-unit {
+  width: clamp(132px, 12vw, 178px);
+}
+
+.exp-unit-name strong {
+  font-family: "OB Display", "PingFang SC", sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.03em;
+  color: var(--sts-cream);
+  text-shadow: 0 2px 3px #000;
+}
+
+.exp-unit-name small {
+  color: var(--sts-muted);
+  font-size: 10px;
+}
+
+.exp-hero.is-controlled .exp-unit-name strong {
+  color: var(--sts-gold);
+}
+
+.exp-figure {
+  height: clamp(176px, 25dvh, 262px);
+  filter: drop-shadow(0 14px 10px rgb(0 0 0 / 0.55));
+}
+
+.exp-hero .exp-figure {
+  height: clamp(184px, 27dvh, 278px);
+}
+
+.exp-target:hover .exp-figure {
+  transform: translateY(-4px);
+}
+
+.exp-target.is-legal {
+  outline: 1px solid rgb(246 213 149 / 0.4);
+  outline-offset: 3px;
+  border-radius: 30px;
+  background: radial-gradient(ellipse at center, rgb(255 205 128 / 0.1), transparent 70%);
+}
+
+.exp-target.is-legal::after {
+  content: "选择目标";
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  transform: translate(-50%, -50%);
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgb(20 13 8 / 0.9);
+  border: 1px solid rgb(246 213 149 / 0.5);
+  font-family: "OB Display", "PingFang SC", sans-serif;
+  font-size: 11px;
+  color: #f5e4c2;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.exp-hero.is-controlled::after {
+  content: "";
+  width: 74%;
+  height: 8px;
+  bottom: 20px;
+  background: radial-gradient(ellipse, rgb(255 207 135 / 0.4), transparent 68%);
+  filter: blur(7px);
+  opacity: 1;
+}
+
+.exp-health {
+  margin: 9px 0 4px;
+}
+
+.exp-health > div {
+  bottom: -9px;
+  left: 4%;
+  width: 92%;
+  height: 9px;
+  border: 1px solid rgb(211 176 119 / 0.28);
+  border-radius: 3px;
+  background: #0a0706;
+  box-shadow: inset 0 1px 4px rgb(0 0 0 / 0.7);
+}
+
+.exp-health > div > span {
+  background: linear-gradient(180deg, #cfa06a, #8a5b2a);
+}
+
+.exp-enemy .exp-health > div > span {
+  background: linear-gradient(180deg, #d66c5f, #82251f);
+}
+
+.exp-health > b {
+  font-family: "Bebas Neue", "DIN Alternate", sans-serif;
+  font-weight: 400;
+  font-size: 17px;
+  letter-spacing: 0.04em;
+  color: var(--sts-cream);
+}
+
+.exp-health small {
+  color: rgb(243 231 207 / 0.5);
+  font-size: 11px;
+}
+
+.exp-health em {
+  color: var(--sts-blue);
+  font-size: 11px;
+}
+
+.exp-intent {
+  margin-bottom: 16px;
+  min-height: 48px;
+}
+
+.exp-intent > b {
+  font-family: "OB Display", "PingFang SC", sans-serif;
+  font-weight: 700;
+  font-size: 15px;
+  color: #ffc4a6;
+  padding: 5px 14px;
+  border-radius: 8px;
+  border: 1px solid rgb(217 106 93 / 0.45);
+  background: linear-gradient(180deg, rgb(88 32 24 / 0.85), rgb(48 17 13 / 0.9));
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.4);
+}
+
+.exp-intent > span {
+  max-width: 160px;
+  color: rgb(243 231 207 / 0.45);
+  font-size: 10px;
+}
+
+.exp-statuses span {
+  color: #e7d3a6;
+  background: rgb(0 0 0 / 0.35);
+  border: 1px solid rgb(211 176 119 / 0.2);
+}
+
+.exp-target-hint {
+  bottom: 14px;
+  color: #f2dfb7;
+  background: rgb(12 9 7 / 0.85);
+  border: 1px solid rgb(211 176 119 / 0.3);
+  font-size: 11px;
+}
+
+/* 隐藏开发统计条 */
+.exp-live-stats {
+  display: none;
+}
+
+/* 手牌区 */
+.exp-hand-zone {
+  border-top: 1px solid rgb(211 176 119 / 0.2);
+  background: linear-gradient(180deg, rgb(13 10 8 / 0.4), rgb(10 8 7 / 0.94));
+  padding: 4px 0 0;
+}
+
+.exp-hand-heading {
+  min-height: 42px;
+  margin-bottom: 0;
+}
+
+.exp-hero-tabs {
+  gap: 6px;
+}
+
+.exp-hero-tabs button {
+  min-height: 38px;
+  padding: 0 13px;
+  border-radius: 9px;
+  border: 1px solid rgb(211 176 119 / 0.2);
+  background: linear-gradient(180deg, #201913, #120e0b);
+  color: rgb(243 231 207 / 0.55);
+  font-family: "OB Display", "PingFang SC", sans-serif;
+  font-weight: 700;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.exp-hero-tabs button[aria-pressed="true"] {
+  border-color: var(--sts-gold);
+  box-shadow:
+    inset 0 0 0 1px rgb(0 0 0 / 0.4),
+    0 0 16px rgb(211 176 119 / 0.12);
+  color: var(--sts-cream);
+  background:
+    radial-gradient(70% 120% at 50% 0%, rgb(211 176 119 / 0.18), transparent 70%),
+    linear-gradient(180deg, #2b2117, #17110d);
+}
+
+.exp-hero-tabs span {
+  display: grid;
+  place-items: center;
+  min-width: 30px;
+  height: 30px;
+  padding-inline: 5px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 28%, #ffe8b1 0 18%, transparent 52%),
+    linear-gradient(180deg, #e1be80, #9f7436);
+  color: #26190c;
+  font-family: "Bebas Neue", "DIN Alternate", sans-serif;
+  font-size: 15px;
+  box-shadow: inset 0 0 0 2px rgb(31 20 9 / 0.7);
+}
+
+.exp-hand-meta {
+  gap: 12px;
+}
+
+.exp-hand-meta > span {
+  margin: 0;
+  color: rgb(243 231 207 / 0.5);
+  font-size: 11px;
+}
+
+.exp-hand-meta > button:not(.primary-button) {
+  display: none;
+}
+
+.exp-hand-meta .primary-button {
+  min-height: 38px;
+  padding: 0 18px;
+  border: 1px solid rgb(246 213 149 / 0.5);
+  border-radius: 9px;
+  background: linear-gradient(180deg, #3a2b1c, #231910);
+  color: var(--sts-cream);
+  font-family: "OB Display", "PingFang SC", sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  box-shadow:
+    inset 0 0 0 1px rgb(0 0 0 / 0.4),
+    0 6px 16px rgb(0 0 0 / 0.32);
+}
+
+.exp-hand-meta .primary-button kbd {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  border: 1px solid rgb(243 231 207 / 0.25);
+  color: rgb(243 231 207 / 0.5);
+  font-family: inherit;
+  font-size: 9px;
+}
+
+.exp-hand {
+  gap: 0;
+  padding: 30px 12px 10px;
+  overflow: visible;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.exp-hand-card {
+  flex: 0 0 176px;
+  margin-left: -38px;
+  transform: rotate(var(--fan, 0deg)) translateY(0);
+  transform-origin: 50% 100%;
+  transition: transform 150ms ease, filter 150ms ease;
+  z-index: 1;
+}
+
+.exp-hand-card:first-child {
+  margin-left: 0;
+}
+
+.exp-hand-card:nth-child(1) { --fan: -7deg; }
+.exp-hand-card:nth-child(2) { --fan: -3.5deg; }
+.exp-hand-card:nth-child(3) { --fan: 0deg; }
+.exp-hand-card:nth-child(4) { --fan: 3.5deg; }
+.exp-hand-card:nth-child(5) { --fan: 7deg; }
+
+.exp-hand-card:hover {
+  transform: rotate(0deg) translateY(-16px);
+  z-index: 5;
+}
+
+.exp-hand-card:has(.is-selected) {
+  transform: rotate(0deg) translateY(-34px) scale(1.03);
+  z-index: 6;
+}
+
+.exp-hand-card > kbd {
+  display: none;
+}
+
+.exp-card {
+  --exp-paper: transparent;
+  --exp-card-foreground: var(--sts-cream);
+  --exp-card-secondary: rgb(243 231 207 / 0.55);
+  --exp-card-edge: transparent;
+  height: var(--exp-card-height, 252px);
+  border-radius: 12px;
+  background: transparent;
+  box-shadow: none;
+}
+
+.exp-card-main {
+  position: relative;
+  display: grid;
+  grid-template-rows: 28px minmax(84px, 1fr) auto 16px;
+  gap: 7px;
+  padding: 16px 12px 10px;
+  border: 2px solid #b39058;
+  border-radius: 12px;
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.055), transparent 24%),
+    repeating-linear-gradient(0deg, rgb(255 255 255 / 0.02) 0 1px, transparent 1px 4px),
+    linear-gradient(180deg, rgb(49 35 23 / 0.9), rgb(23 16 11 / 0.96)),
+    url("/art/external/wood.jpg");
+  background-size: cover, cover;
+  box-shadow:
+    inset 0 0 0 2px #0c0805,
+    inset 0 0 0 4px rgb(211 176 119 / 0.18),
+    0 16px 28px rgb(0 0 0 / 0.5);
+  color: var(--sts-cream);
+  text-align: center;
+}
+
+.exp-card[data-card-type="attack"] .exp-card-main {
+  border-color: #c69a5f;
+}
+
+.exp-card[data-card-type="skill"] .exp-card-main {
+  border-color: #8ba4b8;
+}
+
+.exp-card-main::before,
+.exp-card-main::after {
+  content: "";
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border: 1px solid rgb(246 219 160 / 0.55);
+  pointer-events: none;
+}
+
+.exp-card-main::before {
+  left: 5px;
+  top: 5px;
+  border-right: 0;
+  border-bottom: 0;
+  border-radius: 5px 0 0 0;
+}
+
+.exp-card-main::after {
+  right: 5px;
+  top: 5px;
+  border-left: 0;
+  border-bottom: 0;
+  border-radius: 0 5px 0 0;
+}
+
+.exp-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  gap: 6px;
+}
+
+.exp-card-top strong {
+  font-family: "OB Display", "PingFang SC", sans-serif;
+  font-weight: 900;
+  font-size: 16px;
+  letter-spacing: 0.02em;
+  color: #f7ead2;
+  text-shadow: 0 1px 2px #000;
+}
+
+.exp-card-top small {
+  color: #d5a98c;
+  font-size: 10px;
+}
+
+.exp-cost {
+  position: absolute;
+  left: -10px;
+  top: -11px;
+  z-index: 2;
+  width: 34px;
+  height: 34px;
+  border: 2px solid #24170b;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 36% 28%, #ffe9b0 0 18%, transparent 52%),
+    linear-gradient(180deg, #e8c277, #a97733);
+  color: #2a1a08;
+  font-family: "Bebas Neue", "DIN Alternate", sans-serif;
+  font-size: 20px;
+  display: grid;
+  place-items: center;
+  box-shadow:
+    0 2px 0 #2a1a0c,
+    0 6px 12px rgb(0 0 0 / 0.4);
+}
+
+.exp-card-art {
+  display: grid;
+  place-items: center;
+  padding: 8px;
+  border-radius: 8px;
+  background:
+    radial-gradient(ellipse at 50% 44%, rgb(255 216 146 / 0.3), transparent 68%),
+    linear-gradient(180deg, #795834, #35251a 74%);
+  box-shadow:
+    inset 0 0 0 1px rgb(246 219 160 / 0.35),
+    inset 0 10px 18px rgb(0 0 0 / 0.34);
+  overflow: hidden;
+}
+
+.exp-card-art img {
+  width: auto;
+  height: 74px;
+  max-width: 104px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  filter:
+    drop-shadow(0 4px 5px rgb(0 0 0 / 0.5))
+    drop-shadow(0 0 10px rgb(255 214 140 / 0.24));
+}
+
+.exp-card-text {
+  align-self: center;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  color: rgb(243 231 207 / 0.88);
+  font-size: 11.5px;
+  line-height: 1.55;
+  text-shadow: 0 1px 1px rgb(0 0 0 / 0.6);
+}
+
+.exp-card-bottom {
+  justify-content: center;
+  gap: 12px;
+  color: rgb(243 231 207 / 0.42);
+  font-size: 9px;
+  padding: 0;
+}
+
+.exp-card-bottom i {
+  color: #e0b878;
+}
+
+.exp-card[data-unavailable] {
+  filter: grayscale(0.7) brightness(0.62);
+}
+
+.exp-card.is-selected {
+  transform: none;
+  box-shadow: none;
+}
+
+.exp-card.is-selected .exp-card-main {
+  border-color: #f0d69b;
+  box-shadow:
+    inset 0 0 0 2px #0c0805,
+    inset 0 0 0 4px rgb(246 219 160 / 0.3),
+    0 0 0 1px rgb(240 214 155 / 0.55),
+    0 22px 36px rgb(0 0 0 / 0.55);
+}
+
+.exp-card[data-unavailable] .exp-card-top strong {
+  text-decoration: none;
+}
+
+.exp-selection {
+  min-height: 30px;
+  padding: 2px 0 6px;
+}
+
+.exp-selection > span {
+  color: rgb(243 231 207 / 0.55);
+  font-size: 11px;
+}
+
+.exp-selection button {
+  border: 1px solid rgb(246 213 149 / 0.4);
+  border-radius: 8px;
+  background: linear-gradient(180deg, #3a2b1c, #231910);
+  color: var(--sts-cream);
+  font-size: 11px;
+}
+
+/* 底部开发控制：保留重开与自动，但弱化 */
+.exp-controls {
+  min-height: 44px;
+  border-top: 1px solid rgb(211 176 119 / 0.12);
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.exp-controls label,
+.exp-motion {
+  display: none;
+}
+
+.exp-controls > button {
+  min-height: 30px;
+  padding: 4px 12px;
+  border: 1px solid rgb(211 176 119 / 0.18);
+  border-radius: 7px;
+  background: rgb(255 255 255 / 0.045);
+  color: rgb(243 231 207 / 0.55);
+  font-size: 11px;
+}
+
+.exp-controls > button[aria-pressed="true"] {
+  border-color: var(--sts-gold);
+  color: #1d1309;
+  background: linear-gradient(180deg, #e7ca91, #b48b4e);
+}
+
+/* 奖励与结算 */
+.expedition-demo .exp-rewards,
+.expedition-demo .exp-result {
+  border: 1px solid rgb(211 176 119 / 0.32);
+  border-radius: 0;
+  background:
+    radial-gradient(60% 50% at 50% 38%, rgb(255 178 96 / 0.12), transparent 64%),
+    rgb(9 7 5 / 0.9);
+  backdrop-filter: blur(6px);
+}
+
+.expedition-demo .exp-rewards h2,
+.exp-result h2 {
+  font-family: "OB Display", "PingFang SC", sans-serif;
+  font-weight: 900;
+  color: var(--sts-gold);
+  letter-spacing: 0.06em;
+}
+
+.expedition-demo .exp-rewards p,
+.exp-result p {
+  color: rgb(243 231 207 / 0.58);
+}
+
+.exp-reward-heroes > div {
+  border: 1px solid rgb(211 176 119 / 0.22);
+  border-radius: 10px;
+  background: rgb(16 12 9 / 0.8);
+}
+
+.exp-reward-options button {
+  border: 1px solid rgb(211 176 119 / 0.28);
+  border-radius: 8px;
+  background: linear-gradient(180deg, #2b2117, #19120e);
+  color: var(--sts-cream);
+}
+
+.expedition-demo .primary-button {
+  border: 1px solid rgb(246 213 149 / 0.45);
+  border-radius: 9px;
+  background: linear-gradient(180deg, #e7c98f, #b18446);
+  color: #211508;
+  font-weight: 700;
+}
+
+@media (max-height: 760px) {
+  .expedition-demo {
+    --exp-card-height: 208px;
+    grid-template-rows: 50px 50px minmax(0, 1fr) 0 auto auto;
+  }
+
+  .exp-toolbar,
+  .exp-runbar {
+    min-height: 50px;
+  }
+
+  .exp-hand {
+    padding-top: 18px;
+  }
+
+  .exp-hand-card {
+    flex-basis: 150px;
+    margin-left: -34px;
+  }
+
+  .exp-card-main {
+    grid-template-rows: 24px minmax(60px, 1fr) auto 14px;
+    padding: 13px 10px 8px;
+  }
+
+  .exp-card-top strong {
+    font-size: 14px;
+  }
+
+  .exp-card-text {
+    -webkit-line-clamp: 3;
+    font-size: 11px;
+  }
+
+  .exp-figure {
+    height: clamp(120px, 18dvh, 170px);
+  }
+
+  .exp-hero .exp-figure {
+    height: clamp(126px, 20dvh, 182px);
+  }
+}
+
+
+/* ===== 收敛：单屏布局、苹方界面字体、去掉开发信息和解释性小字 ===== */
+
+html,
+body,
+.expedition-demo,
+.expedition-demo button,
+.expedition-demo input,
+.expedition-demo select,
+.expedition-demo kbd {
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+
+.expedition-demo {
+  display: block;
+  position: relative;
+  height: 100dvh;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.exp-toolbar,
+.exp-runbar {
+  position: absolute;
+  left: clamp(16px, 2.2vw, 34px);
+  right: clamp(16px, 2.2vw, 34px);
+  z-index: 5;
+  min-height: 0;
+  height: auto;
+  border: 0;
+  background: transparent;
+  padding: 0;
+}
+
+.exp-toolbar {
+  top: 12px;
+  align-items: center;
+}
+
+.exp-runbar {
+  top: 54px;
+  align-items: center;
+  min-height: 34px;
+  padding: 0;
+}
+
+.exp-brand {
+  gap: 8px;
+}
+
+.exp-brand > span {
+  font-size: 20px;
+}
+
+.exp-brand strong {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.exp-location h1 {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.exp-demo-route {
+  gap: 12px;
+}
+
+.exp-demo-route span {
+  gap: 5px;
+}
+
+.exp-demo-route span b {
+  width: 18px;
+  height: 18px;
+  font-size: 10px;
+}
+
+.exp-round strong {
+  font-size: 12px;
+  font-weight: 600;
+  color: rgb(243 231 207 / 0.6);
+}
+
+.exp-battle-area {
+  position: absolute;
+  left: clamp(16px, 2.2vw, 34px);
+  right: clamp(16px, 2.2vw, 34px);
+  top: 106px;
+  bottom: 344px;
+  margin: 0;
+}
+
+.exp-hand-zone {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 352px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 0 clamp(16px, 2.2vw, 34px) 16px;
+  border: 0;
+  background: linear-gradient(180deg, transparent, rgb(7 5 4 / 0.72) 34%);
+  pointer-events: none;
+  z-index: 4;
+}
+
+.exp-hand-zone > * {
+  pointer-events: auto;
+}
+
+.exp-hand-heading {
+  min-height: 38px;
+  margin: 0;
+}
+
+.exp-hand {
+  height: auto;
+  padding: 12px 0 0;
+  align-items: flex-end;
+  overflow: visible;
+}
+
+.exp-hand-card {
+  flex: 0 0 168px;
+  height: 240px;
+}
+
+.exp-selection,
+.exp-live-stats,
+.exp-target-hint,
+.exp-card-bottom,
+.exp-hand-meta > span,
+.exp-hand-meta > button:not(.primary-button),
+.exp-hand-meta .primary-button kbd,
+.exp-unit-name small,
+.exp-intent > span,
+.exp-toolbar-actions,
+.exp-brand small,
+.exp-location small,
+.exp-round small,
+.exp-controls label,
+.exp-controls > button:nth-of-type(2),
+.exp-motion {
+  display: none;
+}
+
+.exp-target.is-legal::after {
+  content: none;
+}
+
+.exp-controls {
+  position: absolute;
+  top: 10px;
+  right: clamp(16px, 2.2vw, 34px);
+  z-index: 6;
+  min-height: 0;
+  border: 0;
+  padding: 0;
+  gap: 0;
+}
+
+.exp-controls > button {
+  min-height: 30px;
+  padding: 4px 12px;
+  border: 1px solid rgb(211 176 119 / 0.18);
+  border-radius: 7px;
+  background: rgb(255 255 255 / 0.045);
+  color: rgb(243 231 207 / 0.55);
+  font-size: 11px;
+}
+
+.exp-hand-meta .primary-button {
+  min-height: 34px;
+  padding: 0 16px;
+  font-size: 12px;
+}
+
+.exp-hero-tabs button {
+  min-height: 34px;
+  font-size: 12px;
+}
+
+.exp-hero-tabs span {
+  min-width: 26px;
+  height: 26px;
+  font-size: 13px;
+}
+
+.exp-card,
+.exp-hand-card {
+  --exp-card-height: 240px;
+}
+
+.exp-card-top strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.exp-card-text {
+  font-size: 11px;
+}
+
+@media (max-height: 760px) {
+  .exp-battle-area {
+    top: 96px;
+    bottom: 292px;
+  }
+
+  .exp-hand-zone {
+    height: 298px;
+    padding-bottom: 12px;
+  }
+
+  .exp-hand-card {
+    flex-basis: 148px;
+    height: 208px;
+  }
+
+  .exp-card,
+  .exp-hand-card {
+    --exp-card-height: 208px;
+  }
+}
