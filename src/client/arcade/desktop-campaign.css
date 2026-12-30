@@ -225,21 +225,25 @@
   font-style: normal;
   margin-left: auto;
 }
-.trip-table .game-symbol {
-  display: inline-grid;
-  place-items: center;
+.trip-table .library-art {
   flex: none;
-  width: 42px;
-  height: 42px;
-  border-radius: 12px;
-  color: white;
+  width: 76px;
+  border-radius: 9px;
 }
-.trip-table .game-symbol:not([data-game-icon="uno"]) {
-  background-color: var(--ink);
+.playing-room[data-room-game="miner"]:has(.miner-live) .trip-bar {
+  --muted: rgb(237 206 178);
+  --text: rgb(255 245 223);
+  --accent: rgb(152 230 204);
+  --line: rgb(147 116 102);
+  --danger: rgb(255 150 142);
+  background: rgb(50 30 24);
 }
-.trip-table .game-symbol svg {
-  width: 26px;
-  height: 26px;
+.playing-room[data-room-game="miner"]:has(.miner-live) .trip-bar button {
+  color: rgb(255 237 219);
+  background: rgb(101 64 57);
+}
+.playing-room[data-room-game="miner"]:has(.miner-live) .trip-bar button:hover {
+  background: rgb(133 80 71);
 }
 .trip-option > strong {
   font-size: clamp(16px, 1.45vw, 21px);
@@ -317,7 +321,7 @@
   background: var(--field);
 }
 .trip-history span,
-.trip-log li span {
+.trip-log li > span:not(.library-art) {
   flex: 1;
 }
 .trip-log {
@@ -426,9 +430,8 @@
   .trip-log li {
     padding: 5px 0;
   }
-  .trip-log .game-symbol {
-    width: 34px;
-    height: 34px;
+  .trip-log .library-art {
+    width: 60px;
   }
   .trip-sheet[data-phase="finished"] {
     gap: 10px;
@@ -447,4 +450,13 @@
 }
 .trip-table .trip-history {
   padding-block: 5px;
+}
+
+.trip-footer[data-solo="true"] {
+  justify-content: flex-end;
+}
+.trip-life-left {
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
 }

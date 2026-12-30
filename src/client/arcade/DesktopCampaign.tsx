@@ -16,7 +16,7 @@ import type {
   ArcadeAction,
   Snapshot,
 } from "../../domain/protocol";
-import { GameIcon } from "../GameIcon";
+import { LibraryArt } from "../lobby/LibraryArt";
 import { Button } from "../ui/Controls";
 import { CheckIcon } from "../ui/icons";
 import { challengeGoal, deadlineGoal } from "./goals";
@@ -222,6 +222,7 @@ export function DesktopCampaign({ snapshot, act, onReplay, onStart }: Props) {
   const { arcade: a, seats, actor, paused } = snapshot;
   const manager = snapshot.canManage && (!snapshot.host || actor === -1);
   const humans = seats.flatMap((s, i) => (s.difficulty ? [] : [i]));
+  const solo = humans.length === 1 && humans[0] === actor;
   const route = a.phase === "route",
     done = a.phase === "finished";
   const [choice, choose] = useState<ArcadeReward>();
@@ -326,6 +327,7 @@ export function DesktopCampaign({ snapshot, act, onReplay, onStart }: Props) {
                   {mineral
                     ? `${limit(a.options[0], a) ? `挑战限时 ${limit(a.options[0], a)}，` : ""}选择采集目标`
                     : "选择一项团队挑战"}
+                  {solo ? "，选定后立即开始" : ""}
                   {humans.length > 1 ? "，平票时优先选择排在前面的路线" : ""}
                 </p>
               </div>
@@ -342,7 +344,7 @@ export function DesktopCampaign({ snapshot, act, onReplay, onStart }: Props) {
                   disabled={paused}
                   onClick={() => act({ type: "reroute", ...base })}
                 >
-                  用路书重抽并清空投票
+                  {solo ? "用路书重抽路线" : "用路书重抽并清空投票"}
                 </Button>
               )}
             </header>
@@ -360,7 +362,7 @@ export function DesktopCampaign({ snapshot, act, onReplay, onStart }: Props) {
                     onClick={() => act({ type: "vote", ...base, option: c.id })}
                   >
                     <span className="trip-title">
-                      <GameIcon kind={c.kind} />
+                      <LibraryArt kind={c.kind} />
                       <b>
                         {mineral
                           ? ["稳妥", "挑战", "极限"][i]
@@ -377,24 +379,26 @@ export function DesktopCampaign({ snapshot, act, onReplay, onStart }: Props) {
                         challengeGoal(c)
                       )}
                     </strong>
-                    {!mineral && (
+                    {!mineral && budget && (
                       <span className="trip-budget">
-                        {budget || "不限时，不限行动"}
-                        {budget && deadlineGoal(c) && (
+                        {budget}
+                        {deadlineGoal(c) && (
                           <small>{deadlineGoal(c)}</small>
                         )}
                       </span>
                     )}
                     {merits(c, a)}
-                    <span className="trip-votes">
-                      <b>{voters.length} 票</b>
-                      <span>
-                        {voters
-                          .map((n) => (n === actor ? "我" : seats[n].name))
-                          .join("、")}
+                    {!solo && (
+                      <span className="trip-votes">
+                        <b>{voters.length} 票</b>
+                        <span>
+                          {voters
+                            .map((n) => (n === actor ? "我" : seats[n].name))
+                            .join("、")}
+                        </span>
+                        {vote === c.id && <CheckIcon />}
                       </span>
-                      {vote === c.id && <CheckIcon />}
-                    </span>
+                    )}
                   </button>
                 );
               })}
@@ -419,16 +423,22 @@ export function DesktopCampaign({ snapshot, act, onReplay, onStart }: Props) {
                         : ""}
                   </p>
                 </div>
-                <div className="trip-collection">
-                  已达标 {collected} 款游戏
-                  <small>每集齐 {arcadeCollectionSize} 款获 1 护符</small>
-                </div>
+                {!last.won && !done ? (
+                  <strong className="trip-life-left">
+                    剩余 {a.lives} 格生命
+                  </strong>
+                ) : (
+                  <div className="trip-collection">
+                    已达标 {collected} 款游戏
+                    <small>每集齐 {arcadeCollectionSize} 款获 1 护符</small>
+                  </div>
+                )}
               </header>
               {done ? (
                 <ol className="trip-log">
                   {a.results.map((r) => (
                     <li key={r.playId}>
-                      <GameIcon kind={r.challenge.kind} />
+                      <LibraryArt kind={r.challenge.kind} />
                       <b>{gameCatalogue[r.challenge.kind].name}</b>
                       <span>
                         {r.won ? "达标" : "未达标"}　{r.detail}
@@ -442,125 +452,130 @@ export function DesktopCampaign({ snapshot, act, onReplay, onStart }: Props) {
                   ))}
                 </ol>
               ) : (
-                <div className="trip-camp">
-                  {a.rewards.length > 0 ? (
-                    <>
-                      <h3>
-                        {a.rewardConfirmed
-                          ? a.reward
-                            ? `已选${awards[a.reward][0]}，进入下一关时生效`
-                            : "已跳过奖励"
-                          : selecting
-                            ? "选择一份团队奖励"
-                            : "等待房主选择团队奖励"}
-                      </h3>
-                      <div className="trip-prizes">
-                        {a.rewards.map((id) => {
-                          const [name, desc, path] = awards[id];
-                          return (
-                            <button
-                              key={id}
-                              type="button"
-                              disabled={
-                                !selecting ||
-                                paused ||
-                                (id === "supply" && full)
-                              }
-                              aria-pressed={
-                                (a.rewardConfirmed ? a.reward : selected) === id
-                              }
-                              onClick={() => choose(id)}
-                            >
-                              <Mark path={path} />
-                              <b>{name}</b>
-                              <span>
-                                {id === "supply"
-                                  ? full
-                                    ? "生命已满"
-                                    : `生命 ${a.lives} → ${a.lives + 1}`
-                                  : desc}
-                              </span>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </>
-                  ) : (
-                    <p>本关没有奖励，准备好后继续远征。</p>
-                  )}
-                  {manager && canHealArcadeCamp(a) && (
-                    <Button
-                      disabled={paused}
-                      onClick={() => act({ type: "camp-heal", ...base })}
-                    >
-                      用 {arcadeCampCost} 印记换 1 格生命
-                    </Button>
-                  )}
-                </div>
+                (a.rewards.length > 0 || (manager && canHealArcadeCamp(a))) && (
+                  <div className="trip-camp">
+                    {a.rewards.length > 0 ? (
+                      <>
+                        <h3>
+                          {a.rewardConfirmed
+                            ? a.reward
+                              ? `已选${awards[a.reward][0]}，进入下一关时生效`
+                              : "已跳过奖励"
+                            : selecting
+                              ? "选择一份团队奖励"
+                              : "等待房主选择团队奖励"}
+                        </h3>
+                        <div className="trip-prizes">
+                          {a.rewards.map((id) => {
+                            const [name, desc, path] = awards[id];
+                            return (
+                              <button
+                                key={id}
+                                type="button"
+                                disabled={
+                                  !selecting ||
+                                  paused ||
+                                  (id === "supply" && full)
+                                }
+                                aria-pressed={
+                                  (a.rewardConfirmed ? a.reward : selected) ===
+                                  id
+                                }
+                                onClick={() => choose(id)}
+                              >
+                                <Mark path={path} />
+                                <b>{name}</b>
+                                <span>
+                                  {id === "supply"
+                                    ? full
+                                      ? "生命已满"
+                                      : `生命 ${a.lives} → ${a.lives + 1}`
+                                    : desc}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </>
+                    ) : null}
+                    {manager && canHealArcadeCamp(a) && (
+                      <Button
+                        disabled={paused}
+                        onClick={() => act({ type: "camp-heal", ...base })}
+                      >
+                        用 {arcadeCampCost} 印记换 1 格生命
+                      </Button>
+                    )}
+                  </div>
+                )
               )}
             </>
           )
         )}
-        <footer className="trip-footer">
-          {done ? (
-            <>
-              <b>共达标 {a.results.filter((r) => r.won).length} 关</b>
-              {manager && (
-                <Button variant="primary" disabled={paused} onClick={onStart}>
-                  再来一章
-                </Button>
-              )}
-            </>
-          ) : (
-            <>
-              <div aria-live="polite">
-                <b>
-                  {humans.length - waiting.length} / {humans.length}{" "}
-                  {route ? "已投票" : "已准备"}
-                </b>
-                <p>
-                  {waiting.length
-                    ? `等待${waiting.map((n) => seats[n].name).join("、")}`
-                    : "队员已就绪"}
-                </p>
-              </div>
-              {route ? (
-                <span>
-                  {actor < 0
-                    ? "正在观战"
-                    : vote
-                      ? "已投票，其他人投完前可以改选"
-                      : "点击路线投票"}
-                </span>
-              ) : selecting ? (
-                <div className="trip-buttons">
-                  <Button disabled={paused} onClick={() => sendReady()}>
-                    {actor < 0 ? "跳过奖励" : "跳过并准备"}
+        {!(route && solo) && (
+          <footer className="trip-footer" data-solo={solo}>
+            {done ? (
+              <>
+                <b>共达标 {a.results.filter((r) => r.won).length} 关</b>
+                {manager && (
+                  <Button variant="primary" disabled={paused} onClick={onStart}>
+                    再来一章
                   </Button>
-                  <Button
-                    variant="primary"
-                    disabled={paused || !selected}
-                    onClick={() => sendReady(selected)}
-                  >
-                    {selected
-                      ? `领取${awards[selected][0]}并${actionText}`
-                      : "请选择奖励"}
-                  </Button>
-                </div>
-              ) : (
-                actor >= 0 && (
-                  <Button
-                    variant="primary"
-                    disabled={paused || ready}
-                    onClick={() => sendReady()}
-                  >
-                    {ready ? "已准备" : "准备下一关"}
-                  </Button>
-                )
-              )}
-            </>
-          )}
-        </footer>
+                )}
+              </>
+            ) : (
+              <>
+                {!solo && (
+                  <div aria-live="polite">
+                    <b>
+                      {humans.length - waiting.length} / {humans.length}{" "}
+                      {route ? "已投票" : "已准备"}
+                    </b>
+                    <p>
+                      {waiting.length
+                        ? `等待${waiting.map((n) => seats[n].name).join("、")}`
+                        : "队员已就绪"}
+                    </p>
+                  </div>
+                )}
+                {route ? (
+                  <span>
+                    {actor < 0
+                      ? "正在观战"
+                      : vote
+                        ? "已投票，其他人投完前可以改选"
+                        : "点击路线投票"}
+                  </span>
+                ) : selecting ? (
+                  <div className="trip-buttons">
+                    <Button disabled={paused} onClick={() => sendReady()}>
+                      {actor < 0 ? "跳过奖励" : "跳过并准备"}
+                    </Button>
+                    <Button
+                      variant="primary"
+                      disabled={paused || !selected}
+                      onClick={() => sendReady(selected)}
+                    >
+                      {selected
+                        ? `领取${awards[selected][0]}并${actionText}`
+                        : "请选择奖励"}
+                    </Button>
+                  </div>
+                ) : (
+                  actor >= 0 && (
+                    <Button
+                      variant="primary"
+                      disabled={paused || ready}
+                      onClick={() => sendReady()}
+                    >
+                      {ready ? "已准备" : "准备下一关"}
+                    </Button>
+                  )
+                )}
+              </>
+            )}
+          </footer>
+        )}
       </div>
     </section>
   );

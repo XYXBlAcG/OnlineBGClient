@@ -4,6 +4,7 @@ import { LibraryArt } from "./lobby/LibraryArt";
 import { RoomReplies } from "./RoomReplies";
 import { Emoji } from "./Emoji";
 import { supportsLlmDecisions } from "../domain/companion";
+import { arcadeLibraryEntry } from "../domain/arcade/campaign";
 import { gameCatalogue } from "../domain/catalogue";
 import type { SeatConfig, Snapshot } from "../domain/protocol";
 import { expeditionAiDifficultyNames } from "./expedition/ExpeditionOptionsControl";
@@ -64,6 +65,8 @@ export function PregamePanel({
     ).length,
     currentSeat =
       snapshot.actor >= 0 ? snapshot.seats[snapshot.actor] : undefined;
+  const campaign = desktop && snapshot.config.arcade;
+  const title = campaign ? arcadeLibraryEntry.name : game.name;
   const solo =
     local &&
     !snapshot.finished &&
@@ -76,7 +79,7 @@ export function PregamePanel({
   return (
     <section
       className="pregame-panel"
-      aria-label={`${game.name}准备界面`}
+      aria-label={`${title}准备界面`}
       data-ready={readiness.canStart}
       data-desktop={desktop || undefined}
     >
@@ -94,8 +97,11 @@ export function PregamePanel({
           </p>
         </div>
       )}
-      <header className="pregame-header" data-room-art={roomArt(snapshot.kind)}>
-        <LibraryArt kind={snapshot.kind} />
+      <header
+        className="pregame-header"
+        data-room-art={campaign ? undefined : roomArt(snapshot.kind)}
+      >
+        <LibraryArt kind={campaign ? "arcade" : snapshot.kind} />
         <div>
           <small>
             {solo
@@ -111,8 +117,8 @@ export function PregamePanel({
                       : "等待开局"}{" "}
             · {snapshot.room}
           </small>
-          <h2>{game.name}</h2>
-          {!solo && (
+          <h2>{title}</h2>
+          {!solo && (!desktop || watching) && (
             <p>
               {watching
                 ? "你正在旁观，不占玩家席位"
@@ -381,9 +387,13 @@ export function PregamePanel({
         {!solo && (
           <strong role="status">
             {currentSeat && !currentSeat.ready
-              ? "你还未准备"
-              : desktop && readiness.canStart && !snapshot.canManage
-                ? "等待房主开始对局"
+              ? desktop
+                ? "确认席位后准备"
+                : "你还未准备"
+              : desktop && readiness.canStart
+                ? snapshot.canManage
+                  ? "可以开始对局了"
+                  : "等待房主开始对局"
                 : readiness.message}
           </strong>
         )}

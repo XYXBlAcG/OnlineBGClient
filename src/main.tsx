@@ -972,10 +972,13 @@ function App() {
     setActionPending(false);
     setLatencyMs(undefined);
   }, [snapshot?.room]);
+  // Count one expedition in the library, not a separate launch for every stage.
+  const libraryPlay = snapshot?.arcade?.id ?? snapshot?.playId;
+  const libraryKind = snapshot?.arcade ? "arcade" : snapshot?.kind;
   useEffect(() => {
-    if (!snapshot?.playId || countedPlay.current === snapshot.playId) return;
-    countedPlay.current = snapshot.playId;
-    const kind = snapshot.kind;
+    if (!libraryKind || !libraryPlay || countedPlay.current === libraryPlay) return;
+    countedPlay.current = libraryPlay;
+    const kind = libraryKind;
     setPreferences((value) => {
       const previous = value.gameStats[kind] ?? { plays: 0, lastPlayed: 0 };
       return {
@@ -986,7 +989,7 @@ function App() {
         },
       };
     });
-  }, [snapshot?.playId, snapshot?.kind, setPreferences]);
+  }, [libraryPlay, libraryKind, setPreferences]);
   useEffect(() => {
     setInteractions([]);
   }, [snapshot?.room, snapshot?.kind, !!snapshot?.state]);
@@ -2506,8 +2509,9 @@ function App() {
                       onRetreat={
                         snapshot.arcade.phase === "playing" &&
                         snapshot.canManage &&
-                        !snapshot.paused &&
-                        snapshot.arcade.settings?.countdown === false
+                        (snapshot.kind === "miner"
+                          ? snapshot.seats.every((seat) => seat.difficulty || seat.autoplay || seat.online)
+                          : !snapshot.paused && snapshot.arcade.settings?.countdown === false)
                           ? () => {
                               const run = snapshot.arcade!;
                               const current = session.current;
