@@ -1669,7 +1669,7 @@ html:has([data-mahjong-practice]) {scrollbar-gutter:auto;}
     box-shadow:0 3px 0 rgb(181 178 152),0 7px 0 rgb(15 72 62),0 10px 8px rgb(0 18 16 / 64%);
   }
   & .scmj-tile svg text {font-weight:700;}
-  & .scmj-tile svg text:not([font-size="12"]) {font-family:"Kaiti SC",STKaiti,KaiTi,"Songti SC",serif;}
+  & .scmj-tile svg text:not([font-size="12"]) {font-family:"Kaiti SC",STKaiti,KaiTi,"Table Kai","Songti SC",serif;}
   & .scmj-tile[data-hand-blocked] svg {filter:saturate(.52) brightness(.81);}
   & .scmj-tile[data-match] svg, & .scmj-tile[data-preview] svg {
     outline:2px solid var(--jade);
@@ -1952,7 +1952,7 @@ html:has([data-mahjong-practice]) {scrollbar-gutter:auto;}
   }
   & .scmj-brush > strong {
     display:flex;gap:.2em;align-items:center;white-space:nowrap;
-    font:900 .4em/1.45 "Kaiti SC",STKaiti,KaiTi,"Songti SC",serif;
+    font:900 .4em/1.45 "Kaiti SC",STKaiti,KaiTi,"Table Kai","Songti SC",serif;
     color:rgb(255 219 141);text-shadow:0 2px 2px rgb(38 16 3);
   }
   & .scmj-brush b {

@@ -978,8 +978,8 @@ html:has(.playing-room[data-room-game="sgs"]) {
   --room-panel: rgb(42 31 23);
   --room-key: rgb(226 180 109);
   --room-ink: rgb(244 231 209);
-  --room-font: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", "SimSun", serif;
-  --room-font-title: "Kaiti SC", "STKaiti", "KaiTi", "Songti SC", "Noto Serif SC", serif;
+  --room-font: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", "SimSun", "Table Kai", serif;
+  --room-font-title: "Kaiti SC", "STKaiti", "KaiTi", "Table Kai", "Songti SC", "Noto Serif SC", serif;
   --room-bar:
     linear-gradient(rgb(34 22 14 / 84%), rgb(21 13 8 / 92%)),
     url("/art/table/wood-grain.webp") center / 360px repeat;
@@ -1018,8 +1018,8 @@ html:has(.playing-room[data-room-game="ddz"]) {
   --room-panel: rgb(59 21 19);
   --room-key: rgb(244 198 116);
   --room-ink: rgb(255 240 218);
-  --room-font: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", "SimSun", serif;
-  --room-font-title: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", "SimSun", serif;
+  --room-font: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", "SimSun", "Table Kai", serif;
+  --room-font-title: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", "SimSun", "Table Kai", serif;
   --room-bar:
     linear-gradient(rgb(82 26 21 / 90%), rgb(45 12 13 / 95%)),
     url("/art/table/wood-grain.webp") center / 380px repeat;
@@ -1934,8 +1934,8 @@ html:root:has(
   --ddz-lacquer: rgb(152 46 32);
   --ddz-lacquer-deep: rgb(72 21 16);
   --ddz-slate: rgb(72 102 116);
-  --ddz-serif: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", "SimSun", serif;
-  --ddz-brush: "Kaiti SC", "STKaiti", "KaiTi", "Songti SC", serif;
+  --ddz-serif: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", "SimSun", "Table Kai", serif;
+  --ddz-brush: "Kaiti SC", "STKaiti", "KaiTi", "Table Kai", "Songti SC", serif;
   --ddz-screen: url("/art/table/ddz-lacquer-screen.svg");
   --ddz-ink-dark: rgb(30 14 10);
   --ddz-combo: "";
@@ -2980,7 +2980,7 @@ html:root:has(
   > .text-center.text-xl::after {
   display: block;
   color: var(--ddz-gold-bright);
-  font-family: "Kaiti SC", "STKaiti", "KaiTi", "Songti SC", serif;
+  font-family: "Kaiti SC", "STKaiti", "KaiTi", "Table Kai", "Songti SC", serif;
   font-size: 26px;
   font-weight: 700;
   line-height: 1.35;
@@ -3113,7 +3113,7 @@ html:root:has(
   span {
   position: relative;
   display: block;
-  font-family: "Kaiti SC", "STKaiti", "KaiTi", "Songti SC", serif;
+  font-family: "Kaiti SC", "STKaiti", "KaiTi", "Table Kai", "Songti SC", serif;
   font-size: 64px;
   font-weight: 700;
   line-height: 1;

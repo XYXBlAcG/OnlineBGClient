@@ -1,7 +1,46 @@
+@font-face {
+  font-family: "Table Kai";
+  src: url("/fonts/TableKai.woff2") format("woff2");
+  font-display: swap;
+  font-weight: 100 900;
+  unicode-range: U+2E80-30FF, U+3400-9FFF, U+FF00-FFEF;
+}
+@font-face {
+  font-family: "Nunito";
+  src: url("/fonts/Nunito-Regular.woff2") format("woff2");
+  font-display: swap;
+  font-weight: 100 500;
+}
+@font-face {
+  font-family: "Nunito";
+  src: url("/fonts/Nunito-Bold.woff2") format("woff2");
+  font-display: swap;
+  font-weight: 501 799;
+}
+@font-face {
+  font-family: "Nunito";
+  src: url("/fonts/Nunito-Black.woff2") format("woff2");
+  font-display: swap;
+  font-weight: 800 900;
+}
+@font-face {
+  font-family: "Resource Han Rounded CN";
+  src: url("/fonts/ResourceHanRoundedCN-Regular.woff2") format("woff2");
+  font-display: swap;
+  font-weight: 100 500;
+  unicode-range: U+2E80-30FF, U+3400-9FFF, U+F900-FAFF, U+FF00-FFEF;
+}
+@font-face {
+  font-family: "Resource Han Rounded CN";
+  src: url("/fonts/ResourceHanRoundedCN-Medium.woff2") format("woff2");
+  font-display: swap;
+  font-weight: 501 900;
+  unicode-range: U+2E80-30FF, U+3400-9FFF, U+F900-FAFF, U+FF00-FFEF;
+}
 :root {
   --font-ui:
     "OnlineBG UI", "OnlineBG CJK", -apple-system, BlinkMacSystemFont,
-    "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Resource Han Rounded CN", sans-serif;
   --font-mono:
     ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
   --ui-font-scale: 1;

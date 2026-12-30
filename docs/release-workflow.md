@@ -78,7 +78,7 @@ gh workflow run server.yml
 
 ## 共享字体包
 
-字体文件不进入应用安装包。macOS 直接使用系统字体，其他平台缺少字体时从固定的 0.4.1 Release 资源下载并缓存。
+大厅与牌桌使用的 Nunito、Resource Han Rounded CN 和 TableKai 字体随前端资源打包。发版前确认 public/fonts 中的六个 WOFF2 文件和 OFL.txt 均已纳入版本控制，并在断网环境下检查中文与数字显示。以下共享字体包仅用于补充系统字体，macOS 直接使用系统字体，其他平台缺少时从固定的 0.4.1 Release 资源下载并缓存。
 
 发布工作流仅在 0.4.1 标签下构建并附加字体包，后续版本不重复附带。需要补传时：
 

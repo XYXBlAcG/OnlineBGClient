@@ -3,7 +3,7 @@
 .type,
 :global(body):has(.type) :global(.ui-tooltip) {
   --brush:
-    "STKaiti", "Kaiti SC", "KaiTi", "KaiTi_GB2312", "Songti SC", "STSong",
+    "STKaiti", "Kaiti SC", "KaiTi", "KaiTi_GB2312", "Table Kai", "Songti SC", "STSong",
     "Noto Serif CJK SC", serif;
   --reading: var(--font-ui);
   --figures: Georgia, "Times New Roman", var(--reading);
