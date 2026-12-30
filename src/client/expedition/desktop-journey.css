@@ -279,6 +279,12 @@
   font-size: 28px;
   text-shadow: 0 3px 6px rgb(42 25 22);
 }
+[data-journey="reward"] .exp-node-content > h2 {
+  background: radial-gradient(ellipse 52% 85% at center, rgb(43 26 29 / 94%) 25%, transparent 95%);
+  padding: 10px 0;
+  margin: 0;
+  color: var(--cream);
+}
 [data-journey] .exp-reward-cards {
   background: transparent;
   justify-content: safe center;
@@ -1045,7 +1051,7 @@ html:has(.playing-room[data-room-game="expedition"])
   color: var(--text);
   color-scheme: dark;
   font-family:
-    "Nunito", "Yuanti SC", "Hiragino Maru Gothic ProN", "PingFang SC",
+    "Nunito", "Resource Han Rounded CN", "Yuanti SC", "Hiragino Maru Gothic ProN", "PingFang SC",
     "Microsoft YaHei", sans-serif;
 }
 html:has(.playing-room[data-room-game="expedition"])
@@ -1277,4 +1283,21 @@ html:has(.playing-room[data-room-game="expedition"])
   color: rgb(129 62 26);
   font-weight: 700;
   margin: 6px 0;
+}
+
+/* Keep pale text legible over the brighter chapter landscapes. */
+.expedition-table[data-ink-stage] .game-avatar-name {
+  background: rgb(47 34 37 / 94%);
+  color: var(--cream);
+  border-radius: 4px;
+  padding-inline: 4px;
+}
+.expedition-table[data-journey] .exp-progress {
+  background: rgb(47 34 37 / 90%);
+  padding: 5px 10px;
+  border-radius: 8px;
+  justify-self: center;
+}
+.expedition-table[data-journey] .exp-professions > button:is([data-previewed="true"],[data-selected="true"]) p {
+  color: var(--cream);
 }

@@ -3,7 +3,7 @@
     "Nunito", "Arial Rounded MT Bold", ui-rounded, "Segoe UI", system-ui,
     sans-serif;
   --title:
-    "Nunito", "Yuanti SC", "Hiragino Maru Gothic ProN", "PingFang SC",
+    "Nunito", "Resource Han Rounded CN", "Yuanti SC", "Hiragino Maru Gothic ProN", "PingFang SC",
     "Microsoft YaHei", sans-serif;
   font-family: var(--title);
 }
@@ -212,7 +212,7 @@
 .exp-orb small {
   font-size: 0.74em;
   margin-left: 2px;
-  color: rgb(255 239 193);
+  color: rgb(255 252 236);
 }
 .exp-energy > span {
   font: 800 15px var(--digits);
@@ -284,8 +284,8 @@
   position: absolute;
   top: 5px;
   left: 5px;
-  color: var(--cream);
-  background: linear-gradient(145deg, rgb(230 87 35), rgb(140 40 26));
+  color: rgb(255 251 235);
+  background: linear-gradient(145deg, rgb(176 56 25), rgb(120 34 24));
   border: 1px solid rgb(103 49 25);
   width: 27px;
   height: 27px;

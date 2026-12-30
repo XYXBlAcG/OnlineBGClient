@@ -94,7 +94,9 @@
   gap: 8px;
 }
 [data-atlas] .exp-route-toolbar-choice {
-  padding-left: 96px;
+  padding: 6px 12px 6px 96px;
+  background: rgb(47 34 37 / 90%);
+  border-radius: 8px;
   text-align: center;
   color: var(--cream);
   font-weight: 700;

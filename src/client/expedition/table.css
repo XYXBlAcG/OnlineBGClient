@@ -224,7 +224,7 @@
     0 4px rgb(125 81 47),
     0 24px 70px rgb(12 7 9 / 55%);
   font-family:
-    "Nunito", "Yuanti SC", "Hiragino Maru Gothic ProN", "PingFang SC",
+    "Nunito", "Resource Han Rounded CN", "Yuanti SC", "Hiragino Maru Gothic ProN", "PingFang SC",
     "Microsoft YaHei", sans-serif;
   animation: exp-relic-in 220ms var(--ease-emphasized);
 }
@@ -2529,7 +2529,7 @@
   padding: 12px 16px calc(16px + env(safe-area-inset-bottom));
   color: var(--text);
   font-family:
-    "Nunito", "Yuanti SC", "Hiragino Maru Gothic ProN", "PingFang SC",
+    "Nunito", "Resource Han Rounded CN", "Yuanti SC", "Hiragino Maru Gothic ProN", "PingFang SC",
     "Microsoft YaHei", sans-serif;
   background:
     linear-gradient(rgb(39 26 30 / 58%), rgb(41 27 30 / 92%)),

@@ -31,3 +31,14 @@
 .voters > span {
   display: inline-flex;
 }
+
+/* The vote badge sits on dark wood, outside the parchment node. */
+:global([data-atlas]) .voters {
+  background: var(--wood);
+  color: var(--cream);
+  border: 1px solid var(--bronze);
+}
+:global([data-atlas]) :global(.exp-route-node) .voters small {
+  color: inherit;
+  font-weight: 700;
+}

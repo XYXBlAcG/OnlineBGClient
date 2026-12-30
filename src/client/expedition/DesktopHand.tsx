@@ -85,6 +85,7 @@ export function Energy({
             fill="rgb(255 172 38)"
             d="M72 36L80 61L101 72L80 80L72 108L63 83L42 72L63 63Z"
           />
+          <ellipse cx="72" cy="72" rx="39" ry="24" fill="rgb(76 17 13 / 68%)" />
         </svg>
         <strong key={value}>
           {value}
