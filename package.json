@@ -1,7 +1,7 @@
 {
   "name": "online-bg-client",
   "private": true,
-  "version": "0.8.0-preview.1",
+  "version": "0.8.0",
   "license": "AGPL-3.0-only",
   "type": "module",
   "scripts": {
