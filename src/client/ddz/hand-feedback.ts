@@ -33,6 +33,7 @@ export function bindHandFeedback(hand: HTMLElement) {
     for (const card of all) {
       const matches = rank !== 0 && rankOf(card) === rank;
       if (matches) count++;
+      card.toggleAttribute("data-pointed", card === pointed);
       card.toggleAttribute("data-same-rank", matches);
       const pressed = String(chosen(card));
       if (card.getAttribute("aria-pressed") !== pressed)
@@ -53,12 +54,14 @@ export function bindHandFeedback(hand: HTMLElement) {
       ? [
           invalid ? "暂不能出" : combo?.label,
           `已选 ${picked.length} 张`,
-          invalid ? null : `出后剩 ${all.length - picked.length} 张`,
+          invalid || !play || !combo
+            ? null
+            : `出后剩 ${all.length - picked.length} 张`,
         ]
           .filter(Boolean)
           .join(" · ")
       : rank
-        ? `${face(rank)} × ${count}`
+        ? `${pointed?.getAttribute("aria-label")}　共 ${count} 张`
         : "";
     if (detail.textContent !== summary) detail.textContent = summary;
     clear.hidden = !picked.length;
@@ -81,8 +84,45 @@ export function bindHandFeedback(hand: HTMLElement) {
   const reset = () => {
     for (const card of cards().filter(chosen)) card.click();
   };
-  const dragging = () => hand.setAttribute("data-selecting", "");
-  const dropped = () => hand.removeAttribute("data-selecting");
+  // Native dragover may skip entire columns during a fast sweep. Replay only
+  // crossed hit targets so the original renderer still decides add vs remove.
+  let origin: { x: number; y: number } | null = null;
+  let last: { x: number; y: number } | null = null;
+  const start = (event: PointerEvent) => {
+    origin = event.button === 0 ? { x: event.clientX, y: event.clientY } : null;
+  };
+  const dragging = (event: DragEvent) => {
+    if (!(
+      event.target instanceof Element && event.target.closest(".ddz-my-poker")
+    ))
+      return;
+    last = origin ?? { x: event.clientX, y: event.clientY };
+    hand.setAttribute("data-selecting", "");
+  };
+  const sweep = (event: DragEvent) => {
+    if (!last || !event.isTrusted) return;
+    const from = last;
+    last = { x: event.clientX, y: event.clientY };
+    const dx = last.x - from.x,
+      dy = last.y - from.y;
+    const steps = Math.ceil(Math.hypot(dx, dy) / 10);
+    const crossed = new Set<Element>();
+    for (let i = 1; i < steps; i++) {
+      const card = document
+        .elementFromPoint(from.x + (dx * i) / steps, from.y + (dy * i) / steps)
+        ?.closest(".ddz-my-poker");
+      if (card && hand.contains(card) && !card.contains(event.target as Node))
+        crossed.add(card);
+    }
+    for (const card of crossed)
+      card.dispatchEvent(
+        new DragEvent("dragover", { bubbles: true, cancelable: true }),
+      );
+  };
+  const dropped = () => {
+    origin = last = null;
+    hand.removeAttribute("data-selecting");
+  };
   const keydown = (event: KeyboardEvent) => {
     if (
       event.target instanceof HTMLElement &&
@@ -91,18 +131,41 @@ export function bindHandFeedback(hand: HTMLElement) {
       !event.altKey &&
       !event.metaKey &&
       !event.ctrlKey &&
-      ["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)
+      [
+        "ArrowLeft",
+        "ArrowRight",
+        "ArrowUp",
+        "ArrowDown",
+        "Home",
+        "End",
+      ].includes(event.key)
     ) {
       const all = cards();
+      const card = event.target;
+      const row = (item: HTMLElement) => parseFloat(item.style.top) || 0;
+      const columns = [...new Set(all.map((item) => item.style.left))];
+      const column = columns.indexOf(card.style.left);
+      const target = columns[column + (event.key === "ArrowLeft" ? -1 : 1)];
+      const stack = all.filter((item) => item.style.left === card.style.left);
       const next =
         event.key === "Home"
-          ? 0
+          ? all[0]
           : event.key === "End"
-            ? all.length - 1
-            : all.indexOf(event.target) + (event.key === "ArrowLeft" ? -1 : 1);
+            ? all.at(-1)
+            : event.key === "ArrowUp"
+              ? stack[stack.indexOf(card) + 1]
+              : event.key === "ArrowDown"
+                ? stack[stack.indexOf(card) - 1]
+                : all
+                    .filter((item) => item.style.left === target)
+                    .sort(
+                      (a, b) =>
+                        Math.abs(row(a) - row(card)) -
+                        Math.abs(row(b) - row(card)),
+                    )[0];
       event.preventDefault();
       event.stopPropagation();
-      all[next]?.focus({ preventScroll: true });
+      next?.focus({ preventScroll: true });
       return;
     }
     if (
@@ -134,7 +197,9 @@ export function bindHandFeedback(hand: HTMLElement) {
     attributes: true,
     attributeFilter: ["style", "disabled"],
   });
+  hand.addEventListener("pointerdown", start);
   hand.addEventListener("dragstart", dragging);
+  document.addEventListener("dragover", sweep, true);
   document.addEventListener("dragend", dropped, true);
   window.addEventListener("blur", dropped);
   clear.addEventListener("click", reset);
@@ -147,7 +212,9 @@ export function bindHandFeedback(hand: HTMLElement) {
   return () => {
     observer.disconnect();
     dropped();
+    hand.removeEventListener("pointerdown", start);
     hand.removeEventListener("dragstart", dragging);
+    document.removeEventListener("dragover", sweep, true);
     document.removeEventListener("dragend", dropped, true);
     window.removeEventListener("blur", dropped);
     document.removeEventListener("keydown", keydown, true);
@@ -158,6 +225,7 @@ export function bindHandFeedback(hand: HTMLElement) {
     strip.remove();
     for (const card of cards()) {
       card.removeAttribute("data-same-rank");
+      card.removeAttribute("data-pointed");
       card.removeAttribute("aria-pressed");
       card.removeAttribute("aria-label");
     }

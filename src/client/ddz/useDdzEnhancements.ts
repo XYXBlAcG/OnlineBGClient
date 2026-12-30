@@ -1,3 +1,4 @@
+import { handColumnOffsets } from "./hand-layout";
 import { bindHandFeedback } from "./hand-feedback";
 import { useLayoutEffectSafe } from "../use-layout-effect";
 
@@ -16,17 +17,39 @@ export function useDdzEnhancements(
   interactive = false,
 ) {
   useLayoutEffectSafe(() => {
-    const hand = surface.current?.querySelector<HTMLElement>(".table-hand-region");
-    if (!active || !interactive || !hand || hand.closest(".mobile-shell")) return;
+    const hand =
+      surface.current?.querySelector<HTMLElement>(".table-hand-region");
+    if (!active || !interactive || !hand || hand.closest(".mobile-shell"))
+      return;
     return bindHandFeedback(hand);
   }, [surface, active, interactive, room, playId, actor]);
-  // Keep the renderer’s fixed rank columns, stacking order and touch targets.
+  // Align from the deal onwards, including bidding and pause transitions.
+  useLayoutEffectSafe(() => {
+    const hand =
+      surface.current?.querySelector<HTMLElement>(".table-hand-region");
+    if (!active || !hand || hand.closest(".mobile-shell")) return;
+    const cards = Array.from(
+      hand.querySelectorAll<HTMLElement>(".ddz-my-poker[id]"),
+    );
+    const lefts = cards.map((card) => parseFloat(card.style.left));
+    if (!lefts.every(Number.isFinite)) return;
+    const offsets = new Map(
+      handColumnOffsets(lefts).map(({ left, offset }) => [left, offset]),
+    );
+    cards.forEach((card, i) => {
+      const value = offsets.get(lefts[i]) + "px";
+      if (card.style.getPropertyValue("--ddz-column-offset") !== value)
+        card.style.setProperty("--ddz-column-offset", value);
+    });
+  }, [surface, active, room, playId, actor, remaining, version]);
   useLayoutEffectSafe(() => {
     const root = surface.current;
     if (!active || !root) return;
     root.setAttribute("data-ddz-enhanced", "true");
     return () => {
-      root.querySelectorAll(".ddz-self-badge").forEach((badge) => badge.remove());
+      root
+        .querySelectorAll(".ddz-self-badge")
+        .forEach((badge) => badge.remove());
       root.removeAttribute("data-ddz-enhanced");
     };
   }, [surface, active, room, playId, actor]);
@@ -35,7 +58,9 @@ export function useDdzEnhancements(
     const root = surface.current;
     if (!root || typeof window === "undefined") return;
     if (!active) {
-      root.querySelectorAll(".ddz-self-badge").forEach((badge) => badge.remove());
+      root
+        .querySelectorAll(".ddz-self-badge")
+        .forEach((badge) => badge.remove());
       return;
     }
     const hand = root.querySelector<HTMLElement>(".table-hand-region");

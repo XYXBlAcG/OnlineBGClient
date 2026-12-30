@@ -302,3 +302,23 @@
     & .table-hand-region > .text-xl::before {width: 50px; height: 50px;}
   }
 }
+
+/* The desktop hand keeps its native hit boxes, including during a sweep. */
+@media (min-width: 760px) {
+  .app-shell:not(.mobile-shell) .original-game[data-game="ddz"][data-ddz-enhanced] > .table-hand-region {
+    container: ddz-hand / inline-size;
+  }
+  .original-game[data-game="ddz"][data-ddz-enhanced] > .table-hand-region > .ddz-poker-list .ddz-my-poker {
+    @container ddz-hand (width >= 645px) {
+      margin-left: calc(50% + var(--ddz-column-offset));
+    }
+    &[aria-pressed="true"] { translate: 0 -5px; }
+    &[data-pointed]:not([aria-pressed="true"]) {
+      outline: 5px solid rgb(255 205 113);
+      outline-offset: -5px;
+    }
+    &[data-same-rank]:not([data-pointed], [aria-pressed="true"]) {
+      box-shadow: inset 0 0 0 3px rgb(233 164 62 / 52%);
+    }
+  }
+}
