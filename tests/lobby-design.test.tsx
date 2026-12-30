@@ -114,3 +114,33 @@ it("浅深主题的正文与主要操作保持可读对比度", () => {
       ).toBeGreaterThanOrEqual(4.5);
     }
 });
+
+it("最近按时间排序，跨分类搜索兼容全角输入，清空后恢复原分类", () => {
+  let tree!: ReturnType<typeof create>;
+  act(() => {
+    tree = create(
+      <GameLibrary
+        selected="uno"
+        recent={["ddz", "arcade"]}
+        latest={["arcade", "ddz"]}
+        favorites={[]}
+        onSelect={() => {}}
+        onFavorite={() => {}}
+      />,
+    );
+  });
+  const category = (name: string) => tree.root.findAllByType("button")
+    .find(button => button.children[0] === name)!;
+  const labels = () => tree.root.findAllByProps({ className: "game-card-main" })
+    .map(card => card.props["aria-label"]);
+  act(() => category("最近").props.onClick());
+  expect(labels()).toEqual(["选择多游戏远征", "选择斗地主"]);
+  act(() => category("收藏").props.onClick());
+  const search = tree.root.findByProps({ "aria-label": "搜索游戏" });
+  act(() => search.props.onChange({target:{value:" Ｄ Ｄ Ｚ "}}));
+  expect(labels()).toEqual(["选择斗地主"]);
+  act(() => search.props.onChange({target:{value:""}}));
+  expect(labels()).toEqual([]);
+  expect(category("收藏").props["aria-pressed"]).toBe(true);
+  act(() => tree.unmount());
+});

@@ -739,6 +739,10 @@
     background: rgb(24 30 46 / 95%);
   }
 }
+.lobby-create-summary[data-issue="true"] {
+  color: var(--text);
+  font-weight: 600;
+}
 .lobby-create-summary {
   margin: 0;
   padding-top: 8px;

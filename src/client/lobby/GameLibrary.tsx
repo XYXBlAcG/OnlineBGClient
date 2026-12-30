@@ -12,22 +12,27 @@ import { usePresentation } from "../motion";
 
 const aliases: Partial<Record<LibraryEntry, string>> = {
   ddz: "ddz doudizhu",
-  scmj: "mj majiang 四川麻将 川麻",
+  scmj: "scmj mj majiang 四川麻将 川麻",
   sgs: "sgs sanguosha",
   fxq: "fxq feixingqi",
   tq: "tq tiaoqi",
-  pool: "taiqiu 桌球",
-  drawguess: "nhwc 画画 猜词",
-  expedition: "mtyz",
-  arcade: "多游 dyxyz",
+  pool: "taiqiu 桌球 billiards",
+  drawguess: "nhwc nihuawocai 画画 猜词 画板",
+  expedition: "mtyz mitayuanzheng 爬塔",
+  arcade: "多游 dyxyz duoyouxiyuanzheng",
   miner: "黄金矿工 hjkg hjkm",
-  golf: "高尔夫",
-  graphwar: "函数战争",
+  golf: "高尔夫 mngef gaoerfu",
+  graphwar: "函数战争 hszz",
+  ktd: "katandao catan",
+  ccbs: "璀璨 宝石 splendor",
+  dominion: "lt lingtu",
+  dy: "duyao",
 };
 export function GameLibrary({
   selected,
   favorites,
   recent,
+  latest = [],
   onSelect,
   onFavorite,
   disabled = false,
@@ -36,6 +41,7 @@ export function GameLibrary({
   selected: LibraryEntry;
   favorites: readonly string[];
   recent: readonly string[];
+  latest?: readonly string[];
   onSelect: (kind: LibraryEntry) => void;
   onFavorite: (kind: LibraryEntry) => void;
   disabled?: boolean;
@@ -45,7 +51,7 @@ export function GameLibrary({
     [category, setCategory] = useState("全部");
   const library = useRef<HTMLElement>(null);
   const motion = usePresentation().ui && animate;
-  const term = query.trim().toLowerCase();
+  const term = query.normalize("NFKC").replace(/\s+/g, "").toLowerCase();
   const picker = useRef<HTMLDivElement>(null);
   const [outside, setOutside] = useState(false);
   const previousCategory = useRef(category);
@@ -97,12 +103,15 @@ export function GameLibrary({
     document.addEventListener("keydown", focusSearch);
     return () => document.removeEventListener("keydown", focusSearch);
   }, [disabled]);
+  // Search across the entire catalogue, retaining the active filter for Escape.
+  const filter = term ? "全部" : category;
   const kinds = libraryEntries.filter(
     (kind) =>
-      (category === "全部" ||
-        libraryCatalogue[kind].category === category ||
-        (category === "收藏" && favorites.includes(kind)) ||
-        (category === "常玩" && recent.includes(kind))) &&
+      (filter === "全部" ||
+        libraryCatalogue[kind].category === filter ||
+        (filter === "收藏" && favorites.includes(kind)) ||
+        (filter === "最近" && latest.includes(kind)) ||
+        (filter === "常玩" && recent.includes(kind))) &&
       (libraryCatalogue[kind].name.toLowerCase().includes(term) ||
         [kind, ...(aliases[kind]?.split(" ") ?? [])].some((alias) =>
           alias.startsWith(term),
@@ -123,9 +132,10 @@ export function GameLibrary({
     observer.observe(card);
     return () => observer.disconnect();
   }, [shown, selected]);
+  const order = filter === "最近" ? latest : recent;
   kinds.sort((a, b) => {
-    const ai = recent.indexOf(a),
-      bi = recent.indexOf(b);
+    const ai = order.indexOf(a),
+      bi = order.indexOf(b);
     if (ai < 0 && bi < 0) return 0;
     if (ai < 0) return 1;
     if (bi < 0) return -1;
@@ -173,6 +183,13 @@ export function GameLibrary({
               event.stopPropagation();
               setQuery("");
             }
+            if (event.key === "ArrowDown" && kinds.length && !disabled) {
+              event.preventDefault();
+              picker.current
+                ?.querySelector<HTMLButtonElement>(".game-card-main")
+                ?.focus();
+              return;
+            }
             if (event.key === "Enter" && term && kinds[0] && !disabled) {
               event.preventDefault();
               onSelect(kinds[0]);
@@ -187,6 +204,7 @@ export function GameLibrary({
       <nav className="category-tabs" aria-label="游戏分类">
         {[
           "全部",
+          ...(latest.length ? ["最近"] : []),
           "常玩",
           "收藏",
           ...new Set(
@@ -195,9 +213,12 @@ export function GameLibrary({
         ].map((value) => (
           <button
             key={value}
-            aria-pressed={category === value}
-            className={category === value ? "active" : ""}
-            onClick={() => setCategory(value)}
+            aria-pressed={filter === value}
+            className={filter === value ? "active" : ""}
+            onClick={() => {
+              setQuery("");
+              setCategory(value);
+            }}
           >
             {value}
           </button>
@@ -250,7 +271,11 @@ export function GameLibrary({
                   ? -1
                   : 1;
           event.preventDefault();
-          cards[index + step]?.focus();
+          if (event.key === "ArrowUp" && index < columns) {
+            library.current?.querySelector("input")?.focus();
+          } else {
+            cards[index + step]?.focus();
+          }
         }}
       >
         {kinds.map((kind) => (
@@ -303,9 +328,9 @@ export function GameLibrary({
       {!kinds.length && (
         <div className="club-empty" role="status">
           <strong>
-            {!query.trim() && category === "收藏"
+            {!term && category === "收藏"
               ? "还没有收藏游戏"
-              : !query.trim() && category === "常玩"
+              : !term && category === "常玩"
                 ? "还没有玩过游戏"
                 : "没有找到游戏"}
           </strong>

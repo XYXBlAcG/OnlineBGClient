@@ -9,6 +9,7 @@ import {
 } from "../domain/arcade/campaign";
 import { ExpeditionJournalPanel } from "./expedition/ExpeditionJournalPanel";
 import { useExpeditionJournal } from "./expedition/use-expedition-journal";
+import { libraryEntries } from "./lobby/library-entries";
 import { GameLibrary } from "./lobby/GameLibrary";
 import { SceneSurface } from "./SceneSurface";
 import { LibraryArt } from "./lobby/LibraryArt";
@@ -51,7 +52,7 @@ import {
 } from "./ui/Controls";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { isTauri } from "@tauri-apps/api/core";
-import { gameSeatMinimum, gameCatalogue, gameKinds, type GameKind } from "../domain/catalogue";
+import { gameSeatMinimum, gameCatalogue, type GameKind } from "../domain/catalogue";
 import { prefetchGameSurface } from "./OriginalGameLazy";
 import { configSchema, type RoomConfig } from "../domain/protocol";
 import type { Difficulty } from "../domain/types";
@@ -155,6 +156,13 @@ export function Lobby({
     if (team && (kind === "uno" || kind === "miner") && ![4, 6].includes(total))
       setTeam(false);
   }, [team, kind, total]);
+  const setupIssue = !name.trim()
+    ? "请先填写昵称"
+    : total < minSeats
+      ? `至少需要 ${minSeats} 个席位`
+      : kind === "expedition" && expeditionJournal.loading
+        ? "正在读取远征档案…"
+        : "";
   const seatCap = arcade
     ? 4
     : kind === "tq" && checkers.mode === "siege"
@@ -170,14 +178,14 @@ export function Lobby({
     : game.ai
       ? 1
       : minSeats;
-  const frequentGames = gameKinds
+  const frequentGames = libraryEntries
     .filter((gameKind) => preferences.gameStats[gameKind])
     .sort(
       (a, b) =>
         preferences.gameStats[b].plays - preferences.gameStats[a].plays ||
         preferences.gameStats[b].lastPlayed -
           preferences.gameStats[a].lastPlayed ||
-        gameKinds.indexOf(a) - gameKinds.indexOf(b),
+        libraryEntries.indexOf(a) - libraryEntries.indexOf(b),
     );
   const changeGame = (next: GameKind) => {
     const max = gameCatalogue[next].maxPlayers;
@@ -248,6 +256,9 @@ export function Lobby({
         disabled={busy || !creating}
         favorites={preferences.favorites}
         recent={frequentGames}
+        latest={[...frequentGames].sort(
+          (a, b) => preferences.gameStats[b].lastPlayed - preferences.gameStats[a].lastPlayed,
+        )}
         onSelect={(next) => {
           setup.current?.scrollTo({ top: 0, behavior: "instant" });
           if (next === (arcade ? "arcade" : kind)) return;
@@ -372,6 +383,8 @@ export function Lobby({
               </details>
               <TextField
                 label="昵称"
+                aria-invalid={!name.trim()}
+                required
                 spacedSummary
                 value={name}
                 maxLength={24}
@@ -748,17 +761,14 @@ export function Lobby({
           </div>
           {creating && (
             <div className="lobby-create">
-              <p className="lobby-create-summary">{seatSummary}</p>
+              <p className="lobby-create-summary" role="status" data-issue={!!setupIssue}>
+                {setupIssue || seatSummary}
+              </p>
               <Button
                 variant="primary"
                 className={busy ? "operation-working" : ""}
                 aria-busy={busy}
-                disabled={
-                  busy ||
-                  !name.trim() ||
-                  total < minSeats ||
-                  (kind === "expedition" && expeditionJournal.loading)
-                }
+                disabled={busy || !!setupIssue}
                 onClick={() => {
                   if (!arcade)
                     saveRoomPreset({
