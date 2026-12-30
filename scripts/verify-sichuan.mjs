@@ -68,7 +68,6 @@ try {
           JSON.stringify({
             motion: true,
             enhancedGameMotion: true,
-            mahjongRenderer: "2d",
           }),
         );
         const Native = window.WebSocket;

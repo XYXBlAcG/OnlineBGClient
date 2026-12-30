@@ -265,14 +265,10 @@ export function useSichuanModel({
 export function SichuanHeading({
   model,
   onAutoplay,
-  onRendererToggle,
-  rendererLabel,
   toolbar,
 }: {
   model: SichuanModel;
   onAutoplay?: (enabled: boolean) => void;
-  onRendererToggle?: () => void;
-  rendererLabel?: string;
   toolbar?: HTMLElement | null;
 }) {
   const { snapshot, me, replay, setHelp, setScores } = model;
@@ -286,11 +282,6 @@ export function SichuanHeading({
       )}
       <button onClick={() => setHelp(true)}>牌桌规则</button>
       <button onClick={() => setScores(true)}>结算明细</button>
-      {onRendererToggle && (
-        <button onClick={onRendererToggle} aria-label={rendererLabel}>
-          {rendererLabel}
-        </button>
-      )}
     </>
   );
   if (toolbar)
@@ -402,43 +393,6 @@ export function SichuanCenter({
       {v.wins.length > 0 && (
         <span className="scmj-win-count">{v.wins.length} 家已胡</span>
       )}
-    </div>
-  );
-}
-
-export function SichuanStatusChips({ model }: { model: SichuanModel }) {
-  const { snapshot, v, phase, title } = model;
-  return (
-    <div className="scmj-3d-chips">
-      <strong role="status">{title}</strong>
-      {phase === "exchange" && (
-        <span>
-          换牌方向：
-          {v.direction === 1 ? "下家" : v.direction === 2 ? "对家" : "上家"}
-        </span>
-      )}
-      {v.pending && (
-        <span>
-          {snapshot.seats[v.pending.actor].name}
-          {v.pending.rob ? "补杠" : v.pending.declaration ? "宣告立直" : "出牌"}
-          {tileName(v.pending.tile)}
-        </span>
-      )}
-      {v.wins.length > 0 && (
-        <span className="scmj-win-count">{v.wins.length} 家已胡</span>
-      )}
-      <div className="scmj-3d-seats" aria-label="玩家分数">
-        {snapshot.seats.map((seat, index) => (
-          <span
-            key={index}
-            data-current={
-              phase === "play" && v.turn === index ? "true" : undefined
-            }
-          >
-            {seat.name} {v.scores[index].toLocaleString("zh-CN")}
-          </span>
-        ))}
-      </div>
     </div>
   );
 }
