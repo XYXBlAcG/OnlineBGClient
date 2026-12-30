@@ -1093,6 +1093,10 @@ html:has(.ink) { scrollbar-gutter: auto; }
 
 }
 @media (min-height:601px) {
+  .battle:not([data-seats="5"],[data-seats="2"]) :global(.original-game[data-game="sgs"] > .flex.items-center.justify-center) {
+    position: static;
+    margin: 4px auto 0;
+  }
   .battle:not([data-seats="5"],[data-seats="2"]) .piles {
     position:static; display:flex;justify-content:center;gap:20px; order:-1; padding-top:6px;
   }
