@@ -423,6 +423,7 @@ export function FlightTable3D({
       </div>
 
       <FlightSpecialPanel
+        boardPreview
         view={view}
         snapshot={snapshot}
         act={act}

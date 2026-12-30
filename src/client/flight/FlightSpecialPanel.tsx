@@ -27,6 +27,7 @@ export function FlightSpecialPanel({
   snapshot,
   act,
   replay,
+  boardPreview = false,
   playersCollapsed,
   onTogglePlayers,
 }: {
@@ -34,6 +35,7 @@ export function FlightSpecialPanel({
   snapshot: GameSnapshot;
   act: (action: Action) => void;
   replay: boolean;
+  boardPreview?: boolean;
   playersCollapsed: boolean;
   onTogglePlayers: () => void;
 }) {
@@ -159,7 +161,7 @@ export function FlightSpecialPanel({
           )}
         </>
       )}
-      {!mobile && (
+      {!boardPreview && !mobile && (
         <div className="flight-forecast" data-guide-target="fxq.forecast">
           <strong>本回合</strong>
           {previews.length ? (
@@ -229,7 +231,7 @@ export function FlightSpecialPanel({
           )}
         </div>
       )}
-      {mobile && previews.length > 0 && (
+      {!boardPreview && mobile && previews.length > 0 && (
         <div
           className="flight-mobile-forecast"
           role="group"
