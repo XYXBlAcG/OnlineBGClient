@@ -494,11 +494,14 @@ export class Room {
   arcadeAction(token: string, action: ArcadeAction): void {
     const actor = this.identity(token);
     if (!this.arcade) throw new Error("路线已更新");
+    // A host may leave a manually paused mine, but not skip reconnecting players.
+    const leaveMine = action.type === "retreat" && this.state?.kind === "miner" &&
+      !this.waitingForConnection;
     const next = this.arcade.apply(
       action,
       actor,
       token === (this.host?.token ?? this.seats[0]?.token),
-      this.paused,
+      this.paused && !leaveMine,
       this.seats.length,
       this.seats.flatMap((seat, index) => (seat.difficulty ? [] : [index])),
     );
@@ -528,6 +531,8 @@ export class Room {
   }
 
   private archiveArcadeRound(): void {
+    this.minerPaused = false;
+    this.aiPaused = false;
     if (this.replay) this.records = [...this.records, this.replay].slice(-20);
     this.replay = null;
     if (this.arcade?.archive.temporarySeat) {
@@ -1795,15 +1800,17 @@ export class Room {
     return !!this.arcade && this.arcade.run.phase !== "finished";
   }
 
+  private get waitingForConnection(): boolean {
+    return this.seats.some(
+      (seat) => !seat.difficulty && !seat.autoplay && !seat.online,
+    );
+  }
+
   get paused(): boolean {
     return (
       (this.arcadeActive ||
         (!!this.state && !this.ended && !this.engine.finished(this.state))) &&
-      (this.aiPaused ||
-        this.minerPaused ||
-        this.seats.some(
-          (seat) => !seat.difficulty && !seat.autoplay && !seat.online,
-        ))
+      (this.aiPaused || this.minerPaused || this.waitingForConnection)
     );
   }
   setReady(token: string, ready: boolean): void {

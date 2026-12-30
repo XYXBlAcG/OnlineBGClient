@@ -13,6 +13,14 @@ import { commandSchema, type Response } from "../domain/protocol";
 const gateway = new Gateway();
 const store = new ClientStore();
 let serial = Promise.resolve();
+// A failed write or a stale AI move must not poison the next command.
+function enqueue(task: () => Promise<void>) {
+  serial = serial.then(task).catch((error) => {
+    send({ type: "error", message: error instanceof Error ? error.message : String(error) });
+  });
+}
+let saveFailed = false;
+let mineWritePending = false;
 const cores = navigator.hardwareConcurrency || 2;
 const remote = new RemoteComputePorts((message, transfer) =>
   postMessage(message, transfer || []),
@@ -41,13 +49,23 @@ const publish = async () => {
         });
         persistedRuns.set(id, archive);
       }
-    await store.saveLocal(
-      structuredClone({ room: room.export(), tokens, token: session.token }),
-    );
-    send({
-      type: "snapshot",
-      snapshot: gateway.rooms.get(session.room)!.snapshot(session.token),
-    });
+    send({ type: "snapshot", snapshot: room.snapshot(session.token) });
+    // IndexedDB starts transactions in order. Coalesce live ticks when storage
+    // falls behind, but always persist pauses, transitions and the final state.
+    const live = room.state?.kind === "miner" && room.state.view.phase === "live" && !room.paused;
+    if (live && mineWritePending) return;
+    const write = store.saveLocal({ room: room.export(), tokens, token: session.token })
+      .then(() => { saveFailed = false; })
+      .catch(() => {
+        if (!saveFailed) send({ type: "error", message: "本地存档写入失败，仍可继续游戏。请检查可用存储空间。" });
+        saveFailed = true;
+      });
+    if (live) {
+      mineWritePending = true;
+      void write.finally(() => { mineWritePending = false; });
+    } else {
+      await write;
+    }
   }
 };
 
@@ -57,7 +75,7 @@ onmessage = (event: MessageEvent<unknown>) => {
     remote.fail(failure.id, failure.diagnostic);
     return;
   }
-  serial = serial.then(async () => {
+  enqueue(async () => {
     try {
       const command = commandSchema.parse(event.data);
       if (
@@ -195,7 +213,7 @@ onmessage = (event: MessageEvent<unknown>) => {
 };
 
 setInterval(() => {
-  serial = serial.then(async () => {
+  enqueue(async () => {
     if (pending) {
       const room = gateway.rooms.get(pending.room);
       if (
@@ -242,7 +260,7 @@ setInterval(() => {
           },
         )
         .then((result) => {
-          serial = serial.then(async () => {
+          enqueue(async () => {
             if (
               session?.room === room.id &&
               room.queueDecision(request.driver === "llm" ? { ...result, source: "search-fallback", fallbackReason: "unconfigured" } : { ...result, source: "search" }, request.version)
@@ -257,7 +275,7 @@ setInterval(() => {
           active.controller.abort();
           failedVersion = request.version;
           const diagnostic = computeDiagnostic("execute", error);
-          serial = serial.then(async () => {
+          enqueue(async () => {
             if (session?.room !== room.id || room.version !== request.version)
               return;
             room.setAiRunning(session.token, false);

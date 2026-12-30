@@ -232,7 +232,7 @@ export function MinerLive({
   const beat = haul ? hook!.nextBeatTick - view.tick : 0;
   const ready = haul && Math.abs(beat) <= 1;
   const beatFill = ready ? 6 : Math.max(0, Math.min(6, 6 - beat));
-  const low = node.timeLeftMs <= 10_000;
+  const low = !view.untimed && node.timeLeftMs <= 10_000;
   const artId = useId();
   const [aspect, setAspect] = useState(1);
   const scene = useRef<SVGSVGElement>(null);
@@ -555,7 +555,7 @@ export function MinerLive({
                 <g
                   key={object.id}
                   transform={`translate(${object.x * width} ${object.y * floor})`}
-                  opacity={dim ? 0.25 : object.phantom ? 0.5 : 1}
+                  opacity={dim ? 0.48 : object.phantom ? 0.5 : 1}
                 >
                   {object.offerItem ? (
                     (() => {
@@ -894,7 +894,7 @@ export function MinerLive({
           <div className="miner-hazards">
             {node.mechanics.map((id) => (
               <span key={id} title={minerMechanics[id].description}>
-                {minerMechanics[id].name}
+                {id === "blackout" ? "矿灯熄灭 · 钩头照明" : minerMechanics[id].name}
               </span>
             ))}
           </div>
