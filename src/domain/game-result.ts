@@ -42,6 +42,11 @@ export function gameWinner(state: GameState, actor: number): boolean {
       );
       return scores[actor] === Math.max(...scores);
     }
+    case "miner": {
+      const { result, teams } = state.view;
+      if (!result || !state.view.players[actor]) return false;
+      return result.winningTeam === undefined ? result.won : teams[actor] === result.winningTeam;
+    }
     case "pool":
       return state.view.winner === actor;
     case "drawguess":

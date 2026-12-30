@@ -18,6 +18,16 @@ export interface AchievementDefinition {
 }
 
 const definitions = [
+  ["miner.prospector", "miner", "rare", "第一桶金", "单局个人采集得分达到 500 分。", "⛏"],
+  ["miner.foreman", "miner", "epic", "领队升井", "获胜时个人采集得分独占全场第一。", "🏅"],
+  ["miner.motherlode", "miner", "legendary", "满载而归", "单局个人采集得分达到 2500 分。", "💎"],
+  ["drawguess.insight", "drawguess", "rare", "一眼看穿", "第一次作答就猜对一幅画。", "💡"],
+  ["drawguess.gallery", "drawguess", "epic", "心有灵犀", "自己的同一幅画被至少两位玩家猜对。", "🎨"],
+  ["drawguess.sleuth", "drawguess", "legendary", "读画高手", "单局有三幅画都在第一次作答时猜对。", "🔍"],
+  ["golf.birdie", "golf", "rare", "小鸟球", "一洞低于标准杆至少一杆。", "🐦"],
+  ["golf.ace", "golf", "legendary", "一杆进洞", "第一杆就将球送入洞杯。", "⛳"],
+  ["golf.steady", "golf", "epic", "稳扎稳打", "连续三洞打出标准杆或更好的成绩。", "🏌"],
+
   [
     "fxq.three-sixes",
     "fxq",
@@ -1475,6 +1485,45 @@ export interface ReplayAchievementResult {
   achievements: AchievementId[];
   winner: boolean;
 }
+function drawingAchievements(steps: ActionStep[], actor: number): AchievementId[] {
+  let firstTries = 0;
+  let understood = false;
+  for (const { event, after } of steps) {
+    if (after.kind !== "drawguess") continue;
+    if (after.mode === "classic" && event.action.type === "draw-guess") {
+      const guess = after.view.guesses[event.actor];
+      if (event.actor === actor && guess?.correct && guess.attempts === 1) firstTries++;
+      if (after.view.artist === actor && after.view.solved.length >= 2) understood = true;
+    }
+    if (after.mode === "fayu" && event.action.type === "draw-cloze") {
+      const drawing = event.action.drawing;
+      const guess = after.view.guesses[event.actor]?.[drawing];
+      if (event.actor === actor && guess?.correct && guess.attempts === 1) firstTries++;
+      if (drawing === actor && Object.values(after.view.guesses)
+        .filter((answers) => answers[actor]?.correct).length >= 2) understood = true;
+    }
+  }
+  const ids: AchievementId[] = [];
+  if (firstTries) ids.push("drawguess.insight");
+  if (understood) ids.push("drawguess.gallery");
+  if (firstTries >= 3) ids.push("drawguess.sleuth");
+  return ids;
+}
+
+function golfAchievements(final: Extract<GameState, {kind: "golf"}>, actor: number) {
+  const scores = final.view.players[actor]?.scores ?? [];
+  const ids = new Set<AchievementId>();
+  let streak = 0;
+  scores.forEach((score, hole) => {
+    const par = final.view.courses[hole].par;
+    if (score < par) ids.add("golf.birdie");
+    if (score === 1) ids.add("golf.ace");
+    streak = score <= par ? streak + 1 : 0;
+    if (streak >= 3) ids.add("golf.steady");
+  });
+  return [...ids];
+}
+
 export function evaluateReplay(
   record: ReplayRecord,
   actor: number,
@@ -1485,6 +1534,23 @@ export function evaluateReplay(
     replay = new Replay(record);
   } catch {
     return { achievements: [], winner: false };
+  }
+  // Real-time mines can have thousands of ticks. Only the final scoreboard is needed.
+  if (record.config.kind === "miner" || record.config.kind === "golf") {
+    const final = replay.frame(replay.record.events.length);
+    if (!replay.engine.finished(final)) return { achievements: [], winner: false };
+    const winner = gameWinner(final, actor);
+    if (final.kind === "golf") return { achievements: golfAchievements(final, actor), winner };
+    const achievements: AchievementId[] = [];
+    if (final.kind === "miner") {
+      const players = final.view.players;
+      const score = players[actor]?.score ?? 0;
+      if (score >= 500) achievements.push("miner.prospector");
+      if (score >= 2500) achievements.push("miner.motherlode");
+      if (winner && score > 0 && players.length > 1 &&
+          players.every((p) => p.seat === actor || p.score < score)) achievements.push("miner.foreman");
+    }
+    return { achievements, winner };
   }
   const frames = replay.frames();
   const final = frames.at(-1);
@@ -1526,6 +1592,8 @@ export function evaluateReplay(
         achievements: dominionAchievements(steps, final, actor),
         winner,
       };
+    case "drawguess":
+      return { achievements: drawingAchievements(steps, actor), winner };
     case "pool":
       return {
         achievements: poolAchievements(steps, final, actor),
